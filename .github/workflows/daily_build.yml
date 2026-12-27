@@ -1,0 +1,108 @@
+name: Culture Gatha Daily Kit Builder (17:10 IST)
+
+on:
+  schedule:
+    # 12:10, 15:10, and 17:10 IST (06:40, 09:40, 11:40 UTC) — skips automatically once tomorrow's kit exists.
+    - cron: "40 6,9,11 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Target posting date YYYY-MM-DD (blank = tomorrow IST)"
+        required: false
+        default: ""
+      skip_vo:
+        description: "Skip ElevenLabs voiceover (captions-only fallback)"
+        type: boolean
+        required: false
+        default: false
+      force_rebuild:
+        description: "Force rebuild even if tomorrow's kit already exists"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: culturegatha-repo-write
+  cancel-in-progress: false
+
+jobs:
+  build-kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Ensure ffmpeg and Devanagari fonts
+        run: |
+          PKGS=(fonts-lohit-deva)
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            PKGS+=(ffmpeg)
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends "${PKGS[@]}"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build @culturegatha daily kit (posts/culturegatha & media/culturegatha)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::notice::[CULTUREGATHA] Automation awaiting GEMINI_API_KEY secret."
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              exit 0
+            fi
+            exit 1
+          fi
+          TARGET_DATE="${{ inputs.date }}"
+          if [ -z "$TARGET_DATE" ]; then
+            TARGET_DATE=$(TZ=Asia/Kolkata date -d "tomorrow" +%Y-%m-%d)
+          fi
+          if [ "${{ inputs.force_rebuild }}" != "true" ] && [ -f "posts/culturegatha/${TARGET_DATE}/publish.json" ]; then
+            echo "::notice::[CULTUREGATHA] Kit for ${TARGET_DATE} already exists (posts/culturegatha/${TARGET_DATE}/publish.json) — skipping rebuild."
+            exit 0
+          fi
+          ARGS=""
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ inputs.date }}"
+          fi
+          if [ "${{ inputs.skip_vo }}" = "true" ]; then
+            ARGS="$ARGS --skip-vo"
+          fi
+          python3 -m automation.build_daily_kit $ARGS
+
+      - name: Commit and push @culturegatha kit
+        run: |
+          git config user.name "Culture Gatha Bot"
+          git config user.email "bot@culturegatha.local"
+          git add posts/culturegatha/ media/culturegatha/
+          if git diff --cached --quiet; then
+            echo "No new files to commit."
+            exit 0
+          fi
+          TARGET_DATE="${{ inputs.date }}"
+          if [ -z "$TARGET_DATE" ]; then
+            TARGET_DATE=$(TZ=Asia/Kolkata date -d "tomorrow" +%Y-%m-%d)
+          fi
+          git commit -m "[CULTUREGATHA] Build kit for ${TARGET_DATE} (auto)"
+          git pull --rebase origin main
+          git push origin main

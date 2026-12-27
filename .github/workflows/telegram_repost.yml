@@ -1,0 +1,117 @@
+name: Culture Gatha Telegram Bot & AI Router (Every 10m)
+
+on:
+  schedule:
+    # Run every 10 minutes (plus auto-dispatched by hourly_publish.yml when pending updates exist).
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Optional direct message for @culturegatha (e.g. 'gatha | https://instagram.com/reel/... | note' or '/ai ...'). Blank = poll Telegram."
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run only (render & preview without pushing or publishing)"
+        type: boolean
+        required: false
+        default: false
+      voice_file_id:
+        description: "Optional Telegram voice/audio file_id to transcribe & process via Gemini for @culturegatha"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: culturegatha-repo-write
+  cancel-in-progress: false
+
+jobs:
+  telegram-repost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Quick check for pending Telegram updates
+        id: check
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INPUT_MESSAGE: ${{ inputs.message }}
+          VOICE_FILE_ID: ${{ inputs.voice_file_id }}
+        run: |
+          if [ -n "$INPUT_MESSAGE" ] || [ -n "$VOICE_FILE_ID" ]; then
+            echo "has_work=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "::notice::[CULTUREGATHA] Telegram bot awaiting TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID secrets."
+            echo "has_work=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pip install -q requests
+          STATUS=$(python3 -m automation.telegram_ingest --check-pending | tail -n 1)
+          echo "Telegram pending status: ${STATUS}"
+          if [ "$STATUS" = "PENDING" ]; then
+            echo "has_work=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_work=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ensure ffmpeg and Devanagari fonts (fast)
+        if: steps.check.outputs.has_work == 'true'
+        run: |
+          PKGS=(fonts-lohit-deva)
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            PKGS+=(ffmpeg)
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends "${PKGS[@]}"
+
+      - name: Install AI Router & media dependencies
+        if: steps.check.outputs.has_work == 'true'
+        run: pip install -q --upgrade requests google-genai yt-dlp Pillow numpy edge-tts gTTS
+
+      - name: Configure git bot identity
+        if: steps.check.outputs.has_work == 'true'
+        run: |
+          git config user.name "Culture Gatha Bot"
+          git config user.email "bot@culturegatha.local"
+
+      - name: Run Gemini Function Calling AI Router strictly for @culturegatha
+        if: steps.check.outputs.has_work == 'true'
+        env:
+          PYTHONUNBUFFERED: "1"
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          COMPOSIO_CONSUMER_KEY: ${{ secrets.COMPOSIO_CONSUMER_KEY }}
+          COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA: ${{ secrets.COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA }}
+          INPUT_MESSAGE: ${{ inputs.message }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          VOICE_FILE_ID: ${{ inputs.voice_file_id }}
+        run: |
+          ARGS=(--git-push)
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS=(--dry-run)
+          fi
+          if [ -n "$INPUT_MESSAGE" ]; then
+            ARGS+=(--message "$INPUT_MESSAGE")
+          fi
+          python3 -u router.py "${ARGS[@]}"

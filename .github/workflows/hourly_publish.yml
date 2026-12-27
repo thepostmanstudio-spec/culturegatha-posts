@@ -1,0 +1,104 @@
+name: Culture Gatha Auto-Publisher (Every 30m 24x7, IST Slot-Gated)
+
+on:
+  schedule:
+    # Check dynamically every 30 minutes (0,30 * * * *) against posts/culturegatha/<date>/publish.json.
+    - cron: "0,30 * * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date YYYY-MM-DD (blank = today IST)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run only (verify @culturegatha lock & media URLs without publishing)"
+        type: boolean
+        required: false
+        default: false
+      item:
+        description: "Optional single item ID to force-publish (e.g. p1, reel, story)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: culturegatha-repo-write
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -q requests
+
+      - name: Run @culturegatha publisher (Composio)
+        env:
+          COMPOSIO_CONSUMER_KEY: ${{ secrets.COMPOSIO_CONSUMER_KEY }}
+          COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA: ${{ secrets.COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ "${{ inputs.dry_run }}" != "true" ] && [ -z "$COMPOSIO_CONSUMER_KEY" ]; then
+            echo "::notice::[CULTUREGATHA] Auto-publisher awaiting COMPOSIO_CONSUMER_KEY secret."
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              exit 0
+            fi
+            exit 1
+          fi
+          ARGS=""
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ inputs.date }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ inputs.item }}" ]; then
+            ARGS="$ARGS --item ${{ inputs.item }}"
+          fi
+          python3 -m automation.publish $ARGS
+
+      - name: Commit updated @culturegatha publish.json
+        if: ${{ always() && inputs.dry_run != true }}
+        run: |
+          git config user.name "Culture Gatha Bot"
+          git config user.email "bot@culturegatha.local"
+          git add posts/culturegatha/
+          if git diff --cached --quiet; then
+            echo "No publish.json updates to commit."
+            exit 0
+          fi
+          NOW_IST=$(TZ=Asia/Kolkata date "+%Y-%m-%d %H:%M IST")
+          git commit -m "[CULTUREGATHA] Update publish.json after ${NOW_IST} run"
+          git pull --rebase origin main
+          git push origin main
+
+      - name: Trigger Culture Gatha Telegram Bot if pending messages exist
+        if: ${{ always() && inputs.dry_run != true }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            exit 0
+          fi
+          STATUS=$(python3 -m automation.telegram_ingest --check-pending | tail -n 1)
+          echo "Telegram pending status: ${STATUS}"
+          if [ "$STATUS" = "PENDING" ]; then
+            gh workflow run telegram_repost.yml --ref main || echo "::warning::Failed to dispatch telegram_repost.yml"
+          fi
