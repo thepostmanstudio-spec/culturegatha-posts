@@ -50,6 +50,16 @@
     "bgm_volume": 0.11,
     "phonetics_note": "Strictly use native Marathi (language_code='mr') models with has_mr=True so retroflex 'ळ' (मंडळी, सोळाशे, तिळगूळ, मावळे, सगळे) is never pronounced as Hindi 'ल'."
   },
+  "video_config": {
+    "motion_enabled": true,
+    "provider": "gemini",
+    "model_id": "gemini-omni-1.2-flash",
+    "fallback_models": ["veo-3.0-fast-generate-001", "veo-2.0-generate-001"],
+    "aspect_ratio": "9:16",
+    "resolution": "720p",
+    "mode": "first_frame_to_video",
+    "fallback_to_ken_burns_only_on_error": true
+  },
   "language": "mr",
   "language_description": "simple spoken Marathi",
   "audience": "Marathi speakers aged 18-45 in Maharashtra, Konkan, Goa, and abroad",

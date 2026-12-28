@@ -1000,36 +1000,96 @@ def animate_visual_clip(
         except Exception as exc:
             _plog(f"API END luma generations failed in {time.monotonic() - t0:.2f}s: {exc}")
 
-    # 4D. Optional Google Veo (explicit opt-in via VEO_ENABLE=1 + GEMINI_API_KEY)
+    # 4D. Google Gemini Omni 1.2 Flash (gemini-omni-1.2-flash) + Veo fallback (GEMINI_API_KEY)
     gemini_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
-    if os.getenv("VEO_ENABLE", "").strip().lower() in ("1", "true", "yes") and gemini_key and (deadline - time.monotonic()) >= 20.0:
-        t0 = time.monotonic()
-        veo_model = (os.getenv("VEO_MODEL") or "veo-3.0-fast-generate-001").strip()
-        _plog(f"API START veo:{veo_model} {src.name} (budget={deadline - t0:.0f}s)")
-        try:
-            from google import genai
+    gemini_video_enabled = os.getenv("GEMINI_VIDEO_ENABLE", "1").strip().lower() not in ("0", "false", "no")
+    if gemini_video_enabled and gemini_key and (deadline - time.monotonic()) >= 20.0:
+        from google import genai
+        from google.genai import types as gtypes
 
-            client = genai.Client(api_key=gemini_key, http_options={"timeout": 45_000, "retry_options": {"attempts": 1}})
-            op = client.models.generate_videos(
-                model=veo_model,
-                prompt=(prompt or "Subtle cinematic slow push-in, golden hour atmospheric light")[:900],
-                image={"image_bytes": src.read_bytes(), "mime_type": "image/png"},
-                config={"aspect_ratio": "9:16", "duration_seconds": 5},
-            )
-            while not getattr(op, "done", False) and time.monotonic() < deadline - 5:
-                time.sleep(3.0)
-                op = client.operations.get(op)
-            vids = list(getattr(getattr(op, "response", None), "generated_videos", None) or [])
-            if vids:
-                vid_obj = vids[0].video
-                raw_bytes = getattr(vid_obj, "video_bytes", None)
-                if raw_bytes:
-                    dest.write_bytes(raw_bytes)
-                    _plog(f"API END veo:{veo_model} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
-                    return dest
-            _plog(f"API END veo:{veo_model} did not return video bytes in {time.monotonic() - t0:.2f}s")
+        # 4D-1. Primary: Gemini Omni 1.2 Flash (9:16 first-frame image-to-video via Interactions API)
+        omni_model = (os.getenv("GEMINI_VIDEO_MODEL") or "gemini-omni-1.2-flash").strip()
+        t0 = time.monotonic()
+        rem_sec = max(30, int(deadline - t0))
+        _plog(f"API START gemini:{omni_model} {src.name} (budget={rem_sec}s)")
+        try:
+            client = genai.Client(api_key=gemini_key, http_options=gtypes.HttpOptions(timeout=rem_sec * 1000))
+            uploaded = client.files.upload(file=str(src))
+            file_name = getattr(uploaded, "name", None)
+            while file_name and str(getattr(uploaded, "state", "")).upper().endswith("PROCESSING") and time.monotonic() < deadline - 10:
+                time.sleep(1.5)
+                uploaded = client.files.get(name=file_name)
+            file_uri = getattr(uploaded, "uri", None)
+            file_mime = getattr(uploaded, "mime_type", None) or ("image/jpeg" if src.suffix.lower() in (".jpg", ".jpeg") else "image/png")
+            if file_uri:
+                clip_dur = max(3, min(15, int(duration_sec or 8)))
+                motion_prompt = (prompt or "Subtle cinematic slow camera movement, flickering oil lamps, gentle atmospheric golden hour motion").strip()
+                if "starting frame" not in motion_prompt.lower():
+                    motion_prompt = f"{motion_prompt}. Use this image as the starting frame. Continuous single unbroken shot. No dialogue. No text."
+                interaction = client.interactions.create(
+                    model=omni_model,
+                    input=[
+                        {"type": "image", "uri": file_uri, "mime_type": file_mime},
+                        {"type": "text", "text": motion_prompt[:950]},
+                    ],
+                    response_format={
+                        "type": "video",
+                        "delivery": "uri",
+                        "aspect_ratio": "9:16",
+                        "duration": f"{clip_dur}s",
+                        "resolution": (os.getenv("GEMINI_VIDEO_RESOLUTION") or "720p").strip().lower(),
+                    },
+                )
+                out_vid = getattr(interaction, "output_video", None)
+                out_uri = getattr(out_vid, "uri", None) if out_vid else None
+                if out_uri:
+                    raw_bytes = client.files.download(file=out_uri)
+                    if raw_bytes and len(raw_bytes) > 20_000:
+                        dest.write_bytes(raw_bytes)
+                        _plog(f"API END gemini:{omni_model} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
+                        return dest
+            _plog(f"API END gemini:{omni_model} returned no video URI in {time.monotonic() - t0:.2f}s")
         except Exception as exc:
-            _plog(f"API END veo:{veo_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
+            _plog(f"API END gemini:{omni_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
+
+        # 4D-2. Fallback: Google Veo (veo-3.0-fast-generate-001 -> veo-2.0-generate-001)
+        if (deadline - time.monotonic()) >= 20.0:
+            veo_models = list(
+                dict.fromkeys([
+                    (os.getenv("VEO_MODEL") or "veo-3.0-fast-generate-001").strip(),
+                    "veo-2.0-generate-001",
+                ])
+            )
+            mime = "image/jpeg" if src.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+            for veo_model in veo_models:
+                if (deadline - time.monotonic()) < 15.0:
+                    break
+                t0 = time.monotonic()
+                _plog(f"API START veo:{veo_model} {src.name} (budget={deadline - t0:.0f}s)")
+                try:
+                    vclient = genai.Client(api_key=gemini_key, http_options={"timeout": 60_000, "retry_options": {"attempts": 1}})
+                    op = vclient.models.generate_videos(
+                        model=veo_model,
+                        prompt=(prompt or "Subtle cinematic slow push-in, golden hour atmospheric light, no dialogue, no text")[:900],
+                        image={"image_bytes": src.read_bytes(), "mime_type": mime},
+                        config={"aspect_ratio": "9:16", "duration_seconds": max(5, min(8, int(duration_sec or 6)))},
+                    )
+                    while not getattr(op, "done", False) and time.monotonic() < deadline - 5:
+                        time.sleep(3.0)
+                        op = vclient.operations.get(op)
+                    vids = list(getattr(getattr(op, "response", None), "generated_videos", None) or [])
+                    if vids:
+                        vid_obj = vids[0].video
+                        raw_bytes = getattr(vid_obj, "video_bytes", None)
+                        if not raw_bytes and vid_obj is not None:
+                            raw_bytes = vclient.files.download(file=vid_obj)
+                        if raw_bytes and len(raw_bytes) > 20_000:
+                            dest.write_bytes(raw_bytes)
+                            _plog(f"API END veo:{veo_model} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
+                            return dest
+                    _plog(f"API END veo:{veo_model} did not return video bytes in {time.monotonic() - t0:.2f}s")
+                except Exception as exc:
+                    _plog(f"API END veo:{veo_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
 
     return None
 
