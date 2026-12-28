@@ -179,10 +179,14 @@ class ReelPlan(BaseModel):
     )
     name_card_title: str = Field(description="Lower-third title (fort, temple, saint, tradition, or historical place).")
     name_card_subtitle: str = Field(description="Lower-third subtitle (district/region, era, or Culture Gatha series).")
-    voice_key: Literal["viraj", "ahmed", "ruhaan_soft", "monika_warm", "monika_upbeat"] = Field(
-        description="Voice from the 5-voice pool chosen to match the story's emotion."
+    voice_key: Literal["rahul_patil"] = Field(
+        default="rahul_patil",
+        description="Locked @culturegatha approved Channel Master voice clone ('rahul_patil', Rahul Patil, native Marathi language_code='mr').",
     )
-    voice_reason: str = Field(description="Short reason why this voice matches the story.")
+    voice_reason: str = Field(
+        default="Locked @culturegatha approved Marathi voice clone (Rahul Patil, eleven_v4, language_code='mr').",
+        description="Short note confirming the locked channel master voice.",
+    )
     music_mood: Literal["emotional", "uplifting", "proud", "calm", "celebration", "warm"] = Field(
         description="Mood for selecting a non-AI background music bed."
     )

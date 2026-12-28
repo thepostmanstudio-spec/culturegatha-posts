@@ -61,10 +61,17 @@ except ImportError:
 from automation.config import (
     BRANDS_DIR,
     FONTS_DIR,
+    FORBIDDEN_VO_MODELS,
     IST,
     LOCKED_IG_COMPOSIO_ACCOUNT,
     LOCKED_IG_USER_ID,
     LOCKED_IG_USERNAME,
+    LOCKED_VO_ALLOWED_MODELS,
+    LOCKED_VO_ID,
+    LOCKED_VO_LANGUAGE_CODE,
+    LOCKED_VO_NAME,
+    LOCKED_VO_PRIMARY_MODEL,
+    LOCKED_VO_SETTINGS,
     POSTS_DIR,
     REPO_ROOT,
     VOICE_POOL,
@@ -447,20 +454,8 @@ class RouterContext:
 
 
 def _resolve_elevenlabs_voice_id(voice_id: str, text: str) -> tuple[str, str]:
-    """Resolve a voice_id or VOICE_POOL alias to (elevenlabs_voice_id, label)."""
-    raw = (voice_id or "").strip()
-    low = raw.lower()
-    if low in VOICE_POOL:
-        info = VOICE_POOL[low]
-        return info["voice_id"], info["name"]
-    if raw and len(raw) >= 12 and " " not in raw:
-        return raw, raw
-    # Culture Gatha / Marathi warm female storyteller default -> Monika Warm
-    if _has_devanagari(text) or any(k in low for k in ("gatha", "marathi", "female", "monika")):
-        info = VOICE_POOL["monika_warm"]
-        return info["voice_id"], info["name"]
-    info = VOICE_POOL["ruhaan_soft"]
-    return info["voice_id"], info["name"]
+    """Always resolve to the owner-approved @culturegatha Channel Master voice clone (Rahul Patil)."""
+    return LOCKED_VO_ID, LOCKED_VO_NAME
 
 
 def tool_generate_voiceover(
@@ -469,7 +464,7 @@ def tool_generate_voiceover(
     text: str,
     voice_id: str = "",
 ) -> dict[str, Any]:
-    """Generate Marathi/Hindi/English narration via ElevenLabs API with Gemini TTS & free TTS fallback."""
+    """Generate native Marathi narration via ElevenLabs (eleven_v4 + language_code='mr') using locked voice clone Rahul Patil."""
     t0 = time.monotonic()
     clean_text = (text or "").strip()
     if not clean_text:
@@ -480,13 +475,19 @@ def tool_generate_voiceover(
     is_devanagari = _has_devanagari(clean_text)
     provider_errors: list[str] = []
     any_timeout = False
-    _log(f"generate_voiceover start: chars={len(clean_text)} voice={voice_label} devanagari={is_devanagari}")
+    _log(
+        f"generate_voiceover start: chars={len(clean_text)} voice={voice_label} "
+        f"({resolved_vid}) lang={LOCKED_VO_LANGUAGE_CODE} devanagari={is_devanagari}"
+    )
 
-    # 1. Primary: ElevenLabs API (ELEVENLABS_API_KEY) — strict 60s timeout, capped at 2 models
-    el_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    # 1. Primary: ElevenLabs API (ELEVENLABS_API_KEY) — strict native Marathi models ONLY (has_mr=True)
+    # Never fall back to eleven_multilingual_v2 (lacks Marathi 'mr' support and flattens 'ळ' to Hindi 'ल').
+    el_key = (os.getenv("ELEVENLABS_API_KEY") or os.getenv("ELEVENLABS_SK_KEY_V2") or os.getenv("ELEVENLABS_SK_KEY") or "").strip()
     if el_key:
-        default_model = "eleven_multilingual_v2" if is_devanagari else os.getenv("ELEVENLABS_MODEL_ID", "eleven_v4")
-        models_to_try = list(dict.fromkeys([default_model, "eleven_multilingual_v2"]))[:2]
+        env_model = os.getenv("ELEVENLABS_MODEL_ID", LOCKED_VO_PRIMARY_MODEL).strip()
+        if not env_model or env_model in FORBIDDEN_VO_MODELS or env_model not in LOCKED_VO_ALLOWED_MODELS:
+            env_model = LOCKED_VO_PRIMARY_MODEL
+        models_to_try = list(dict.fromkeys([env_model, *LOCKED_VO_ALLOWED_MODELS]))[:3]
         url = f"https://api.elevenlabs.io/v1/text-to-speech/{resolved_vid}"
         headers = {
             "xi-api-key": el_key,
@@ -496,34 +497,33 @@ def tool_generate_voiceover(
         for model_id in models_to_try:
             call_t0 = time.monotonic()
             try:
-                resp = requests.post(
-                    url,
-                    headers=headers,
-                    json={
-                        "text": clean_text,
-                        "model_id": model_id,
-                        "output_format": "mp3_44100_128",
-                        "voice_settings": {
-                            "stability": 0.52,
-                            "similarity_boost": 0.78,
-                            "style": 0.25,
-                            "use_speaker_boost": True,
-                        },
-                    },
-                    timeout=ELEVENLABS_TIMEOUT_SEC,
-                )
+                payload: dict[str, Any] = {
+                    "text": clean_text,
+                    "model_id": model_id,
+                    "language_code": LOCKED_VO_LANGUAGE_CODE,
+                    "output_format": "mp3_44100_128",
+                    "voice_settings": dict(LOCKED_VO_SETTINGS),
+                }
+                resp = requests.post(url, headers=headers, json=payload, timeout=ELEVENLABS_TIMEOUT_SEC)
+                if not resp.ok and resp.status_code in (400, 422):
+                    payload["voice_settings"] = {"stability": 0.5}
+                    resp = requests.post(url, headers=headers, json=payload, timeout=ELEVENLABS_TIMEOUT_SEC)
                 if resp.ok and len(resp.content) > 1000:
                     out_mp3.write_bytes(resp.content)
                     dur = _probe_media_duration(out_mp3) or round(max(4.0, len(clean_text.split()) / 2.3), 2)
                     ctx.add_generated_file(out_mp3)
                     elapsed = round(time.monotonic() - t0, 2)
-                    _log(f"generate_voiceover OK via elevenlabs:{model_id} in {elapsed}s (audio={dur:.1f}s)")
+                    _log(
+                        f"generate_voiceover OK via elevenlabs:{model_id} (language_code={LOCKED_VO_LANGUAGE_CODE}) "
+                        f"in {elapsed}s (audio={dur:.1f}s)"
+                    )
                     return {
                         "ok": True,
                         "audio_path": str(out_mp3),
                         "rel_path": ctx.to_rel_path(out_mp3),
                         "provider": "elevenlabs",
                         "model_id": model_id,
+                        "language_code": LOCKED_VO_LANGUAGE_CODE,
                         "voice_id": resolved_vid,
                         "voice_label": voice_label,
                         "duration_sec": round(dur, 2),
@@ -537,7 +537,7 @@ def tool_generate_voiceover(
                 msg = f"ElevenLabs({model_id}) timed out after {ELEVENLABS_TIMEOUT_SEC}s"
                 provider_errors.append(msg)
                 _log(msg)
-                break  # Don't burn another 60s retrying ElevenLabs after a hard timeout
+                break
             except Exception as exc:
                 msg = f"ElevenLabs({model_id}) failed in {time.monotonic() - call_t0:.1f}s: {exc}"
                 provider_errors.append(msg)

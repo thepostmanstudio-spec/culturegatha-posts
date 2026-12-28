@@ -663,36 +663,31 @@ VERIFIED_CSR_HANDLES: dict[str, str] = {
 }
 
 # Owner's 5-voice pool (README.md, 2 Dec 2026)
+# Approved Channel Master Voiceover lock for @culturegatha (owner-approved voice clone)
+# Uses ONLY ElevenLabs models with native Marathi support (has_mr=True) + language_code="mr"
+# so Marathi retroflex 'ळ' (मंडळी, सोळाशे, तिळगूळ, मावळे, सगळे) is never flattened to Hindi 'ल'.
+LOCKED_VO_KEY = "rahul_patil"
+LOCKED_VO_NAME = "Rahul Patil"
+LOCKED_VO_ID = "jNh7ZaswMsnIxNBrjgva"
+LOCKED_VO_LANGUAGE_CODE = "mr"
+LOCKED_VO_PRIMARY_MODEL = "eleven_v4"
+LOCKED_VO_ALLOWED_MODELS: tuple[str, ...] = ("eleven_v4", "eleven_v4_turbo", "eleven_v3")
+FORBIDDEN_VO_MODELS = frozenset({"eleven_multilingual_v2", "eleven_flash_v2_5", "eleven_turbo_v2_5"})
+LOCKED_VO_SETTINGS: dict[str, object] = {
+    "stability": 0.50,
+    "similarity_boost": 0.85,
+    "style": 0.20,
+    "use_speaker_boost": True,
+}
+
 VOICE_POOL: dict[str, dict[str, str]] = {
-    "viraj": {
-        "name": "Viraj",
-        "voice_id": "CN3wrf4wja2qO5yPhs0E",
-        "style": "male, dramatic, expressive",
-        "best_for": "emotional unsung-hero / struggle-to-success stories, rescues, sacrifice",
-    },
-    "ahmed": {
-        "name": "Ahmed",
-        "voice_id": "k7nOSUCadIEwB6fdJmbw",
-        "style": "male, mature, confident, professional",
-        "best_for": "Company Doing Good / CSR, awards and national honours, government achievements, big-scale impact",
-    },
-    "ruhaan_soft": {
-        "name": "Ruhaan - Soft",
-        "voice_id": "as3rPQuJO7zbm6EL5msD",
-        "style": "male, warm, gentle, explainer",
-        "best_for": "India in Numbers, how-to / public-service tips, calm education stories",
-    },
-    "monika_warm": {
-        "name": "Monika Sogam",
-        "voice_id": "2zRM7PkgwBPiau2jvVXc",
-        "style": "female, pleasant, warm",
-        "best_for": "women-led change, children, health, community and grassroots changemaker human-interest stories",
-    },
-    "monika_upbeat": {
-        "name": "Monika Sogam - Fun & Expressive",
-        "voice_id": "UYoWPkHjaRgjWccloxC5",
-        "style": "female, young, upbeat",
-        "best_for": "young achievers, innovation, sports wins, celebrations, Sunday Good News This Week",
+    "rahul_patil": {
+        "name": LOCKED_VO_NAME,
+        "voice_id": LOCKED_VO_ID,
+        "language_code": LOCKED_VO_LANGUAGE_CODE,
+        "model_id": LOCKED_VO_PRIMARY_MODEL,
+        "style": "male, authentic native Marathi voice clone (approved @culturegatha channel master)",
+        "best_for": "all @culturegatha Marathi heritage Reels, forts, temples, festivals, and saint stories",
     },
 }
 

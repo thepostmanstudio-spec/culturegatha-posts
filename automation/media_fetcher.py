@@ -18,7 +18,17 @@ from typing import Any
 import requests
 from PIL import Image
 
-from automation.config import VOICE_POOL
+from automation.config import (
+    FORBIDDEN_VO_MODELS,
+    LOCKED_VO_ALLOWED_MODELS,
+    LOCKED_VO_ID,
+    LOCKED_VO_KEY,
+    LOCKED_VO_LANGUAGE_CODE,
+    LOCKED_VO_NAME,
+    LOCKED_VO_PRIMARY_MODEL,
+    LOCKED_VO_SETTINGS,
+    VOICE_POOL,
+)
 
 USER_AGENT = "CultureGathaBot/1.0 (+https://github.com/thepostmanstudio-spec/culturegatha-posts)"
 
@@ -708,19 +718,23 @@ def _alignment_to_words(alignment: dict[str, Any]) -> list[tuple[str, float, flo
 
 def generate_voiceover(
     script: str,
-    voice_key: str,
-    dest_dir: Path,
+    voice_key: str = LOCKED_VO_KEY,
+    dest_dir: Path | None = None,
     takes: int = 2,
     api_key: str | None = None,
 ) -> VoiceoverResult:
-    """Generate 2 takes via ElevenLabs eleven_v4 with timestamps and return the best take.
+    """Generate 2 takes via ElevenLabs native Marathi (eleven_v4 + language_code='mr') using the locked @culturegatha channel voice.
 
-    Gracefully returns a captions-only fallback (mp3_path=None) if ELEVENLABS_API_KEY is unset or fails.
+    Strictly uses approved voice clone Rahul Patil (jNh7ZaswMsnIxNBrjgva) and models with native Marathi support
+    (eleven_v4 -> eleven_v4_turbo -> eleven_v3). Never falls back to eleven_multilingual_v2 (which flattens Marathi 'ळ' to Hindi 'ल').
     """
-    voice_info = VOICE_POOL.get(voice_key, VOICE_POOL["ruhaan_soft"])
-    voice_id = voice_info["voice_id"]
-    voice_name = voice_info["name"]
-    key = api_key or os.getenv("ELEVENLABS_API_KEY", "")
+    if dest_dir is None:
+        raise ValueError("dest_dir is required for generate_voiceover")
+
+    # Enforce locked @culturegatha Channel Master Voiceover
+    voice_id = LOCKED_VO_ID
+    voice_name = LOCKED_VO_NAME
+    key = (api_key or os.getenv("ELEVENLABS_API_KEY", "")).strip()
 
     if not key:
         return VoiceoverResult(
@@ -736,42 +750,45 @@ def generate_voiceover(
     dest_dir.mkdir(parents=True, exist_ok=True)
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
     headers = {"xi-api-key": key, "Content-Type": "application/json"}
-    payload = {
-        "text": script,
-        "model_id": os.getenv("ELEVENLABS_MODEL_ID", "eleven_v4"),
-        "output_format": "mp3_44100_128",
-        "voice_settings": {
-            "stability": 0.52,
-            "similarity_boost": 0.78,
-            "style": 0.25,
-            "use_speaker_boost": True,
-        },
-    }
+
+    env_model = os.getenv("ELEVENLABS_MODEL_ID", LOCKED_VO_PRIMARY_MODEL).strip()
+    if not env_model or env_model in FORBIDDEN_VO_MODELS or env_model not in LOCKED_VO_ALLOWED_MODELS:
+        env_model = LOCKED_VO_PRIMARY_MODEL
+    models_to_try = list(dict.fromkeys([env_model, *LOCKED_VO_ALLOWED_MODELS]))
 
     expected_words = len(re.findall(r"\w+", script))
     candidates: list[tuple[float, Path, float, list[tuple[str, float, float]], int]] = []
 
     for take_idx in range(1, max(1, takes) + 1):
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=90)
-            if not resp.ok:
-                # Fallback to eleven_multilingual_v2 if eleven_v4 returns 400/422 on account
-                if take_idx == 1 and payload["model_id"] == "eleven_v4" and resp.status_code in (400, 422):
-                    payload["model_id"] = "eleven_multilingual_v2"
+            resp = None
+            for model_id in models_to_try:
+                payload: dict[str, Any] = {
+                    "text": script,
+                    "model_id": model_id,
+                    "language_code": LOCKED_VO_LANGUAGE_CODE,
+                    "output_format": "mp3_44100_128",
+                    "voice_settings": dict(LOCKED_VO_SETTINGS),
+                }
+                resp = requests.post(url, headers=headers, json=payload, timeout=90)
+                if not resp.ok and resp.status_code in (400, 422):
+                    # Some v3/v4 endpoints accept minimal voice_settings only
+                    payload["voice_settings"] = {"stability": 0.5}
                     resp = requests.post(url, headers=headers, json=payload, timeout=90)
-                if not resp.ok:
-                    continue
+                if resp.ok:
+                    break
+            if resp is None or not resp.ok:
+                continue
             body = resp.json()
             audio_b64 = body.get("audio_base64")
             if not audio_b64:
                 continue
             mp3_bytes = base64.b64decode(audio_b64)
-            out_mp3 = dest_dir / f"vo{take_idx}_{voice_key}.mp3"
+            out_mp3 = dest_dir / f"vo{take_idx}_{LOCKED_VO_KEY}.mp3"
             out_mp3.write_bytes(mp3_bytes)
             alignment = body.get("alignment") or body.get("normalized_alignment") or {}
             words = _alignment_to_words(alignment)
             dur = words[-1][2] if words else max(18.0, expected_words / 2.6)
-            # Prefer duration cleanly in [19s, 27.5s] and word count close to expected
             word_err = abs(len(words) - expected_words) if words else 5
             dur_pen = 0.0 if 18.0 <= dur <= 27.5 else abs(dur - 24.0)
             score = word_err * 2.0 + dur_pen

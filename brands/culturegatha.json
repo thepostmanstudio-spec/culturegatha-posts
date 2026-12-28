@@ -29,6 +29,27 @@
     "manual_dir": "posts/culturegatha/manual",
     "state_file": "posts/culturegatha/manual/state.json"
   },
+  "voiceover_config": {
+    "approved": true,
+    "locked_channel_voice_only": true,
+    "provider": "elevenlabs",
+    "voice_key": "rahul_patil",
+    "voice_name": "Rahul Patil",
+    "voice_id": "jNh7ZaswMsnIxNBrjgva",
+    "language_code": "mr",
+    "model_id": "eleven_v4",
+    "fallback_models": ["eleven_v4_turbo", "eleven_v3"],
+    "forbidden_models": ["eleven_multilingual_v2", "eleven_flash_v2_5", "eleven_turbo_v2_5"],
+    "voice_settings": {
+      "stability": 0.5,
+      "similarity_boost": 0.85,
+      "style": 0.2,
+      "use_speaker_boost": true
+    },
+    "bgm_track": "assets/audio/bgm/heritage_tanpura_ambient.wav",
+    "bgm_volume": 0.11,
+    "phonetics_note": "Strictly use native Marathi (language_code='mr') models with has_mr=True so retroflex 'ळ' (मंडळी, सोळाशे, तिळगूळ, मावळे, सगळे) is never pronounced as Hindi 'ल'."
+  },
   "language": "mr",
   "language_description": "simple spoken Marathi",
   "audience": "Marathi speakers aged 18-45 in Maharashtra, Konkan, Goa, and abroad",
