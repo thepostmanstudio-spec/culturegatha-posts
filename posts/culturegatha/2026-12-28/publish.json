@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-28",
+  "timezone": "Asia/Kolkata",
+  "rule": "Publisher checks dynamically every 30 minutes (0,30 * * * *) and posts every item whose slot time is now or earlier today (IST) and whose status is 'planned'. 'hold' = do not post.",
+  "page_lock": {
+    "instagram_user_id": "41012951211653476",
+    "instagram_username": "culturegatha",
+    "composio_account": "instagram_honey-wince"
+  },
+  "items": [
+    {
+      "id": "p1",
+      "slot": "16:00",
+      "publish_at": "16:00",
+      "category": "visarlela_suvarnakal",
+      "topic": "राजमाता जिजाऊ — स्वराज्याची खरी शिल्पकार",
+      "type": "image",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-28/p1.png"
+      ],
+      "caption": "मंडळी, सोळाशे तीसच्या दशकात पुण्याची संपूर्ण राखरांगोळी करून त्यावर गाढवाचा नांगर फिरवला होता… पण एका आईने त्याच उद्ध्वस्त मातीत बालशिवबांसोबत सोन्याचा नांगर चालवून स्वराज्याची पहिली वीट रचली! 🔥\n\n१२ जानेवारीला येणाऱ्या राजमाता जिजाऊ जयंतीनिमित्त ही अभिमानाची आठवण — लाल महालात त्यांनी छत्रपती शिवाजी महाराजांना फक्त तलवार नाही, तर रयतेचा न्याय, स्त्रियांचा सन्मान आणि गडकिल्ल्यांचं रक्षण हे संस्कार दिले.\n\nतुम्हाला राजमाता जिजाऊंच्या आयुष्यातील कोणता प्रसंग सर्वात जास्त प्रेरणा देतो? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #मराठीसंस्कृती #महाराष्ट्र #राजमाताजिजाऊ #स्वराज्य #मराठीइतिहास #विसरलेलासुवर्णकाळ #छत्रपतीशिवाजीमहाराज",
+      "ai_generated": true,
+      "status": "planned"
+    },
+    {
+      "id": "reel",
+      "slot": "16:30",
+      "publish_at": "16:30",
+      "category": "visarlela_suvarnakal",
+      "topic": "राजमाता जिजाऊंची स्वराज्य गाथा (Marathi Reel)",
+      "type": "reel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-28/reel.mp4"
+      ],
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-28/reel_cover.png",
+      "cover_offset_ms": 1000,
+      "share_to_feed": true,
+      "caption": "मंडळी, उद्ध्वस्त पुण्यावर गाढवाचा नांगर फिरला होता… पण राजमाता जिजाऊंनी बालशिवबांसोबत सोन्याचा नांगर चालवून स्वराज्याची पायाभरणी केली! 🚩\n\n१२ जानेवारीला राजमाता जिजाऊ जयंती — छत्रपती शिवाजी महाराजांमागे उभी असलेली तीच खरी शक्ती होती.\n\nतुम्हाला राजमाता जिजाऊंचा कोणता प्रसंग सर्वात जास्त प्रेरणा देतो? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #मराठीसंस्कृती #महाराष्ट्र #राजमाताजिजाऊ #स्वराज्य #MarathiReels #विसरलेलासुवर्णकाळ #छत्रपतीशिवाजीमहाराज",
+      "ai_generated": true,
+      "status": "planned"
+    },
+    {
+      "id": "story",
+      "slot": "16:45",
+      "publish_at": "16:45",
+      "category": "visarlela_suvarnakal",
+      "topic": "NEW REEL — राजमाता जिजाऊंची स्वराज्य गाथा",
+      "type": "story",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-28/story.png"
+      ],
+      "caption": "",
+      "ai_generated": true,
+      "status": "planned"
+    }
+  ]
+}
