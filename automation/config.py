@@ -689,6 +689,14 @@ VOICE_POOL: dict[str, dict[str, str]] = {
         "style": "male, authentic native Marathi voice clone (approved @culturegatha channel master)",
         "best_for": "all @culturegatha Marathi heritage Reels, forts, temples, festivals, and saint stories",
     },
+    "patil": {
+        "name": "Patil",
+        "voice_id": "a5gXotWlqK9kvnjESTr2",
+        "language_code": LOCKED_VO_LANGUAGE_CODE,
+        "model_id": LOCKED_VO_PRIMARY_MODEL,
+        "style": "male, young, mr-standard native Marathi voice clone (owner's alternate approved clone)",
+        "best_for": "alternate @culturegatha Marathi Reels and dialogue/storytelling variety",
+    },
 }
 
 

@@ -36,6 +36,16 @@
     "voice_key": "rahul_patil",
     "voice_name": "Rahul Patil",
     "voice_id": "jNh7ZaswMsnIxNBrjgva",
+    "alternate_voices": [
+      {
+        "voice_key": "patil",
+        "voice_name": "Patil",
+        "voice_id": "a5gXotWlqK9kvnjESTr2",
+        "language_code": "mr",
+        "model_id": "eleven_v4",
+        "note": "Owner's second verified Marathi voice clone (mr-standard, male, young)"
+      }
+    ],
     "language_code": "mr",
     "model_id": "eleven_v4",
     "fallback_models": ["eleven_v4_turbo", "eleven_v3"],
