@@ -442,11 +442,17 @@ def render_signature_reel(
     out_mp4: Path,
     series_label: str = "सणामागची गोष्ट",
     opening_title: str = "तिळगूळ का देतात?",
+    hook_style: str = "lead_punch",
+    hook_lead: str = "सणामागची गोष्ट",
+    hook_hero: str = "तिळगूळ",
+    hook_subline: str = "का देतात?",
     end_question: str = "तुमच्या घरी संक्रांतीला काय खास बनतं? कमेंटमध्ये नक्की सांगा!",
-    subtitle_style: str = "bw_white_pill",
+    subtitle_style: str = "pip_frosted_gold",
     bgm_volume: float = 0.095,
 ) -> Path:
     """Render a complete, clean, word-by-word synced @culturegatha signature cinema Reel."""
+    from automation.hook_titles import build_kinetic_hook_mov
+
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     vo_dur = probe_duration(vo_path)
     ts_data = json.loads(timestamps_json.read_text(encoding="utf-8"))
@@ -530,11 +536,24 @@ def render_signature_reel(
             prev_lbl = out_lbl
             offset += all_slots[i] - xfade_d
 
-        # Build HUD, Opening Title Stamp, and Millisecond Word-by-Word Karaoke Track
+        # Build HUD, Kinetic Opening Hook Title, and Millisecond Word-by-Word Karaoke Track
         hud_png = td_p / "hud.png"
         _build_base_hud_overlay(hud_png)
-        title_png = td_p / "title_stamp.png"
-        _build_opening_title_stamp(title_png, series_label, opening_title)
+        use_kinetic_hook = hook_style in ("lead_punch", "highlight_block", "word_jump")
+        if use_kinetic_hook:
+            hook_mov = build_kinetic_hook_mov(
+                style=hook_style,
+                out_mov=td_p / f"hook_{hook_style}.mov",
+                work_dir=td_p,
+                pill_or_lead=hook_lead,
+                hero_word=hook_hero,
+                subline=hook_subline,
+                duration_sec=3.0,
+            )
+        else:
+            title_png = td_p / "title_stamp.png"
+            _build_opening_title_stamp(title_png, series_label, opening_title)
+
         sub_mov = _build_subtitle_track_video(
             words,
             total_dur,
@@ -549,20 +568,32 @@ def render_signature_reel(
         idx_vo = idx_hud + 3
         idx_bgm = idx_hud + 4
 
+        inp_args += ["-loop", "1", "-t", f"{total_dur:.3f}", "-i", str(hud_png)]
+        if use_kinetic_hook:
+            inp_args += ["-i", str(hook_mov)]
+        else:
+            inp_args += ["-loop", "1", "-t", "2.8", "-i", str(title_png)]
         inp_args += [
-            "-loop", "1", "-t", f"{total_dur:.3f}", "-i", str(hud_png),
-            "-loop", "1", "-t", "2.8", "-i", str(title_png),
             "-i", str(sub_mov),
             "-i", str(vo_path),
             "-stream_loop", "-1", "-i", str(BGM_PATH),
         ]
 
-        # Composite HUD (only before end card fade), Opening Title (0.15s..2.45s smooth alpha fade), and Word Karaoke
+        # Composite HUD, Kinetic Hook Title (0.0s..3.0s) or Minimal Title, and Word Karaoke
         f_chain += [
             f"[{idx_hud}:v]format=rgba,fade=t=out:st={max(0.5, end_card_start - 0.30):.3f}:d=0.35:alpha=1[hud]",
             "[cinema][hud]overlay=0:0:shortest=1[v1]",
-            f"[{idx_title}:v]format=rgba,fade=t=in:st=0.15:d=0.40:alpha=1,fade=t=out:st=2.05:d=0.45:alpha=1[tamp]",
-            "[v1][tamp]overlay=0:78:enable='between(t,0.15,2.55)'[v2]",
+        ]
+        if use_kinetic_hook:
+            f_chain += [
+                f"[v1][{idx_title}:v]overlay=0:0:eof_action=pass:enable='lte(t,3.05)'[v2]",
+            ]
+        else:
+            f_chain += [
+                f"[{idx_title}:v]format=rgba,fade=t=in:st=0.15:d=0.40:alpha=1,fade=t=out:st=2.05:d=0.45:alpha=1[tamp]",
+                "[v1][tamp]overlay=0:78:enable='between(t,0.15,2.55)'[v2]",
+            ]
+        f_chain += [
             f"[v2][{idx_sub}:v]overlay=0:1410:shortest=1,fade=t=in:st=0:d=0.25,format=yuv420p[vout]",
             f"[{idx_vo}:a]adelay={int(vo_delay_sec * 1000)}|{int(vo_delay_sec * 1000)},volume=1.16,aresample=44100[vo]",
             f"[{idx_bgm}:a]atrim=0:{total_dur:.3f},volume={bgm_volume},afade=t=in:st=0:d=1.0,afade=t=out:st={max(0.5, total_dur - 1.5):.3f}:d=1.5,aresample=44100[bgm]",
@@ -595,12 +626,19 @@ def main() -> None:
         choices=["pip_frosted_gold", "pip_frosted_green", "bw_white_pill", "bw_ink_pill"],
         default="pip_frosted_gold",
     )
+    parser.add_argument(
+        "--hook-style",
+        choices=["lead_punch", "highlight_block", "word_jump", "minimal"],
+        default="lead_punch",
+    )
+    parser.add_argument("--hook-lead", default="सणामागची गोष्ट")
+    parser.add_argument("--hook-hero", default="तिळगूळ")
+    parser.add_argument("--hook-subline", default="का देतात?")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
     media_dir = MEDIA_DIR / args.date
     clips_dir = media_dir / "clips"
-    # Story-ordered real AI motion clips (skips missing optional scenes automatically)
     candidates = [
         clips_dir / "scene_1.mp4",
         clips_dir / "scene_5.mp4",
@@ -617,8 +655,12 @@ def main() -> None:
         timestamps_json=sample_dir / "vo_word_timestamps.json",
         out_mp4=Path(args.out),
         subtitle_style=args.style,
+        hook_style=args.hook_style,
+        hook_lead=args.hook_lead,
+        hook_hero=args.hook_hero,
+        hook_subline=args.hook_subline,
     )
-    print(f"SIGNATURE_REEL_OK style={args.style} clips={len(ordered)} out={out} dur={probe_duration(out):.2f}s size={out.stat().st_size / 1024 / 1024:.2f}MB")
+    print(f"SIGNATURE_REEL_OK hook={args.hook_style} style={args.style} clips={len(ordered)} out={out} dur={probe_duration(out):.2f}s size={out.stat().st_size / 1024 / 1024:.2f}MB")
 
 
 if __name__ == "__main__":
