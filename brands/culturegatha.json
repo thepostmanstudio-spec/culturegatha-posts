@@ -31,7 +31,9 @@
     "subtitle_style": "pip_frosted_gold",
     "subtitle_description": "Compact translucent smoky-charcoal PiP frosted pill with zero-jitter millisecond word-by-word Marigold Gold (#F9D142) highlight synced to ElevenLabs /with-timestamps",
     "logo_placement": "top_center_160px",
-    "end_card": "bold_heritage_gold_cta"
+    "end_card": "bold_heritage_gold_cta",
+    "static_and_carousel_locked": true,
+    "unified_formats": ["reel", "reel_cover", "static_post", "story", "carousel_5_slide"]
   },
   "output_paths": {
     "posts_dir": "posts/culturegatha",
