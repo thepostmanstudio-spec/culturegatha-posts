@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-31",
+  "timezone": "Asia/Kolkata",
+  "rule": "Publisher checks dynamically every 30 minutes (0,30 * * * *) and posts every item whose slot time is now or earlier today (IST) and whose status is 'planned'. 'hold' = do not post.",
+  "page_lock": {
+    "instagram_user_id": "41012951211653476",
+    "instagram_username": "culturegatha",
+    "composio_account": "instagram_honey-wince"
+  },
+  "items": [
+    {
+      "id": "carousel",
+      "slot": "10:00",
+      "publish_at": "10:00",
+      "category": "santanchya_gatha",
+      "topic": "संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली (5-Slide Carousel)",
+      "type": "carousel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-31/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-31/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-31/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-31/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-31/carousel/slide_5.png"
+      ],
+      "caption": "मंडळी, वर्ष संपायच्या या संध्याकाळी महाराष्ट्राच्या भक्ती परंपरेतील एक अजरामर कथा आठवूया... 🙏✨\n\nसंत तुकाराम महाराजांनी सामान्य माणसाला जगण्याची दिशा देणारे हजारो अभंग सोप्या मराठीत रचले. विरोधाच्या काळात त्यांनी स्वतःची अभंगगाथा इंद्रायणी नदीत अर्पण केली आणि १३ दिवस विठ्ठलभक्तीत लीन राहिले — आणि तेराव्या दिवशी ती गाथा पाण्यावर कोरडी तरंगत परत आली, अशी महाराष्ट्रात गाढ श्रद्धा आहे.\n\nआजही तुकोबांचे शब्द आपल्याला सत्य, नम्रता आणि माणुसकीची वाट दाखवतात!\n\nसंत तुकाराम महाराजांचा तुमचा सर्वात आवडता अभंग किंवा ओळ कोणती? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #संततुकाराममहाराज #संतांच्यागाथा #देहू #इंद्रायणी #अभंग #मराठीसंस्कृती #वारकरी #MaharashtraHeritage",
+      "ai_generated": true,
+      "status": "planned"
+    },
+    {
+      "id": "story",
+      "slot": "18:30",
+      "publish_at": "18:30",
+      "category": "santanchya_gatha",
+      "topic": "संतांच्या गाथा — संत तुकाराम महाराज",
+      "type": "story",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-31/story.png"
+      ],
+      "caption": "",
+      "ai_generated": true,
+      "status": "planned"
+    }
+  ]
+}
