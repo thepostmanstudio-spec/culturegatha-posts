@@ -1,0 +1,568 @@
+"""Signature '@culturegatha' Neat & Clean Cinema Reel Renderer with Millisecond Word-by-Word Marathi Karaoke.
+
+Builds a clean, original, unobtrusive 9:16 Marathi heritage cinema Reel:
+- 6 distinct real AI motion clips (LTX-2.3 / Wan 2.2) joined by subtle 0.35s cinema dissolves (zero harsh loops)
+- Tiny refined circular @culturegatha emblem in the top-right safe zone
+- Clean 2.4s minimalist opening cinema title stamp (thin hairline + title, fades away smoothly)
+- Small, neat, borderless word-by-word highlighted Marathi subtitles aligned to ElevenLabs `/with-timestamps`
+  - style='bw_white_pill': Active spoken word pops in a crisp pure-white pill with jet-black text; surrounding words soft white
+  - style='bw_ink_pill': Active spoken word pops in a crisp pure-black pill with pure-white text; surrounding words soft muted white
+- Clean minimalist Culture Gatha End Card + ducked heritage tanpura BGM + subtle transition breath
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from automation.config import MEDIA_DIR, POSTS_DIR, REPO_ROOT
+
+LOGO_PATH = REPO_ROOT / "assets" / "culturegatha" / "culturegatha_logo.png"
+BGM_PATH = REPO_ROOT / "assets" / "audio" / "bgm" / "heritage_tanpura_ambient.wav"
+FONT_DEVA_BOLD = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+FONT_DEVA_REG = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
+FONT_LATIN_BOLD = str(REPO_ROOT / "engine" / "fonts" / "Poppins-Bold.ttf")
+
+
+def probe_duration(path: Path) -> float:
+    return float(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+            text=True,
+        ).strip()
+    )
+
+
+def _load_circular_logo(diameter: int, border_alpha: int = 190) -> Image.Image:
+    raw = Image.open(LOGO_PATH).convert("RGBA")
+    side = min(raw.width, raw.height)
+    sq = raw.crop(
+        ((raw.width - side) // 2, (raw.height - side) // 2, (raw.width + side) // 2, (raw.height + side) // 2)
+    ).resize((diameter, diameter), Image.Resampling.LANCZOS)
+    mask = Image.new("L", (diameter, diameter), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, diameter - 1, diameter - 1), fill=255)
+    out = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
+    out.paste(sq, (0, 0), mask)
+    ImageDraw.Draw(out).ellipse((1, 1, diameter - 2, diameter - 2), outline=(245, 228, 198, border_alpha), width=2)
+    return out
+
+
+def _build_base_hud_overlay(out_png: Path) -> None:
+    """Static ultra-clean cinema HUD: subtle bottom readability gradient + small top-right logo emblem."""
+    w, h = 1080, 1920
+    arr = np.zeros((h, w, 4), dtype=np.uint8)
+    # Subtle soft lower-third cinematic vignette for clean subtitle legibility (no harsh box!)
+    grad_start = int(h * 0.68)
+    yy = np.linspace(0.0, 1.0, h - grad_start)[:, None]
+    alpha = (np.power(yy, 1.65) * 145).astype(np.uint8)
+    arr[grad_start:, :, 0] = 8
+    arr[grad_start:, :, 1] = 6
+    arr[grad_start:, :, 2] = 6
+    arr[grad_start:, :, 3] = alpha
+
+    # Very subtle top vignette for opening title breathing room
+    top_end = int(h * 0.20)
+    yt = np.linspace(1.0, 0.0, top_end)[:, None]
+    arr[:top_end, :, 0] = 8
+    arr[:top_end, :, 1] = 6
+    arr[:top_end, :, 2] = 6
+    arr[:top_end, :, 3] = (np.power(yt, 1.8) * 90).astype(np.uint8)
+
+    hud = Image.fromarray(arr, mode="RGBA")
+    logo = _load_circular_logo(74, border_alpha=185)
+    hud.alpha_composite(logo, (w - 74 - 46, 128))
+    hud.save(out_png, "PNG")
+
+
+def _build_opening_title_stamp(out_png: Path, series_label: str, title_text: str) -> None:
+    """Refined, clean minimalist editorial title stamp (fades cleanly over 0.2s–2.5s)."""
+    w, h = 1080, 420
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    shadow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow_layer)
+    draw = ImageDraw.Draw(img)
+
+    f_eyebrow = ImageFont.truetype(FONT_DEVA_BOLD, 24)
+    f_title = ImageFont.truetype(FONT_DEVA_BOLD, 54)
+
+    # Eyebrow centered
+    eb = draw.textbbox((0, 0), series_label, font=f_eyebrow)
+    ew, eh = eb[2] - eb[0], eb[3] - eb[1]
+    ex = (w - ew) // 2 - eb[0]
+    ey = 148 - eb[1]
+    sd.text((ex, ey + 3), series_label, font=f_eyebrow, fill=(0, 0, 0, 200))
+
+    # Thin refined horizontal hairline
+    line_y = 148 + eh + 20
+    draw.line((w // 2 - 58, line_y, w // 2 + 58, line_y), fill=(245, 228, 198, 210), width=2)
+
+    # Crisp clean Marathi title
+    tb = draw.textbbox((0, 0), title_text, font=f_title)
+    tw = tb[2] - tb[0]
+    tx = (w - tw) // 2 - tb[0]
+    ty = line_y + 20 - tb[1]
+    sd.text((tx, ty + 4), title_text, font=f_title, fill=(0, 0, 0, 225))
+
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=8))
+    img = Image.alpha_composite(shadow_layer, img)
+    draw = ImageDraw.Draw(img)
+    draw.text((ex, ey), series_label, font=f_eyebrow, fill=(245, 228, 198, 225))
+    draw.text((tx, ty), title_text, font=f_title, fill=(255, 255, 255, 250))
+    img.save(out_png, "PNG")
+
+
+def _build_minimal_end_card(out_png: Path, question_text: str) -> None:
+    """Clean, museum-grade minimal dark heritage End Card (zero visual noise)."""
+    w, h = 1080, 1920
+    yy, xx = np.mgrid[0:h, 0:w]
+    dist = np.sqrt(((xx - w / 2) / (w * 0.65)) ** 2 + ((yy - h / 2) / (h * 0.55)) ** 2)
+    glow = np.clip(1.0 - dist, 0.0, 1.0) ** 2.0
+    arr = np.zeros((h, w, 4), dtype=np.uint8)
+    arr[:, :, 0] = (18 + glow * 26).astype(np.uint8)
+    arr[:, :, 1] = (10 + glow * 12).astype(np.uint8)
+    arr[:, :, 2] = (9 + glow * 9).astype(np.uint8)
+    arr[:, :, 3] = 255
+    bg = Image.fromarray(arr, mode="RGBA")
+    draw = ImageDraw.Draw(bg)
+
+    logo = _load_circular_logo(188, border_alpha=215)
+    bg.alpha_composite(logo, ((w - 188) // 2, 620))
+
+    f_q = ImageFont.truetype(FONT_DEVA_BOLD, 38)
+    # Wrap question cleanly into max 2 lines
+    lines, cur = [], ""
+    for wd in question_text.split():
+        cand = f"{cur} {wd}".strip()
+        if draw.textlength(cand, font=f_q) <= 820 or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = wd
+    if cur:
+        lines.append(cur)
+
+    cur_y = 865
+    for ln in lines:
+        bb = draw.textbbox((0, 0), ln, font=f_q)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        draw.text(((w - tw) // 2 - bb[0], cur_y - bb[1]), ln, font=f_q, fill=(255, 255, 255, 248))
+        cur_y += th + 18
+
+    # Minimal thin gold divider
+    div_y = cur_y + 26
+    draw.line((w // 2 - 70, div_y, w // 2 + 70, div_y), fill=(245, 228, 198, 165), width=2)
+
+    f_tag = ImageFont.truetype(FONT_DEVA_REG, 30)
+    tag = "संस्कृतीचा अभिमान, परंपरेचा सन्मान !"
+    tb = draw.textbbox((0, 0), tag, font=f_tag)
+    tw, th = tb[2] - tb[0], tb[3] - tb[1]
+    draw.text(((w - tw) // 2 - tb[0], div_y + 34 - tb[1]), tag, font=f_tag, fill=(245, 228, 198, 220))
+
+    f_h = ImageFont.truetype(FONT_LATIN_BOLD, 28)
+    handle = "@culturegatha"
+    hb = draw.textbbox((0, 0), handle, font=f_h)
+    hw = hb[2] - hb[0]
+    draw.text(((w - hw) // 2 - hb[0], div_y + 34 + th + 26 - hb[1]), handle, font=f_h, fill=(255, 255, 255, 235))
+
+    bg.convert("RGB").save(out_png, "PNG", optimize=True)
+
+
+def _group_words_into_phrases(words: list[dict[str, Any]], max_words: int = 4, max_chars: int = 30) -> list[list[dict[str, Any]]]:
+    """Group Marathi words into crisp, compact 2–4 word visual phrases respecting punctuation & pauses."""
+    phrases: list[list[dict[str, Any]]] = []
+    cur: list[dict[str, Any]] = []
+    cur_len = 0
+
+    for i, w in enumerate(words):
+        txt = str(w["word"]).strip()
+        if not txt:
+            continue
+        if txt in ("—", "-", "–"):
+            if cur:
+                phrases.append(cur)
+                cur, cur_len = [], 0
+            continue
+
+        gap = (w["start"] - cur[-1]["end"]) if cur else 0.0
+        if cur and (len(cur) >= max_words or cur_len + len(txt) + 1 > max_chars or gap > 0.42):
+            phrases.append(cur)
+            cur, cur_len = [], 0
+
+        cur.append(w)
+        cur_len += len(txt) + 1
+
+        if txt.endswith((".", "?", "!", ",")) and len(cur) >= 2:
+            phrases.append(cur)
+            cur, cur_len = [], 0
+        elif txt.endswith(("?", "!", ".")):
+            phrases.append(cur)
+            cur, cur_len = [], 0
+
+    if cur:
+        phrases.append(cur)
+    return phrases
+
+
+def _render_karaoke_strip(
+    phrase_words: list[dict[str, Any]],
+    active_idx: int,
+    out_png: Path,
+    *,
+    style: str = "bw_white_pill",
+) -> None:
+    """Render a small, neat, borderless 1080x220 transparent PNG with ONLY the active word highlighted."""
+    w, h = 1080, 220
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    draw = ImageDraw.Draw(img)
+
+    font = ImageFont.truetype(FONT_DEVA_BOLD, 34)
+    texts = [str(item["word"]) for item in phrase_words]
+    pad_x = 16
+    pad_y = 9
+    word_gap = 18
+
+    # Measure each word width cleanly
+    metrics: list[tuple[str, float, tuple[int, int, int, int]]] = []
+    for t in texts:
+        bb = draw.textbbox((0, 0), t, font=font)
+        tw = bb[2] - bb[0]
+        metrics.append((t, tw, bb))
+
+    # Total width including pill padding around active word
+    total_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1) + (pad_x * 2 if active_idx >= 0 else 0)
+    # Shrink font slightly if a rare 4-word Marathi phrase exceeds 900px
+    if total_w > 900:
+        font = ImageFont.truetype(FONT_DEVA_BOLD, 30)
+        metrics = []
+        for t in texts:
+            bb = draw.textbbox((0, 0), t, font=font)
+            metrics.append((t, bb[2] - bb[0], bb))
+        total_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1) + (pad_x * 2 if active_idx >= 0 else 0)
+
+    x = (w - total_w) / 2.0
+    baseline_y = 96
+
+    # Pass 1: drop shadow for crisp readability without any box
+    cx = x
+    for idx, (t, tw, bb) in enumerate(metrics):
+        if idx == active_idx:
+            cx += pad_x
+        else:
+            sd.text((cx - bb[0], baseline_y - bb[1] + 2), t, font=font, fill=(0, 0, 0, 235))
+        cx += tw + (pad_x if idx == active_idx else 0) + word_gap
+
+    shadow = shadow.filter(ImageFilter.GaussianBlur(radius=5))
+    img = Image.alpha_composite(shadow, img)
+    draw = ImageDraw.Draw(img)
+
+    # Pass 2: draw inactive words + crisp Black & White active-word pill
+    cx = x
+    for idx, (t, tw, bb) in enumerate(metrics):
+        th = bb[3] - bb[1]
+        if idx == active_idx:
+            px0 = cx
+            py0 = baseline_y - pad_y
+            px1 = cx + tw + pad_x * 2
+            py1 = baseline_y + th + pad_y
+            if style == "bw_ink_pill":
+                pill_fill = (12, 12, 12, 238)
+                pill_outline = (255, 255, 255, 195)
+                text_fill = (255, 255, 255, 255)
+            else:  # default: bw_white_pill (crisp pure white pill + jet-black bold text)
+                pill_fill = (255, 255, 255, 248)
+                pill_outline = None
+                text_fill = (12, 12, 12, 255)
+
+            draw.rounded_rectangle(
+                (px0, py0, px1, py1),
+                radius=12,
+                fill=pill_fill,
+                outline=pill_outline,
+                width=2 if pill_outline else 0,
+            )
+            draw.text((px0 + pad_x - bb[0], baseline_y - bb[1]), t, font=font, fill=text_fill)
+            cx = px1 + word_gap
+        else:
+            inactive_fill = (255, 255, 255, 155) if style == "bw_ink_pill" else (255, 255, 255, 205)
+            draw.text((cx - bb[0], baseline_y - bb[1]), t, font=font, fill=inactive_fill)
+            cx += tw + word_gap
+
+    img.save(out_png, "PNG")
+
+
+def _build_subtitle_track_video(
+    words: list[dict[str, Any]],
+    total_dur: float,
+    work_dir: Path,
+    *,
+    style: str = "bw_white_pill",
+    stop_before: float | None = None,
+) -> Path:
+    """Build an RGBA PNG-concat video stream with millisecond-exact word-by-word karaoke states."""
+    phrases = _group_words_into_phrases(words, max_words=4, max_chars=28)
+    blank_png = work_dir / f"sub_blank_{style}.png"
+    Image.new("RGBA", (1080, 220), (0, 0, 0, 0)).save(blank_png, "PNG")
+
+    cutoff = stop_before if stop_before is not None else total_dur
+    # Build contiguous timeline of (png_path, duration)
+    events: list[tuple[Path, float]] = []
+    cursor = 0.0
+    frame_idx = 0
+
+    for p_idx, phrase in enumerate(phrases):
+        p_start = float(phrase[0]["start"])
+        if p_start >= cutoff:
+            break
+        if p_start > cursor + 0.02:
+            events.append((blank_png, p_start - cursor))
+            cursor = p_start
+
+        for w_idx, wd in enumerate(phrase):
+            w_start = max(cursor, float(wd["start"]))
+            if w_start >= cutoff:
+                break
+            if w_start > cursor + 0.015:
+                # Keep previous word's phrase visible (or current) softly during micro-gap
+                prev_idx = max(0, w_idx - 1)
+                png_gap = work_dir / f"sub_{style}_{frame_idx:04d}.png"
+                frame_idx += 1
+                _render_karaoke_strip(phrase, prev_idx, png_gap, style=style)
+                events.append((png_gap, w_start - cursor))
+                cursor = w_start
+
+            # Determine active word end: hold cleanly until next word in phrase starts (or small tail)
+            if w_idx + 1 < len(phrase):
+                next_s = float(phrase[w_idx + 1]["start"])
+                w_end = max(float(wd["end"]), min(next_s, float(wd["end"]) + 0.16))
+            else:
+                w_end = float(wd["end"]) + 0.18
+            w_end = min(cutoff, w_end)
+            dur = max(0.05, w_end - cursor)
+
+            png_w = work_dir / f"sub_{style}_{frame_idx:04d}.png"
+            frame_idx += 1
+            _render_karaoke_strip(phrase, w_idx, png_w, style=style)
+            events.append((png_w, dur))
+            cursor += dur
+
+    if total_dur > cursor + 0.02:
+        events.append((blank_png, total_dur - cursor))
+
+    concat_file = work_dir / f"sub_concat_{style}.txt"
+    lines = []
+    for p, d in events:
+        lines.append(f"file '{p}'")
+        lines.append(f"duration {d:.4f}")
+    # Concat demuxer requires last file repeated once without duration
+    if events:
+        lines.append(f"file '{events[-1][0]}'")
+    concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    sub_mov = work_dir / f"sub_track_{style}.mov"
+    subprocess.run(
+        [
+            "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", str(concat_file),
+            "-vf", "fps=30,format=rgba",
+            "-c:v", "png",
+            "-t", f"{total_dur:.3f}",
+            str(sub_mov),
+        ],
+        check=True,
+    )
+    return sub_mov
+
+
+def render_signature_reel(
+    *,
+    clip_paths: list[Path],
+    vo_path: Path,
+    timestamps_json: Path,
+    out_mp4: Path,
+    series_label: str = "सणामागची गोष्ट",
+    opening_title: str = "तिळगूळ का देतात?",
+    end_question: str = "तुमच्या घरी संक्रांतीला काय खास बनतं? कमेंटमध्ये नक्की सांगा!",
+    subtitle_style: str = "bw_white_pill",
+    bgm_volume: float = 0.095,
+) -> Path:
+    """Render a complete, clean, word-by-word synced @culturegatha signature cinema Reel."""
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    vo_dur = probe_duration(vo_path)
+    ts_data = json.loads(timestamps_json.read_text(encoding="utf-8"))
+    # Shift word timestamps by exact audio delay (0.12s) for zero-drift millisecond word sync
+    vo_delay_sec = 0.12
+    words = [
+        {"word": w["word"], "start": round(float(w["start"]) + vo_delay_sec, 3), "end": round(float(w["end"]) + vo_delay_sec, 3)}
+        for w in ts_data["words"]
+    ]
+
+    # Reserve final question sentence ("तुमच्या ...") for the clean minimalist End Card
+    end_card_start = max(vo_dur - 3.6, 20.0)
+    for wd in words:
+        if "तुमच्या" in str(wd.get("word", "")):
+            end_card_start = max(18.0, float(wd["start"]) - 0.15)
+            break
+
+    total_dur = vo_dur + vo_delay_sec + 1.15
+    end_card_dur = max(3.4, total_dur - end_card_start)
+    xfade_d = 0.35
+    n_clips = len(clip_paths)
+    raw_durs = [max(1.5, probe_duration(cp)) for cp in clip_paths]
+    total_raw = sum(raw_durs)
+    needed_cinema = end_card_start + xfade_d * (n_clips - 1)
+    clip_slots = [needed_cinema * (d / total_raw) for d in raw_durs]
+
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        prep_clips: list[Path] = []
+        for idx, (cp, c_dur, slot_dur) in enumerate(zip(clip_paths, raw_durs, clip_slots)):
+            pts = max(1.0, (slot_dur + 0.18) / max(0.5, c_dur))
+            out_c = td_p / f"clip_{idx:02d}.mp4"
+            subprocess.run(
+                [
+                    "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
+                    "-i", str(cp),
+                    "-vf", (
+                        f"setpts={pts:.4f}*PTS,"
+                        f"scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
+                        f"crop=1080:1920,"
+                        f"unsharp=5:5:0.42:5:5:0.0,"
+                        f"eq=contrast=1.04:saturation=1.05,"
+                        f"fps=30,setsar=1,format=yuv420p"
+                    ),
+                    "-an", "-t", f"{slot_dur:.3f}",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                    str(out_c),
+                ],
+                check=True,
+            )
+            prep_clips.append(out_c)
+
+        # Render End Card clip
+        end_png = td_p / "end_card.png"
+        _build_minimal_end_card(end_png, end_question)
+        end_clip = td_p / "clip_end.mp4"
+        subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
+                "-loop", "1", "-t", f"{end_card_dur + xfade_d:.3f}", "-i", str(end_png),
+                "-vf", f"scale=1080:1920,fps=30,setsar=1,format=yuv420p,fade=t=out:st={max(0.2, end_card_dur + xfade_d - 0.5):.3f}:d=0.5",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                str(end_clip),
+            ],
+            check=True,
+        )
+        all_clips = prep_clips + [end_clip]
+        all_slots = clip_slots + [end_card_dur + xfade_d]
+
+        # Chain smooth 0.35s cinema xfade dissolves across all shots + end card
+        inp_args: list[str] = []
+        for p in all_clips:
+            inp_args += ["-i", str(p)]
+        f_chain: list[str] = []
+        prev_lbl = "[0:v]"
+        offset = all_slots[0] - xfade_d
+        for i in range(1, len(all_clips)):
+            next_lbl = f"[{i}:v]"
+            out_lbl = "[cinema]" if i == len(all_clips) - 1 else f"[xf{i}]"
+            f_chain.append(f"{prev_lbl}{next_lbl}xfade=transition=fade:duration={xfade_d:.2f}:offset={offset:.3f}{out_lbl}")
+            prev_lbl = out_lbl
+            offset += all_slots[i] - xfade_d
+
+        # Build HUD, Opening Title Stamp, and Millisecond Word-by-Word Karaoke Track
+        hud_png = td_p / "hud.png"
+        _build_base_hud_overlay(hud_png)
+        title_png = td_p / "title_stamp.png"
+        _build_opening_title_stamp(title_png, series_label, opening_title)
+        sub_mov = _build_subtitle_track_video(
+            words,
+            total_dur,
+            td_p,
+            style=subtitle_style,
+            stop_before=end_card_start - 0.08,
+        )
+
+        idx_hud = len(all_clips)
+        idx_title = idx_hud + 1
+        idx_sub = idx_hud + 2
+        idx_vo = idx_hud + 3
+        idx_bgm = idx_hud + 4
+
+        inp_args += [
+            "-loop", "1", "-t", f"{total_dur:.3f}", "-i", str(hud_png),
+            "-loop", "1", "-t", "2.8", "-i", str(title_png),
+            "-i", str(sub_mov),
+            "-i", str(vo_path),
+            "-stream_loop", "-1", "-i", str(BGM_PATH),
+        ]
+
+        # Composite HUD (only before end card fade), Opening Title (0.15s..2.45s smooth alpha fade), and Word Karaoke
+        f_chain += [
+            f"[{idx_hud}:v]format=rgba,fade=t=out:st={max(0.5, end_card_start - 0.30):.3f}:d=0.35:alpha=1[hud]",
+            "[cinema][hud]overlay=0:0:shortest=1[v1]",
+            f"[{idx_title}:v]format=rgba,fade=t=in:st=0.15:d=0.40:alpha=1,fade=t=out:st=2.05:d=0.45:alpha=1[tamp]",
+            "[v1][tamp]overlay=0:78:enable='between(t,0.15,2.55)'[v2]",
+            f"[v2][{idx_sub}:v]overlay=0:1410:shortest=1,fade=t=in:st=0:d=0.25,format=yuv420p[vout]",
+            f"[{idx_vo}:a]adelay={int(vo_delay_sec * 1000)}|{int(vo_delay_sec * 1000)},volume=1.16,aresample=44100[vo]",
+            f"[{idx_bgm}:a]atrim=0:{total_dur:.3f},volume={bgm_volume},afade=t=in:st=0:d=1.0,afade=t=out:st={max(0.5, total_dur - 1.5):.3f}:d=1.5,aresample=44100[bgm]",
+            "[vo][bgm]amix=inputs=2:duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]",
+        ]
+
+        subprocess.run(
+            [
+                "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
+                *inp_args,
+                "-filter_complex", ";".join(f_chain),
+                "-map", "[vout]", "-map", "[aout]",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "21", "-maxrate", "3000k", "-bufsize", "6000k",
+                "-r", "30", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2",
+                "-t", f"{total_dur:.3f}",
+                "-movflags", "+faststart",
+                str(out_mp4),
+            ],
+            check=True,
+        )
+    return out_mp4
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Render @culturegatha signature clean cinema Reel with word-by-word Marathi karaoke.")
+    parser.add_argument("--date", default="2026-12-29")
+    parser.add_argument("--style", choices=["bw_white_pill", "bw_ink_pill"], default="bw_white_pill")
+    parser.add_argument("--out", required=True)
+    args = parser.parse_args()
+
+    media_dir = MEDIA_DIR / args.date
+    clips_dir = media_dir / "clips"
+    # Story-ordered real AI motion clips (skips missing optional scenes automatically)
+    candidates = [
+        clips_dir / "scene_1.mp4",
+        clips_dir / "scene_5.mp4",
+        clips_dir / "scene_2.mp4",
+        clips_dir / "scene_4.mp4",
+        clips_dir / "scene_3.mp4",
+        clips_dir / "scene_6.mp4",
+    ]
+    ordered = [p for p in candidates if p.is_file() and p.stat().st_size > 50_000]
+    sample_dir = media_dir / "master_sample"
+    out = render_signature_reel(
+        clip_paths=ordered,
+        vo_path=sample_dir / "vo_master_rahul_v4_mr.mp3",
+        timestamps_json=sample_dir / "vo_word_timestamps.json",
+        out_mp4=Path(args.out),
+        subtitle_style=args.style,
+    )
+    print(f"SIGNATURE_REEL_OK style={args.style} clips={len(ordered)} out={out} dur={probe_duration(out):.2f}s size={out.stat().st_size / 1024 / 1024:.2f}MB")
+
+
+if __name__ == "__main__":
+    main()

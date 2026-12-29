@@ -1165,7 +1165,7 @@ def animate_visual_clip(
                 (
                     "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
                     "/generate_video",
-                    [handle_file(str(src)), None, motion_prompt, 4, neg_prompt, clip_dur, 1.0, 1.0, 42, True, 5, "UniPCMultistep", 3.0, "16", False, True],
+                    [handle_file(str(src)), None, motion_prompt, 4, neg_prompt, clip_dur, 1.0, 1.0, 42, True, 5, "UniPCMultistep", 3.0, 16, False, True],
                 ),
             ]
             for space_id, api_name, call_args in hf_spaces:
