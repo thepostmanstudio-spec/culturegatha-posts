@@ -752,24 +752,12 @@ def blob_github_url(rel_path: str) -> str:
 
 
 def logo_path(variant: str = "light") -> Path:
-    """Return a Culture Gatha brand asset path from assets/culturegatha/."""
-    light = LOGOS_DIR / "culturegatha_horizontal_light.png"
-    dark = LOGOS_DIR / "culturegatha_horizontal_dark.png"
-    badge = LOGOS_DIR / "culturegatha_badge.png"
+    """Return the locked official Culture Gatha brand logo path from assets/culturegatha/."""
     primary_logo = LOGOS_DIR / "culturegatha_logo.png"
-    mapping = {
-        "logo": primary_logo,
-        "primary": primary_logo,
-        "light": light,
-        "white": light,
-        "mono-white": light,
-        "dark": dark,
-        "on-gold": dark,
-        "mono-teal": dark,
-        "color": light,
-        "badge": badge,
-    }
-    return mapping.get((variant or "light").strip().lower(), light)
+    badge = LOGOS_DIR / "culturegatha_badge.png"
+    if (variant or "").strip().lower() == "badge" and badge.is_file():
+        return badge
+    return primary_logo
 
 
 def load_brand_config(brand_name: str = "culturegatha") -> dict[str, Any]:

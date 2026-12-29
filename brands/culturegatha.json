@@ -18,10 +18,20 @@
   },
   "brand_assets": {
     "dir": "assets/culturegatha",
+    "logo_locked": true,
     "logo": "assets/culturegatha/culturegatha_logo.png",
     "badge": "assets/culturegatha/culturegatha_badge.png",
     "horizontal_light": "assets/culturegatha/culturegatha_horizontal_light.png",
     "horizontal_dark": "assets/culturegatha/culturegatha_horizontal_dark.png"
+  },
+  "packaging_style": {
+    "locked": true,
+    "hook_style": "word_jump",
+    "hook_description": "LOOK 3 (WORD JUMP): Editorial Noto Serif lead-in + massive bold white Sans hero word + marigold gold subline, 3.0s kinetic animation",
+    "subtitle_style": "pip_frosted_gold",
+    "subtitle_description": "Compact translucent smoky-charcoal PiP frosted pill with zero-jitter millisecond word-by-word Marigold Gold (#F9D142) highlight synced to ElevenLabs /with-timestamps",
+    "logo_placement": "top_right_circular",
+    "end_card": "minimal_editorial_dark"
   },
   "output_paths": {
     "posts_dir": "posts/culturegatha",

@@ -39,22 +39,25 @@ def probe_duration(path: Path) -> float:
     )
 
 
-def _load_circular_logo(diameter: int, border_alpha: int = 190) -> Image.Image:
+def _load_circular_logo(diameter: int, border_alpha: int = 0) -> Image.Image:
+    """Load the official locked Culture Gatha RGBA circular logo preserving its exact maroon ring."""
     raw = Image.open(LOGO_PATH).convert("RGBA")
     side = min(raw.width, raw.height)
     sq = raw.crop(
         ((raw.width - side) // 2, (raw.height - side) // 2, (raw.width + side) // 2, (raw.height + side) // 2)
     ).resize((diameter, diameter), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (diameter, diameter), 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, diameter - 1, diameter - 1), fill=255)
-    out = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
-    out.paste(sq, (0, 0), mask)
-    ImageDraw.Draw(out).ellipse((1, 1, diameter - 2, diameter - 2), outline=(245, 228, 198, border_alpha), width=2)
-    return out
+    # Only apply circular mask if source lacks transparency; never draw a synthetic ring over the official maroon border
+    if raw.getchannel("A").getextrema()[0] == 255:
+        mask = Image.new("L", (diameter, diameter), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, diameter - 1, diameter - 1), fill=255)
+        out = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
+        out.paste(sq, (0, 0), mask)
+        return out
+    return sq
 
 
 def _build_base_hud_overlay(out_png: Path) -> None:
-    """Static ultra-clean cinema HUD: subtle bottom readability gradient + small top-right logo emblem."""
+    """Static ultra-clean cinema HUD: subtle bottom readability gradient + official top-right logo."""
     w, h = 1080, 1920
     arr = np.zeros((h, w, 4), dtype=np.uint8)
     # Subtle soft lower-third cinematic vignette for clean subtitle legibility (no harsh box!)
@@ -66,7 +69,7 @@ def _build_base_hud_overlay(out_png: Path) -> None:
     arr[grad_start:, :, 2] = 6
     arr[grad_start:, :, 3] = alpha
 
-    # Very subtle top vignette for opening title breathing room
+    # Very subtle top vignette for opening breathing room
     top_end = int(h * 0.20)
     yt = np.linspace(1.0, 0.0, top_end)[:, None]
     arr[:top_end, :, 0] = 8
@@ -75,8 +78,15 @@ def _build_base_hud_overlay(out_png: Path) -> None:
     arr[:top_end, :, 3] = (np.power(yt, 1.8) * 90).astype(np.uint8)
 
     hud = Image.fromarray(arr, mode="RGBA")
-    logo = _load_circular_logo(74, border_alpha=185)
-    hud.alpha_composite(logo, (w - 74 - 46, 128))
+    logo_d = 88
+    logo = _load_circular_logo(logo_d)
+    # Soft ambient drop shadow behind the crisp parchment circular logo
+    sh_canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    lx, ly = w - logo_d - 44, 124
+    ImageDraw.Draw(sh_canvas).ellipse((lx + 2, ly + 4, lx + logo_d + 2, ly + logo_d + 4), fill=(0, 0, 0, 130))
+    sh_canvas = sh_canvas.filter(ImageFilter.GaussianBlur(radius=8))
+    hud = Image.alpha_composite(hud, sh_canvas)
+    hud.alpha_composite(logo, (lx, ly))
     hud.save(out_png, "PNG")
 
 
@@ -442,8 +452,8 @@ def render_signature_reel(
     out_mp4: Path,
     series_label: str = "सणामागची गोष्ट",
     opening_title: str = "तिळगूळ का देतात?",
-    hook_style: str = "lead_punch",
-    hook_lead: str = "सणामागची गोष्ट",
+    hook_style: str = "word_jump",
+    hook_lead: str = "मंडळी, खरं कारण...",
     hook_hero: str = "तिळगूळ",
     hook_subline: str = "का देतात?",
     end_question: str = "तुमच्या घरी संक्रांतीला काय खास बनतं? कमेंटमध्ये नक्की सांगा!",
@@ -628,10 +638,10 @@ def main() -> None:
     )
     parser.add_argument(
         "--hook-style",
-        choices=["lead_punch", "highlight_block", "word_jump", "minimal"],
-        default="lead_punch",
+        choices=["word_jump", "lead_punch", "highlight_block", "minimal"],
+        default="word_jump",
     )
-    parser.add_argument("--hook-lead", default="सणामागची गोष्ट")
+    parser.add_argument("--hook-lead", default="मंडळी, खरं कारण...")
     parser.add_argument("--hook-hero", default="तिळगूळ")
     parser.add_argument("--hook-subline", default="का देतात?")
     parser.add_argument("--out", required=True)
