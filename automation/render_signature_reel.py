@@ -223,11 +223,9 @@ def _render_karaoke_strip(
     sd = ImageDraw.Draw(shadow)
     draw = ImageDraw.Draw(img)
 
-    font = ImageFont.truetype(FONT_DEVA_BOLD, 34)
+    font = ImageFont.truetype(FONT_DEVA_BOLD, 38 if style.startswith("pip_frosted") else 34)
     texts = [str(item["word"]) for item in phrase_words]
-    pad_x = 16
-    pad_y = 9
-    word_gap = 18
+    word_gap = 16
 
     # Measure each word width cleanly
     metrics: list[tuple[str, float, tuple[int, int, int, int]]] = []
@@ -236,9 +234,64 @@ def _render_karaoke_strip(
         tw = bb[2] - bb[0]
         metrics.append((t, tw, bb))
 
-    # Total width including pill padding around active word
+    # --- EXACT PiP FROSTED-PILL STYLE (zero horizontal jitter across word highlights!) ---
+    if style.startswith("pip_frosted"):
+        content_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1)
+        if content_w > 860:
+            font = ImageFont.truetype(FONT_DEVA_BOLD, 32)
+            metrics = []
+            for t in texts:
+                bb = draw.textbbox((0, 0), t, font=font)
+                metrics.append((t, bb[2] - bb[0], bb))
+            content_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1)
+
+        # Measure consistent full-phrase height so pill height stays rock-steady across every word in phrase
+        phrase_str = " ".join(texts)
+        pbb = draw.textbbox((0, 0), phrase_str, font=font)
+        line_h = max(44, pbb[3] - pbb[1])
+        pill_pad_x = 30
+        pill_pad_y = 18
+        pill_w = content_w + pill_pad_x * 2
+        pill_h = line_h + pill_pad_y * 2
+        px0 = (w - pill_w) / 2.0
+        py0 = (h - pill_h) / 2.0
+        px1 = px0 + pill_w
+        py1 = py0 + pill_h
+
+        # Soft ambient drop shadow behind frosted pill
+        sd.rounded_rectangle((px0, py0 + 4, px1, py1 + 4), radius=20, fill=(0, 0, 0, 95))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=10))
+        img = Image.alpha_composite(shadow, img)
+        draw = ImageDraw.Draw(img)
+
+        # Translucent smoky-charcoal frosted pill (exact PiP reference look)
+        draw.rounded_rectangle(
+            (px0, py0, px1, py1),
+            radius=20,
+            fill=(38, 38, 40, 186),
+            outline=(255, 255, 255, 26),
+            width=1,
+        )
+
+        # Active spoken word highlight color (brand Marigold Gold default, or Emerald Green)
+        active_color = (74, 214, 109, 255) if style == "pip_frosted_green" else (249, 209, 66, 255)
+        cx = px0 + pill_pad_x
+        text_top_y = py0 + pill_pad_y - pbb[1]
+        for idx, (t, tw, bb) in enumerate(metrics):
+            fill = active_color if idx == active_idx else (255, 255, 255, 250)
+            # Subtle crisp dark micro-shadow so colored active word pops sharply over translucent grey
+            draw.text((cx - bb[0], text_top_y + 2), t, font=font, fill=(0, 0, 0, 125))
+            draw.text((cx - bb[0], text_top_y), t, font=font, fill=fill)
+            cx += tw + word_gap
+
+        img.save(out_png, "PNG")
+        return
+
+    # --- LEGACY B&W PER-WORD PILL STYLES ---
+    pad_x = 16
+    pad_y = 9
+    word_gap = 18
     total_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1) + (pad_x * 2 if active_idx >= 0 else 0)
-    # Shrink font slightly if a rare 4-word Marathi phrase exceeds 900px
     if total_w > 900:
         font = ImageFont.truetype(FONT_DEVA_BOLD, 30)
         metrics = []
@@ -276,7 +329,7 @@ def _render_karaoke_strip(
                 pill_fill = (12, 12, 12, 238)
                 pill_outline = (255, 255, 255, 195)
                 text_fill = (255, 255, 255, 255)
-            else:  # default: bw_white_pill (crisp pure white pill + jet-black bold text)
+            else:
                 pill_fill = (255, 255, 255, 248)
                 pill_outline = None
                 text_fill = (12, 12, 12, 255)
@@ -537,7 +590,11 @@ def render_signature_reel(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render @culturegatha signature clean cinema Reel with word-by-word Marathi karaoke.")
     parser.add_argument("--date", default="2026-12-29")
-    parser.add_argument("--style", choices=["bw_white_pill", "bw_ink_pill"], default="bw_white_pill")
+    parser.add_argument(
+        "--style",
+        choices=["pip_frosted_gold", "pip_frosted_green", "bw_white_pill", "bw_ink_pill"],
+        default="pip_frosted_gold",
+    )
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
 
