@@ -1091,6 +1091,119 @@ def animate_visual_clip(
                 except Exception as exc:
                     _plog(f"API END veo:{veo_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
 
+    # 4E. Fal.ai Image-to-Video (FAL_KEY — Wan 2.2 / Kling / Hailuo)
+    fal_key = os.getenv("FAL_KEY", "").strip()
+    if fal_key and (deadline - time.monotonic()) >= 20.0:
+        fal_vid_model = (os.getenv("FAL_VIDEO_MODEL") or "fal-ai/wan/v2.2-a14b/image-to-video").strip()
+        t0 = time.monotonic()
+        _plog(f"API START fal_video:{fal_vid_model} {src.name} (budget={deadline - t0:.0f}s)")
+        try:
+            hdrs = {"Authorization": f"Key {fal_key}", "Content-Type": "application/json"}
+            submit = requests.post(
+                f"https://queue.fal.run/{fal_vid_model}",
+                headers=hdrs,
+                json={
+                    "prompt": (prompt or "Cinematic slow camera motion, warm golden lighting, natural atmospheric movement")[:900],
+                    "image_url": data_uri,
+                    "aspect_ratio": "9:16",
+                    "resolution": "720p",
+                },
+                timeout=30,
+            )
+            if submit.ok:
+                sj = submit.json()
+                status_url = str(sj.get("status_url") or "")
+                response_url = str(sj.get("response_url") or "")
+                while status_url and time.monotonic() < deadline - 6:
+                    time.sleep(3.0)
+                    sr = requests.get(status_url, headers=hdrs, timeout=15)
+                    if not sr.ok:
+                        break
+                    st = str(sr.json().get("status") or "").upper()
+                    if st == "COMPLETED" and response_url:
+                        rr = requests.get(response_url, headers=hdrs, timeout=20)
+                        if rr.ok:
+                            rj = rr.json()
+                            vid_url = str(((rj.get("video") or {}).get("url")) or "")
+                            if vid_url:
+                                dl = requests.get(vid_url, timeout=min(30.0, max(8.0, deadline - time.monotonic())))
+                                if dl.ok and len(dl.content) > 20_000:
+                                    dest.write_bytes(dl.content)
+                                    _plog(f"API END fal_video:{fal_vid_model} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
+                                    return dest
+                        break
+                    if st in ("FAILED", "CANCELLED"):
+                        break
+            _plog(f"API END fal_video:{fal_vid_model} did not return clip in {time.monotonic() - t0:.2f}s (status={submit.status_code})")
+        except Exception as exc:
+            _plog(f"API END fal_video:{fal_vid_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
+
+    # 4F. Free Hugging Face ZeroGPU Image-to-Video (HF_TOKEN — Lightricks LTX-2.3 & Wan 2.2 14B Lightning)
+    hf_token = (os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or "").strip()
+    hf_i2v_enabled = os.getenv("HF_VIDEO_ENABLE", "1").strip().lower() not in ("0", "false", "no")
+    if hf_i2v_enabled and hf_token and (deadline - time.monotonic()) >= 25.0:
+        try:
+            import shutil
+            from gradio_client import Client, handle_file
+
+            motion_prompt = (
+                prompt or "Cinematic slow camera motion, warm golden light, flickering diya flame, gentle natural movement, photorealistic heritage film"
+            )[:900]
+            neg_prompt = "blurry, low quality, distorted, deformed, watermark, text, static frame, artifacts, shaky camera"
+            clip_dur = float(max(3.0, min(5.0, float(duration_sec or 4.5))))
+            hf_spaces = [
+                (
+                    "Lightricks/LTX-2-3",
+                    "/generate_video",
+                    [handle_file(str(src)), motion_prompt, clip_dur, False, 42, True, 1024, 576],
+                ),
+                (
+                    "Upsampler/wan-2-2-14b-image-to-video",
+                    "/generate_video",
+                    [handle_file(str(src)), motion_prompt, 6, neg_prompt, clip_dur, 1.0, 1.0, 42, True, None],
+                ),
+                (
+                    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+                    "/generate_video",
+                    [handle_file(str(src)), None, motion_prompt, 4, neg_prompt, clip_dur, 1.0, 1.0, 42, True, 5, "UniPCMultistep", 3.0, "16", False, True],
+                ),
+            ]
+            for space_id, api_name, call_args in hf_spaces:
+                if (deadline - time.monotonic()) < 15.0:
+                    break
+                t0 = time.monotonic()
+                _plog(f"API START hf_zerogpu:{space_id} {src.name} (budget={deadline - t0:.0f}s)")
+                try:
+                    client = Client(space_id, token=hf_token, verbose=False)
+                    result = client.predict(*call_args, api_name=api_name)
+                    # Extract video path from Gradio return payload (dict / tuple / str)
+                    vid_path: str | None = None
+                    stack: list[Any] = [result]
+                    while stack and not vid_path:
+                        cur = stack.pop(0)
+                        if isinstance(cur, str) and cur.lower().endswith((".mp4", ".webm", ".mov")) and Path(cur).is_file():
+                            vid_path = cur
+                        elif isinstance(cur, dict):
+                            v = cur.get("video")
+                            if isinstance(v, str) and Path(v).is_file():
+                                vid_path = v
+                            elif isinstance(v, dict) and isinstance(v.get("path"), str) and Path(v["path"]).is_file():
+                                vid_path = v["path"]
+                            else:
+                                stack.extend(cur.values())
+                        elif isinstance(cur, (list, tuple)):
+                            stack.extend(cur)
+                    if vid_path and Path(vid_path).stat().st_size > 20_000:
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(vid_path, dest)
+                        _plog(f"API END hf_zerogpu:{space_id} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
+                        return dest
+                    _plog(f"API END hf_zerogpu:{space_id} returned no video file in {time.monotonic() - t0:.2f}s")
+                except Exception as exc:
+                    _plog(f"API END hf_zerogpu:{space_id} failed in {time.monotonic() - t0:.2f}s: {exc}")
+        except Exception as exc:
+            _plog(f"API END hf_zerogpu init failed: {exc}")
+
     return None
 
 
