@@ -78,13 +78,13 @@ def _build_base_hud_overlay(out_png: Path) -> None:
     arr[:top_end, :, 3] = (np.power(yt, 1.8) * 90).astype(np.uint8)
 
     hud = Image.fromarray(arr, mode="RGBA")
-    logo_d = 88
+    logo_d = 160
     logo = _load_circular_logo(logo_d)
-    # Soft ambient drop shadow behind the crisp parchment circular logo
+    # Soft ambient drop shadow behind the prominent Top-Center parchment circular logo
     sh_canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    lx, ly = w - logo_d - 44, 124
-    ImageDraw.Draw(sh_canvas).ellipse((lx + 2, ly + 4, lx + logo_d + 2, ly + logo_d + 4), fill=(0, 0, 0, 130))
-    sh_canvas = sh_canvas.filter(ImageFilter.GaussianBlur(radius=8))
+    lx, ly = (w - logo_d) // 2, 122
+    ImageDraw.Draw(sh_canvas).ellipse((lx + 2, ly + 6, lx + logo_d + 2, ly + logo_d + 6), fill=(0, 0, 0, 160))
+    sh_canvas = sh_canvas.filter(ImageFilter.GaussianBlur(radius=12))
     hud = Image.alpha_composite(hud, sh_canvas)
     hud.alpha_composite(logo, (lx, ly))
     hud.save(out_png, "PNG")
@@ -128,28 +128,40 @@ def _build_opening_title_stamp(out_png: Path, series_label: str, title_text: str
 
 
 def _build_minimal_end_card(out_png: Path, question_text: str) -> None:
-    """Clean, museum-grade minimal dark heritage End Card (zero visual noise)."""
+    """Attractive, luxury heritage End Card: prominent 270px logo + large gold-accented Marathi titles + CTA pill."""
     w, h = 1080, 1920
     yy, xx = np.mgrid[0:h, 0:w]
-    dist = np.sqrt(((xx - w / 2) / (w * 0.65)) ** 2 + ((yy - h / 2) / (h * 0.55)) ** 2)
-    glow = np.clip(1.0 - dist, 0.0, 1.0) ** 2.0
+    dist = np.sqrt(((xx - w / 2) / (w * 0.62)) ** 2 + ((yy - h * 0.44) / (h * 0.48)) ** 2)
+    glow = np.clip(1.0 - dist, 0.0, 1.0) ** 1.85
     arr = np.zeros((h, w, 4), dtype=np.uint8)
-    arr[:, :, 0] = (18 + glow * 26).astype(np.uint8)
-    arr[:, :, 1] = (10 + glow * 12).astype(np.uint8)
-    arr[:, :, 2] = (9 + glow * 9).astype(np.uint8)
+    arr[:, :, 0] = (24 + glow * 58).astype(np.uint8)
+    arr[:, :, 1] = (10 + glow * 20).astype(np.uint8)
+    arr[:, :, 2] = (8 + glow * 10).astype(np.uint8)
     arr[:, :, 3] = 255
     bg = Image.fromarray(arr, mode="RGBA")
     draw = ImageDraw.Draw(bg)
 
-    logo = _load_circular_logo(188, border_alpha=215)
-    bg.alpha_composite(logo, ((w - 188) // 2, 620))
+    # Refined subtle heritage frame
+    draw.rounded_rectangle((46, 46, w - 46, h - 46), radius=34, outline=(245, 228, 198, 80), width=2)
+    draw.rounded_rectangle((58, 58, w - 58, h - 58), radius=28, outline=(249, 209, 66, 65), width=1)
 
-    f_q = ImageFont.truetype(FONT_DEVA_BOLD, 38)
-    # Wrap question cleanly into max 2 lines
+    # Soft warm halo behind prominent centered 270px official logo
+    logo_d = 270
+    lx, ly = (w - logo_d) // 2, 415
+    halo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).ellipse((lx - 26, ly - 26, lx + logo_d + 26, ly + logo_d + 26), fill=(249, 209, 66, 45))
+    halo = halo.filter(ImageFilter.GaussianBlur(radius=34))
+    bg = Image.alpha_composite(bg, halo)
+    logo = _load_circular_logo(logo_d)
+    bg.alpha_composite(logo, (lx, ly))
+    draw = ImageDraw.Draw(bg)
+
+    # Bigger, bolder attractive question title (54px) with key words highlighted in Marigold Gold
+    f_q = ImageFont.truetype(FONT_DEVA_BOLD, 54)
     lines, cur = [], ""
     for wd in question_text.split():
         cand = f"{cur} {wd}".strip()
-        if draw.textlength(cand, font=f_q) <= 820 or not cur:
+        if draw.textlength(cand, font=f_q) <= 860 or not cur:
             cur = cand
         else:
             lines.append(cur)
@@ -157,28 +169,58 @@ def _build_minimal_end_card(out_png: Path, question_text: str) -> None:
     if cur:
         lines.append(cur)
 
-    cur_y = 865
+    gold_words = {"संक्रांतीला", "तिळगूळ", "खास", "बनतं?", "कमेंटमध्ये", "सांगा!", "लाडू", "वडी"}
+    cur_y = 760
+    sp_w = draw.textlength(" ", font=f_q)
     for ln in lines:
-        bb = draw.textbbox((0, 0), ln, font=f_q)
-        tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        draw.text(((w - tw) // 2 - bb[0], cur_y - bb[1]), ln, font=f_q, fill=(255, 255, 255, 248))
-        cur_y += th + 18
+        wds = ln.split()
+        ws = [draw.textlength(wd, font=f_q) for wd in wds]
+        tot_w = sum(ws) + sp_w * max(0, len(wds) - 1)
+        x = (w - tot_w) / 2.0
+        bb_ln = draw.textbbox((0, 0), ln, font=f_q)
+        ln_h = bb_ln[3] - bb_ln[1]
+        for wd, wd_w in zip(wds, ws):
+            clean = wd.strip(".,!?-—")
+            fill = (249, 209, 66, 255) if (wd in gold_words or clean in gold_words) else (255, 252, 244, 255)
+            draw.text((x, cur_y - bb_ln[1] + 4), wd, font=f_q, fill=(0, 0, 0, 175))
+            draw.text((x, cur_y - bb_ln[1]), wd, font=f_q, fill=fill)
+            x += wd_w + sp_w
+        cur_y += ln_h + 24
 
-    # Minimal thin gold divider
-    div_y = cur_y + 26
-    draw.line((w // 2 - 70, div_y, w // 2 + 70, div_y), fill=(245, 228, 198, 165), width=2)
+    # Ornamental gold divider with central saffron diamond
+    div_y = cur_y + 38
+    draw.line((w // 2 - 220, div_y, w // 2 - 24, div_y), fill=(249, 209, 66, 190), width=3)
+    draw.line((w // 2 + 24, div_y, w // 2 + 220, div_y), fill=(249, 209, 66, 190), width=3)
+    draw.polygon(
+        [(w // 2, div_y - 10), (w // 2 + 10, div_y), (w // 2, div_y + 10), (w // 2 - 10, div_y)],
+        fill=(236, 77, 37, 255),
+        outline=(249, 209, 66, 255),
+    )
 
-    f_tag = ImageFont.truetype(FONT_DEVA_REG, 30)
+    # Large prominent brand tagline (48px Bold Marigold Gold)
+    f_tag = ImageFont.truetype(FONT_DEVA_BOLD, 48)
     tag = "संस्कृतीचा अभिमान, परंपरेचा सन्मान !"
     tb = draw.textbbox((0, 0), tag, font=f_tag)
     tw, th = tb[2] - tb[0], tb[3] - tb[1]
-    draw.text(((w - tw) // 2 - tb[0], div_y + 34 - tb[1]), tag, font=f_tag, fill=(245, 228, 198, 220))
+    tag_y = div_y + 52
+    draw.text(((w - tw) // 2 - tb[0], tag_y - tb[1] + 4), tag, font=f_tag, fill=(0, 0, 0, 185))
+    draw.text(((w - tw) // 2 - tb[0], tag_y - tb[1]), tag, font=f_tag, fill=(249, 209, 66, 255))
 
-    f_h = ImageFont.truetype(FONT_LATIN_BOLD, 28)
-    handle = "@culturegatha"
+    # Attractive Saffron-Red Follow CTA Pill
+    f_h = ImageFont.truetype(FONT_LATIN_BOLD, 38)
+    handle = "Follow  @culturegatha"
     hb = draw.textbbox((0, 0), handle, font=f_h)
-    hw = hb[2] - hb[0]
-    draw.text(((w - hw) // 2 - hb[0], div_y + 34 + th + 26 - hb[1]), handle, font=f_h, fill=(255, 255, 255, 235))
+    hw, hh = hb[2] - hb[0], hb[3] - hb[1]
+    pw, ph = hw + 84, hh + 38
+    px, py = (w - pw) // 2, tag_y + th + 62
+    # Pill drop shadow
+    ps = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(ps).rounded_rectangle((px, py + 6, px + pw, py + ph + 6), radius=ph // 2, fill=(0, 0, 0, 165))
+    ps = ps.filter(ImageFilter.GaussianBlur(radius=12))
+    bg = Image.alpha_composite(bg, ps)
+    draw = ImageDraw.Draw(bg)
+    draw.rounded_rectangle((px, py, px + pw, py + ph), radius=ph // 2, fill=(236, 77, 37, 255), outline=(249, 209, 66, 230), width=3)
+    draw.text((px + 42 - hb[0], py + 19 - hb[1]), handle, font=f_h, fill=(255, 255, 255, 255))
 
     bg.convert("RGB").save(out_png, "PNG", optimize=True)
 
