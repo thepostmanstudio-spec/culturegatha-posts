@@ -9,19 +9,61 @@
   },
   "items": [
     {
-      "id": "p1",
-      "slot": "09:00",
-      "publish_at": "09:00",
-      "category": "sanamagchi_goshta",
-      "topic": "संक्रांतीला काळे कपडे का घालतात?",
-      "type": "image",
+      "id": "carousel",
+      "slot": "09:30",
+      "publish_at": "09:30",
+      "category": "maharashtrachi_gudhkatha",
+      "topic": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं अखंड मंदिर! (5-Slide Carousel)",
+      "type": "carousel",
       "networks": [
         "instagram"
       ],
       "media": [
-        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/p1.png"
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_5.png"
       ],
-      "caption": "मंडळी, वर्षभर शुभ कार्यात काळा रंग टाळणारी आपली मराठी परंपरा… पण मकर संक्रांतीला मात्र खास काळी चंद्रकळा साडी आणि काळे कपडे का घालते, माहित आहे का? 🌙✨\n\nमकर संक्रांत ही थंडीच्या सर्वात कडाक्याच्या दिवसांत येते. काळा रंग सूर्याची उष्णता सर्वाधिक शोषून घेतो आणि शरीर उबदार ठेवतो — यामागे आपल्या पूर्वजांचं सुंदर ऋतू-विज्ञान दडलेलं आहे! शिवाय त्यावरचे पांढरे हलव्याचे दागिने संक्रांतीच्या गोडव्याचं प्रतीक मानले जातात.\n\nतुमच्या घरी संक्रांतीला काळी चंद्रकळा किंवा हलव्याचे दागिने घालण्याची परंपरा अजूनही जपली जाते का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्र)\n\n#CultureGatha #मराठीसंस्कृती #महाराष्ट्र #मकरसंक्रांत #चंद्रकळा #सणामागचीगोष्ट #हलव्याचेदागिने #मराठीपरंपरा",
+      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nहे जगातलं एकमेव अद्भुत स्थापत्य आपल्या महाराष्ट्रातल्या वेरूळच्या कैलास लेणीत आहे! जवळपास १२०० वर्षांपूर्वी राष्ट्रकूट राजा कृष्ण प्रथम यांच्या काळात कारागिरांनी फक्त छिन्नी आणि हातोड्याने तब्बल २ लाख टन काळा बेसॉल्ट खडक काढून हे महाकाय अखंड मंदिर साकारलं.\n\nया मंदिराचा भार उचलणारे अवाढव्य दगडी हत्ती आणि कलाकुसरीचे खांब आजही आधुनिक अभियंत्यांना थक्क करतात!\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #वेरूळ #कैलासलेणी #KailasaTemple #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र #MarathiReels",
+      "ai_generated": true,
+      "status": "planned"
+    },
+    {
+      "id": "reel",
+      "slot": "19:00",
+      "publish_at": "19:00",
+      "category": "maharashtrachi_gudhkatha",
+      "topic": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं अखंड मंदिर! (Marathi Reel — Rahul Patil VO)",
+      "type": "reel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/reel.mp4"
+      ],
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/reel_cover.png",
+      "cover_offset_ms": 1000,
+      "share_to_feed": true,
+      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nहे जगातलं एकमेव अद्भुत स्थापत्य आपल्या महाराष्ट्रातल्या वेरूळच्या कैलास लेणीत आहे! जवळपास १२०० वर्षांपूर्वी राष्ट्रकूट राजा कृष्ण प्रथम यांच्या काळात कारागिरांनी फक्त छिन्नी आणि हातोड्याने तब्बल २ लाख टन काळा बेसॉल्ट खडक काढून हे महाकाय अखंड मंदिर साकारलं.\n\nया मंदिराचा भार उचलणारे अवाढव्य दगडी हत्ती आणि कलाकुसरीचे खांब आजही आधुनिक अभियंत्यांना थक्क करतात!\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #वेरूळ #कैलासलेणी #KailasaTemple #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र #MarathiReels",
+      "ai_generated": true,
+      "status": "hold",
+      "hold_reason": "Awaiting HF ZeroGPU daily quota reset (~4:10 PM IST on 30 Dec) to animate 5 real AI motion clips via automation/render_day_reel.py --date 2026-12-30"
+    },
+    {
+      "id": "story",
+      "slot": "20:00",
+      "publish_at": "20:00",
+      "category": "maharashtrachi_gudhkatha",
+      "topic": "NEW REEL — वेरूळची कैलास लेणी",
+      "type": "story",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/story.png"
+      ],
+      "caption": "",
       "ai_generated": true,
       "status": "planned"
     }

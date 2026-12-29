@@ -1,0 +1,140 @@
+{
+  "account": "@culturegatha",
+  "timezone": "Asia/Kolkata",
+  "period": "2026-12-30 to 2027-01-06 (8-Day Launch & Pre-Sankranti Schedule)",
+  "locked_master_style": {
+    "logo": "Top-Center 160px official CULTURE गाथा circular logo",
+    "reel_hook": "LOOK 3 (word_jump) — Editorial Noto Serif lead + bold white Sans hero + Marigold Gold subline",
+    "subtitles": "PiP Frosted-Pill Gold (pip_frosted_gold), millisecond ElevenLabs word sync",
+    "end_card": "Bold Heritage Gold CTA (270px halo logo + 54px gold-accented question + Follow @culturegatha)",
+    "voiceover": "Rahul Patil (jNh7ZaswMsnIxNBrjgva) / Patil (a5gXotWlqK9kvnjESTr2), eleven_v4, language_code='mr'"
+  },
+  "schedule": [
+    {
+      "day": 1,
+      "date": "2026-12-30",
+      "weekday": "Wednesday",
+      "series": "महाराष्ट्राची गूढकथा",
+      "topic_mr": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं जगातलं एकमेव अखंड मंदिर!",
+      "topic_en": "Kailasa Temple, Ellora — Carved Top-Down From a Single Mountain",
+      "hook_lead": "मंडळी, विचार करा...",
+      "hook_hero": "कैलास लेणी",
+      "hook_subline": "वरून खाली कशी खोदली?",
+      "formats": ["reel", "reel_cover", "static_post", "carousel_5_slide", "story"],
+      "voice": "rahul_patil",
+      "status": "building_now_for_tomorrow"
+    },
+    {
+      "day": 2,
+      "date": "2026-12-31",
+      "weekday": "Thursday",
+      "series": "संतांच्या गाथा",
+      "topic_mr": "संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली — भक्ती आणि सत्याची अमर कथा",
+      "topic_en": "Sant Tukaram Maharaj & the Indrayani Gatha (framed respectfully with 'अशी श्रद्धा आहे')",
+      "hook_lead": "मंडळी, १३ दिवसांनंतर...",
+      "hook_hero": "तुकोबांची गाथा",
+      "hook_subline": "इंद्रायणीतून कशी तरली?",
+      "formats": ["carousel_5_slide", "static_post", "story"],
+      "voice": "rahul_patil",
+      "status": "planned"
+    },
+    {
+      "day": 3,
+      "date": "2027-01-01",
+      "weekday": "Friday",
+      "series": "विसरलेला सुवर्णकाळ",
+      "topic_mr": "सिंधुदुर्ग आणि जलदुर्ग — समुद्रात अभेद्य किल्ले बांधणारं मराठ्यांचं अभियांत्रिकी शास्त्र!",
+      "topic_en": "Sindhudurg Sea Fort — Maratha Lime-Lead Marine Engineering That Survived 350+ Years",
+      "hook_lead": "मंडळी, ३५० वर्षांपूर्वी...",
+      "hook_hero": "सिंधुदुर्ग",
+      "hook_subline": "समुद्रात कसा उभा राहिला?",
+      "formats": ["reel", "reel_cover", "story"],
+      "voice": "patil",
+      "status": "planned"
+    },
+    {
+      "day": 4,
+      "date": "2027-01-02",
+      "weekday": "Saturday",
+      "series": "महाराष्ट्राची गूढकथा",
+      "topic_mr": "हरिश्चंद्रगडावरील केदारेश्वर गुहा — एकाच खांबावर उभं असलेलं रहस्य!",
+      "topic_en": "Kedareshwar Cave at Harishchandragad — The Lone Pillar Standing in Icy Water",
+      "hook_lead": "मंडळी, फक्त एका खांबावर...",
+      "hook_hero": "केदारेश्वर गुहा",
+      "hook_subline": "अजूनही कशी उभी आहे?",
+      "formats": ["carousel_5_slide", "static_post", "story"],
+      "voice": "rahul_patil",
+      "status": "planned"
+    },
+    {
+      "day": 5,
+      "date": "2027-01-03",
+      "weekday": "Sunday",
+      "series": "विसरलेला सुवर्णकाळ",
+      "topic_mr": "३ जानेवारी — क्रांतीज्योती सावित्रीबाई फुले: भारतातील पहिल्या मुलींच्या शाळेची गोष्ट!",
+      "topic_en": "Savitribai Phule Jayanti — Story of India's First Girls' School in Pune (1848)",
+      "hook_lead": "मंडळी, १८४८ मधली क्रांती...",
+      "hook_hero": "सावित्रीबाई फुले",
+      "hook_subline": "पहिली मुलींची शाळा!",
+      "formats": ["reel", "reel_cover", "static_post", "story"],
+      "voice": "rahul_patil",
+      "status": "planned"
+    },
+    {
+      "day": 6,
+      "date": "2027-01-04",
+      "weekday": "Monday",
+      "series": "संतांच्या गाथा",
+      "topic_mr": "नेवासा येथील 'पैस' खांब — १६ व्या वर्षी संत ज्ञानेश्वरांनी रचलेला विश्वग्रंथ ज्ञानेश्वरी!",
+      "topic_en": "Sant Dnyaneshwar & the Paisa Pillar at Nevasa",
+      "hook_lead": "मंडळी, फक्त १६ व्या वर्षी...",
+      "hook_hero": "ज्ञानेश्वरी",
+      "hook_subline": "पैस खांबाची अद्भुत कथा",
+      "formats": ["carousel_5_slide", "story"],
+      "voice": "patil",
+      "status": "planned"
+    },
+    {
+      "day": 7,
+      "date": "2027-01-05",
+      "weekday": "Tuesday",
+      "series": "विसरलेला सुवर्णकाळ",
+      "topic_mr": "सह्याद्रीच्या गडांवरील पाण्याची टाकी — उन्हाळ्यातही न आटणारं शिवकालीन जलव्यवस्थापन!",
+      "topic_en": "Hidden Rock-Cut Water Cisterns of Sahyadri Forts (Shivkalin Rainwater Harvesting)",
+      "hook_lead": "मंडळी, गडावरच्या उन्हाळ्यात...",
+      "hook_hero": "गडावरचं पाणी",
+      "hook_subline": "कधीच का आटत नव्हतं?",
+      "formats": ["static_post", "story"],
+      "voice": "rahul_patil",
+      "status": "planned"
+    },
+    {
+      "day": 8,
+      "date": "2027-01-06",
+      "weekday": "Wednesday",
+      "series": "सणामागची गोष्ट",
+      "topic_mr": "मकर संक्रांतीला तिळगूळ का देतात? (संक्रांतीच्या बरोबर ८ दिवस आधी!)",
+      "topic_en": "Why Tilgul Is Given on Makar Sankranti — Scheduled 8 Days Before 14 Jan",
+      "hook_lead": "मंडळी, खरं कारण...",
+      "hook_hero": "तिळगूळ",
+      "hook_subline": "का देतात?",
+      "formats": ["reel", "reel_cover", "static_post", "carousel_5_slide", "story"],
+      "voice": "rahul_patil",
+      "status": "ready_and_scheduled"
+    }
+  ],
+  "upcoming_sankranti_window": [
+    {
+      "date": "2027-01-09",
+      "series": "सणामागची गोष्ट",
+      "topic_mr": "संक्रांतीला काळे कपडे (काळी चंद्रकळा) का घालतात?",
+      "status": "queued_for_upgrade"
+    },
+    {
+      "date": "2027-01-12",
+      "series": "विसरलेला सुवर्णकाळ",
+      "topic_mr": "राजमाता जिजाऊ जयंती विशेष — स्वराज्याची शिल्पकार",
+      "status": "planned"
+    }
+  ]
+}

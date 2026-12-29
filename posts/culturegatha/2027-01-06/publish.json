@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-29",
+  "date": "2027-01-06",
   "timezone": "Asia/Kolkata",
   "rule": "Publisher checks dynamically every 30 minutes (0,30 * * * *) and posts every item whose slot time is now or earlier today (IST) and whose status is 'planned'. 'hold' = do not post.",
   "page_lock": {
@@ -19,7 +19,28 @@
         "instagram"
       ],
       "media": [
-        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-29/p1.png"
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/p1.png"
+      ],
+      "caption": "मंडळी, मकर संक्रांतीला आपण 'तिळगूळ घ्या, गोड गोड बोला' का म्हणतो, यामागचं खरं कारण तुम्हाला माहित आहे का? ✨\n\nथंडीच्या कडाक्यात तीळ आणि गूळ एकत्र खाल्ल्याने शरीराला नैसर्गिक उष्णता, ऊर्जा आणि रोगप्रतिकारशक्ती मिळते — अशी आयुर्वेदिक आणि पारंपरिक मांडणी आहे. आणि त्याचबरोबर वर्षभराचे सगळे रुसवे-फुगवे विसरून नात्यांमध्ये गोडवा जपण्याचा सुंदर संदेश या परंपरेतून दिला जातो!\n\nतुमच्या घरी संक्रांतीला तिळगूळ लाडू, वडी की गुळाची पोळी — काय आवडीने बनवलं जातं? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्र)\n\n#CultureGatha #मराठीसंस्कृती #महाराष्ट्र #मकरसंक्रांत #तिळगूळ #सणामागचीगोष्ट #मराठीपरंपरा #MarathiCulture",
+      "ai_generated": true,
+      "status": "planned"
+    },
+    {
+      "id": "carousel",
+      "slot": "13:00",
+      "publish_at": "13:00",
+      "category": "sanamagchi_goshta",
+      "topic": "मकर संक्रांतीला तिळगूळ का देतात? (5-Slide Heritage Carousel)",
+      "type": "carousel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/carousel/slide_5.png"
       ],
       "caption": "मंडळी, मकर संक्रांतीला आपण 'तिळगूळ घ्या, गोड गोड बोला' का म्हणतो, यामागचं खरं कारण तुम्हाला माहित आहे का? ✨\n\nथंडीच्या कडाक्यात तीळ आणि गूळ एकत्र खाल्ल्याने शरीराला नैसर्गिक उष्णता, ऊर्जा आणि रोगप्रतिकारशक्ती मिळते — अशी आयुर्वेदिक आणि पारंपरिक मांडणी आहे. आणि त्याचबरोबर वर्षभराचे सगळे रुसवे-फुगवे विसरून नात्यांमध्ये गोडवा जपण्याचा सुंदर संदेश या परंपरेतून दिला जातो!\n\nतुमच्या घरी संक्रांतीला तिळगूळ लाडू, वडी की गुळाची पोळी — काय आवडीने बनवलं जातं? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्र)\n\n#CultureGatha #मराठीसंस्कृती #महाराष्ट्र #मकरसंक्रांत #तिळगूळ #सणामागचीगोष्ट #मराठीपरंपरा #MarathiCulture",
       "ai_generated": true,
@@ -36,9 +57,9 @@
         "instagram"
       ],
       "media": [
-        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-29/reel.mp4"
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/reel.mp4"
       ],
-      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-29/reel_cover.png",
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/reel_cover.png",
       "cover_offset_ms": 1000,
       "share_to_feed": true,
       "caption": "मंडळी, मकर संक्रांतीला तिळगूळ फक्त गोड म्हणून नाही, तर थंडीच्या काळात शरीराला नैसर्गिक उब आणि नात्यांमध्ये गोडवा जपण्यासाठी दिला जातो! ✨\n\nयामागे उत्तरायणाचं आयुर्वेदिक विज्ञान आणि 'तिळगूळ घ्या, गोड गोड बोला' ही सुंदर मराठी परंपरा दडलेली आहे.\n\nतुमच्या घरी संक्रांतीला तिळगूळ लाडू, वडी की गुळाची पोळी — काय जास्त आवडतं? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #मराठीसंस्कृती #महाराष्ट्र #मकरसंक्रांत #तिळगूळ #सणामागचीगोष्ट #MarathiReels #मराठीपरंपरा",
@@ -56,11 +77,12 @@
         "instagram"
       ],
       "media": [
-        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-29/story.png"
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-06/story.png"
       ],
       "caption": "",
       "ai_generated": true,
       "status": "planned"
     }
-  ]
+  ],
+  "schedule_note": "Scheduled 8 days before Makar Sankranti (14 Jan 2027) per owner instruction."
 }
