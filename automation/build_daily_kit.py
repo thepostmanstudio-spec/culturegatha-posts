@@ -293,8 +293,19 @@ def build_daily_kit(
     skip_voiceover: bool = False,
     send_alerts: bool = True,
 ) -> Path:
-    """Build all 5 dynamic IST slot assets and metadata files for target_date inside posts/<YYYY-MM-DD>/."""
+    """Build daily assets for target_date inside posts/culturegatha/<YYYY-MM-DD>/.
+
+    If target_date is scheduled in `brands/content_calendar.json`, delegates directly to
+    `automation.build_calendar_day` so the exact locked Master Style + 4 daily slots
+    (09:00 Static, 13:00 5-Slide Carousel, 19:00 Patil/Rahul VO Reel, 20:30 Story) are built.
+    """
     d_str = target_date.isoformat()
+    if not plan_json_path:
+        from automation.build_calendar_day import build_calendar_day, load_calendar_entry
+
+        if load_calendar_entry(d_str) is not None:
+            return build_calendar_day(d_str, animate_ai=True)
+
     style = get_series_for_date(target_date)
     p2_style = get_slot_palette_for_date(target_date, "p2")
     mid_story_style = get_slot_palette_for_date(target_date, "story_mid")

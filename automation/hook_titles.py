@@ -149,30 +149,41 @@ def build_kinetic_hook_mov(
     frames_dir.mkdir(parents=True, exist_ok=True)
     n_frames = max(10, int(round(duration_sec * fps)))
 
+    def _fit_font(font_path: str, text: str, start_sz: int, max_w: int, min_sz: int = 32) -> ImageFont.FreeTypeFont:
+        dummy_d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        sz = start_sz
+        while sz > min_sz:
+            f = ImageFont.truetype(font_path, sz)
+            bb = dummy_d.textbbox((0, 0), text, font=f)
+            if (bb[2] - bb[0]) <= max_w:
+                return f
+            sz -= 4
+        return ImageFont.truetype(font_path, min_sz)
+
     # Pre-render static high-res typographic layers once (fast & razor-sharp HarfBuzz Marathi shaping!)
     if style == "lead_punch":
-        f_pill = ImageFont.truetype(FONT_SANS_BOLD, 30)
-        f_hero = ImageFont.truetype(FONT_SANS_BOLD, 124)
-        f_sub = ImageFont.truetype(FONT_SANS_BOLD, 48)
+        f_pill = _fit_font(FONT_SANS_BOLD, pill_or_lead, 30, 880, 22)
+        f_hero = _fit_font(FONT_SANS_BOLD, hero_word, 124, 940, 64)
+        f_sub = _fit_font(FONT_SANS_BOLD, subline, 48, 940, 30)
         lay_1 = _render_pill_layer(pill_or_lead, f_pill, (249, 209, 66, 255), (20, 10, 6, 255), pad_x=30, pad_y=12, radius=999)
         lay_2 = _render_text_layer(hero_word, f_hero, (249, 209, 66, 255), shadow_alpha=235, shadow_blur=14, shadow_offset=8)
         lay_3 = _render_text_layer(subline, f_sub, (255, 255, 255, 255), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
         y1, y2, y3 = 668, 792, 908
 
     elif style == "highlight_block":
-        f_lead = ImageFont.truetype(FONT_SANS_BOLD, 54)
-        f_blk = ImageFont.truetype(FONT_SANS_BOLD, 76)
-        f_sub = ImageFont.truetype(FONT_SANS_BOLD, 56)
         lead_txt = pill_or_lead if len(pill_or_lead) <= 22 else "मकर संक्रांतीला"
+        f_lead = _fit_font(FONT_SANS_BOLD, lead_txt, 54, 920, 32)
+        f_blk = _fit_font(FONT_SANS_BOLD, hero_word, 76, 860, 48)
+        f_sub = _fit_font(FONT_SANS_BOLD, subline, 56, 940, 30)
         lay_1 = _render_text_layer(lead_txt, f_lead, (255, 255, 255, 255), shadow_alpha=230, shadow_blur=10, shadow_offset=5)
         lay_2 = _render_pill_layer(hero_word, f_blk, (236, 77, 37, 255), (255, 255, 255, 255), pad_x=34, pad_y=16, radius=16, tilt_deg=-2.2)
         lay_3 = _render_text_layer(subline, f_sub, (255, 255, 255, 255), shadow_alpha=230, shadow_blur=10, shadow_offset=5)
         y1, y2, y3 = 685, 800, 916
 
     else:  # word_jump (Editorial Serif lead-in + Massive bold white Sans hero + crisp subline)
-        f_serif = ImageFont.truetype(FONT_SERIF_REG, 50)
-        f_hero = ImageFont.truetype(FONT_SANS_BOLD, 128)
-        f_sub = ImageFont.truetype(FONT_SANS_BOLD, 46)
+        f_serif = _fit_font(FONT_SERIF_REG, pill_or_lead, 50, 940, 32)
+        f_hero = _fit_font(FONT_SANS_BOLD, hero_word, 128, 940, 68)
+        f_sub = _fit_font(FONT_SANS_BOLD, subline, 46, 940, 30)
         lay_1 = _render_text_layer(pill_or_lead, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
         lay_2 = _render_text_layer(hero_word, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
         lay_3 = _render_text_layer(subline, f_sub, (249, 209, 66, 255), shadow_alpha=225, shadow_blur=10, shadow_offset=5)

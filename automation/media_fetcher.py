@@ -716,25 +716,123 @@ def _alignment_to_words(alignment: dict[str, Any]) -> list[tuple[str, float, flo
     return words
 
 
+def _resolve_elevenlabs_key(api_key: str | None = None) -> str:
+    """Return a valid ElevenLabs API key, preferring sk_ secret keys (ELEVENLABS_SK_KEY / ELEVENLABS_API_KEY)."""
+    candidates = [
+        (api_key or "").strip(),
+        os.getenv("ELEVENLABS_SK_KEY", "").strip(),
+        os.getenv("ELEVENLABS_API_KEY", "").strip(),
+    ]
+    for cand in candidates:
+        if cand.startswith("sk_"):
+            return cand
+    for cand in candidates:
+        if cand:
+            return cand
+    return ""
+
+
+def _resolve_approved_voice(voice_key: str | None) -> tuple[str, str, str]:
+    """Resolve voice_key strictly within VOICE_POOL ('patil' or 'rahul_patil')."""
+    k = (voice_key or "patil").strip().lower()
+    if k in ("patel", "patil"):
+        k = "patil"
+    elif k in ("rahul", "rahul_patil"):
+        k = "rahul_patil"
+    if k not in VOICE_POOL:
+        k = "patil"
+    meta = VOICE_POOL[k]
+    return k, str(meta["voice_id"]), str(meta["name"])
+
+
+def generate_word_timed_vo(
+    script: str,
+    *,
+    voice_key: str = "patil",
+    out_mp3: Path,
+    out_timestamps_json: Path,
+    api_key: str | None = None,
+) -> tuple[Path, Path, float]:
+    """Generate a single native Marathi (eleven_v4, mr) VO + millisecond word timestamps JSON for render_signature_reel."""
+    import json as _json
+
+    resolved_key, voice_id, voice_name = _resolve_approved_voice(voice_key)
+    key = _resolve_elevenlabs_key(api_key)
+    if not key:
+        raise RuntimeError("Missing ELEVENLABS_SK_KEY / ELEVENLABS_API_KEY for Marathi voiceover generation.")
+
+    out_mp3.parent.mkdir(parents=True, exist_ok=True)
+    out_timestamps_json.parent.mkdir(parents=True, exist_ok=True)
+
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
+    headers = {"xi-api-key": key, "Content-Type": "application/json"}
+    env_model = os.getenv("ELEVENLABS_MODEL_ID", LOCKED_VO_PRIMARY_MODEL).strip()
+    if not env_model or env_model in FORBIDDEN_VO_MODELS or env_model not in LOCKED_VO_ALLOWED_MODELS:
+        env_model = LOCKED_VO_PRIMARY_MODEL
+    models_to_try = list(dict.fromkeys([env_model, *LOCKED_VO_ALLOWED_MODELS]))
+
+    last_err = ""
+    for model_id in models_to_try:
+        payload: dict[str, Any] = {
+            "text": script,
+            "model_id": model_id,
+            "language_code": LOCKED_VO_LANGUAGE_CODE,
+            "output_format": "mp3_44100_128",
+            "voice_settings": dict(LOCKED_VO_SETTINGS),
+        }
+        resp = requests.post(url, headers=headers, json=payload, timeout=90)
+        if not resp.ok and resp.status_code in (400, 422):
+            payload["voice_settings"] = {"stability": 0.5}
+            resp = requests.post(url, headers=headers, json=payload, timeout=90)
+        if not resp.ok:
+            last_err = f"{model_id} HTTP {resp.status_code}: {resp.text[:180]}"
+            continue
+        body = resp.json()
+        audio_b64 = body.get("audio_base64")
+        if not audio_b64:
+            last_err = f"{model_id} returned empty audio_base64"
+            continue
+        mp3_bytes = base64.b64decode(audio_b64)
+        out_mp3.write_bytes(mp3_bytes)
+        alignment = body.get("alignment") or body.get("normalized_alignment") or {}
+        word_tuples = _alignment_to_words(alignment)
+        words_json = [{"word": w, "start": round(st, 3), "end": round(en, 3)} for w, st, en in word_tuples]
+        dur = words_json[-1]["end"] if words_json else 25.0
+        ts_doc = {
+            "voice_key": resolved_key,
+            "voice_name": voice_name,
+            "voice_id": voice_id,
+            "model_id": model_id,
+            "language_code": LOCKED_VO_LANGUAGE_CODE,
+            "duration_s": round(dur, 3),
+            "script": script,
+            "words": words_json,
+        }
+        out_timestamps_json.write_text(_json.dumps(ts_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return out_mp3, out_timestamps_json, float(dur)
+
+    raise RuntimeError(f"ElevenLabs VO generation failed for {voice_name} ({voice_id}): {last_err}")
+
+
 def generate_voiceover(
     script: str,
-    voice_key: str = LOCKED_VO_KEY,
+    voice_key: str = "patil",
     dest_dir: Path | None = None,
     takes: int = 2,
     api_key: str | None = None,
 ) -> VoiceoverResult:
-    """Generate 2 takes via ElevenLabs native Marathi (eleven_v4 + language_code='mr') using the locked @culturegatha channel voice.
+    """Generate 1-2 takes via ElevenLabs native Marathi (eleven_v4 + language_code='mr') using approved @culturegatha voices.
 
-    Strictly uses approved voice clone Rahul Patil (jNh7ZaswMsnIxNBrjgva) and models with native Marathi support
-    (eleven_v4 -> eleven_v4_turbo -> eleven_v3). Never falls back to eleven_multilingual_v2 (which flattens Marathi 'ळ' to Hindi 'ल').
+    Supports both owner-approved Marathi voice clones in VOICE_POOL:
+    - 'patil' (Patil, a5gXotWlqK9kvnjESTr2) — primary
+    - 'rahul_patil' (Rahul Patil, jNh7ZaswMsnIxNBrjgva) — alternate
+    Never falls back to eleven_multilingual_v2 (which flattens Marathi 'ळ' to Hindi 'ल').
     """
     if dest_dir is None:
         raise ValueError("dest_dir is required for generate_voiceover")
 
-    # Enforce locked @culturegatha Channel Master Voiceover
-    voice_id = LOCKED_VO_ID
-    voice_name = LOCKED_VO_NAME
-    key = (api_key or os.getenv("ELEVENLABS_API_KEY", "")).strip()
+    resolved_key, voice_id, voice_name = _resolve_approved_voice(voice_key)
+    key = _resolve_elevenlabs_key(api_key)
 
     if not key:
         return VoiceoverResult(
@@ -744,7 +842,7 @@ def generate_voiceover(
             voice_name=voice_name,
             voice_id=voice_id,
             takes_generated=0,
-            picked_note="ELEVENLABS_API_KEY not set — rendered captions-only Reel with music bed.",
+            picked_note="ELEVENLABS_SK_KEY / ELEVENLABS_API_KEY not set — rendered captions-only Reel with music bed.",
         )
 
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -784,13 +882,13 @@ def generate_voiceover(
             if not audio_b64:
                 continue
             mp3_bytes = base64.b64decode(audio_b64)
-            out_mp3 = dest_dir / f"vo{take_idx}_{LOCKED_VO_KEY}.mp3"
+            out_mp3 = dest_dir / f"vo{take_idx}_{resolved_key}.mp3"
             out_mp3.write_bytes(mp3_bytes)
             alignment = body.get("alignment") or body.get("normalized_alignment") or {}
             words = _alignment_to_words(alignment)
             dur = words[-1][2] if words else max(18.0, expected_words / 2.6)
             word_err = abs(len(words) - expected_words) if words else 5
-            dur_pen = 0.0 if 18.0 <= dur <= 27.5 else abs(dur - 24.0)
+            dur_pen = 0.0 if 18.0 <= dur <= 38.0 else abs(dur - 28.0)
             score = word_err * 2.0 + dur_pen
             candidates.append((score, out_mp3, dur, words, take_idx))
         except Exception:

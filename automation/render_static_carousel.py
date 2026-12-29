@@ -150,6 +150,18 @@ def _wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFo
     return lines
 
 
+def _fit_font(font_path: str, text: str, start_sz: int, max_w: int, min_sz: int = 30) -> ImageFont.FreeTypeFont:
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    sz = start_sz
+    while sz > min_sz:
+        f = ImageFont.truetype(font_path, sz)
+        bb = dummy.textbbox((0, 0), text, font=f)
+        if (bb[2] - bb[0]) <= max_w:
+            return f
+        sz -= 4
+    return ImageFont.truetype(font_path, min_sz)
+
+
 def render_static_post(
     *,
     bg_image: Path,
@@ -166,9 +178,9 @@ def render_static_post(
     canvas = _place_top_center_logo(canvas, diameter=152, y_top=48)
 
     # Upper-center LOOK 3 editorial stack right below the Top-Center logo (leaves lower hero artwork clean & unobstructed!)
-    f_serif = ImageFont.truetype(FONT_SERIF_REG, 44)
-    f_hero = ImageFont.truetype(FONT_DEVA_BOLD, 114)
-    f_sub = ImageFont.truetype(FONT_DEVA_BOLD, 44)
+    f_serif = _fit_font(FONT_SERIF_REG, lead_serif, 44, 940, 30)
+    f_hero = _fit_font(FONT_DEVA_BOLD, hero_title, 114, 940, 62)
+    f_sub = _fit_font(FONT_DEVA_BOLD, subline, 44, 940, 28)
 
     l1 = _render_text_layer(lead_serif, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
     l2 = _render_text_layer(hero_title, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
@@ -200,9 +212,9 @@ def render_reel_cover(
     # Inside 1080x1350 grid safe zone (y=285..1635): Top-Center 168px logo at y=322
     canvas = _place_top_center_logo(canvas, diameter=168, y_top=322)
 
-    f_serif = ImageFont.truetype(FONT_SERIF_REG, 50)
-    f_hero = ImageFont.truetype(FONT_DEVA_BOLD, 128)
-    f_sub = ImageFont.truetype(FONT_DEVA_BOLD, 48)
+    f_serif = _fit_font(FONT_SERIF_REG, lead_serif, 50, 940, 32)
+    f_hero = _fit_font(FONT_DEVA_BOLD, hero_title, 128, 940, 68)
+    f_sub = _fit_font(FONT_DEVA_BOLD, subline, 48, 940, 30)
 
     l1 = _render_text_layer(lead_serif, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
     l2 = _render_text_layer(hero_title, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
@@ -233,9 +245,9 @@ def render_story(
     canvas = _apply_cinema_scrim(canvas, top_frac=0.28, top_alpha=150, bot_frac=0.38, bot_alpha=225)
     canvas = _place_top_center_logo(canvas, diameter=160, y_top=140)
 
-    f_serif = ImageFont.truetype(FONT_SERIF_REG, 50)
-    f_hero = ImageFont.truetype(FONT_DEVA_BOLD, 126)
-    f_sub = ImageFont.truetype(FONT_DEVA_BOLD, 48)
+    f_serif = _fit_font(FONT_SERIF_REG, lead_serif, 50, 940, 32)
+    f_hero = _fit_font(FONT_DEVA_BOLD, hero_title, 126, 940, 68)
+    f_sub = _fit_font(FONT_DEVA_BOLD, subline, 48, 940, 30)
 
     l1 = _render_text_layer(lead_serif, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
     l2 = _render_text_layer(hero_title, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
@@ -357,7 +369,7 @@ def render_carousel_end_slide(*, out_png: Path, question_text: str) -> Path:
 
     f_q = ImageFont.truetype(FONT_DEVA_BOLD, 50)
     lines = _wrap_lines(draw, question_text, f_q, 860)
-    gold_words = {"संक्रांतीला", "तिळगूळ", "खास", "बनतं?", "कमेंटमध्ये", "सांगा!", "लाडू", "वडी"}
+    gold_words = {"कमेंटमध्ये", "नक्की", "सांगा!", "लिहा!", "खास", "कोणता?", "कोणती?", "कोणतं?"}
     cur_y = 505
     sp_w = draw.textlength(" ", font=f_q)
     for ln in lines:
@@ -369,7 +381,8 @@ def render_carousel_end_slide(*, out_png: Path, question_text: str) -> Path:
         ln_h = bb_ln[3] - bb_ln[1]
         for wd, wd_w in zip(wds, ws):
             clean = wd.strip(".,!?-—")
-            fill = (249, 209, 66, 255) if (wd in gold_words or clean in gold_words) else (255, 252, 244, 255)
+            is_gold = (wd in gold_words or clean in gold_words or wd.endswith("?"))
+            fill = (249, 209, 66, 255) if is_gold else (255, 252, 244, 255)
             draw.text((x, cur_y - bb_ln[1] + 4), wd, font=f_q, fill=(0, 0, 0, 175))
             draw.text((x, cur_y - bb_ln[1]), wd, font=f_q, fill=fill)
             x += wd_w + sp_w

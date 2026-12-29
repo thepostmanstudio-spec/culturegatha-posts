@@ -515,12 +515,20 @@ def render_signature_reel(
         for w in ts_data["words"]
     ]
 
-    # Reserve final question sentence ("तुमच्या ...") for the clean minimalist End Card
-    end_card_start = max(vo_dur - 3.6, 20.0)
-    for wd in words:
-        if "तुमच्या" in str(wd.get("word", "")):
-            end_card_start = max(18.0, float(wd["start"]) - 0.15)
+    # Reserve final closing question sentence for the clean minimalist End Card
+    end_card_start = max(vo_dur - 3.6, min(vo_dur * 0.80, 20.0))
+    # Scan backwards through the last 35% of the VO for the closing question cue
+    min_q_time = max(12.0, vo_dur * 0.65)
+    for wd in reversed(words):
+        t_st = float(wd.get("start", 0.0))
+        if t_st < min_q_time:
             break
+        tok = str(wd.get("word", ""))
+        if any(cue in tok for cue in ("तुम्ही", "तुमच्या", "तुम्हाला", "तुमचा", "कमेंटमध्ये")):
+            end_card_start = max(min_q_time, t_st - 0.15)
+            # Keep walking back slightly if we hit कमेंटमध्ये to catch the question opener
+            if "कमेंटमध्ये" not in tok:
+                break
 
     total_dur = vo_dur + vo_delay_sec + 1.15
     end_card_dur = max(3.4, total_dur - end_card_start)

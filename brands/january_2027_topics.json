@@ -1,0 +1,952 @@
+[
+  {
+    "id": "CG-2027-01-01-reel",
+    "date": "2027-01-01",
+    "format": "reel",
+    "concept": "१ जानेवारी १९२७ ते २०२७ • डॉ. आंबेडकरांच्या भीमा कोरेगाव विजयस्तंभ भेटीची शताब्दी",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://museumsofindia.gov.in/repository/record/avm_pun-P0007-392"
+    ]
+  },
+  {
+    "id": "CG-2027-01-01-static",
+    "date": "2027-01-01",
+    "format": "static",
+    "concept": "लोणारचं खारं सरोवर उल्केच्या आघातातून कसं तयार झालं?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://zpbuldhana.maharashtra.gov.in/en/places-centres/lonar-lake/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-01-carousel",
+    "date": "2027-01-01",
+    "format": "carousel",
+    "concept": "कोकण, सह्याद्री आणि पठार • भूगोलाने घडवलेला महाराष्ट्र",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.gazetteers.maharashtra.gov.in/cultural.maharashtra.gov.in/english/gazetteer/Language%20and%20Literature/chapter_i.pdf#page=5"
+    ]
+  },
+  {
+    "id": "CG-2027-01-02-reel",
+    "date": "2027-01-02",
+    "format": "reel",
+    "concept": "डोंगर न चढता किल्ला! मोसम नदीकाठचा मालेगावचा भुईकोट",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://deshdoot.com/the-undefeated-malegaon-fort/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-02-static",
+    "date": "2027-01-02",
+    "format": "static",
+    "concept": "पाचोऱ्याजवळच्या दिघीच्या देवी मंदिरावरचं दगडी कोरीव काम",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://pilgrimdata.in/temple/devi-temple-dighi-pachora-dist-jalgaon/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-02-carousel",
+    "date": "2027-01-02",
+    "format": "carousel",
+    "concept": "धुळ्याचं सोनगीर • तांबे-पितळेचे कारागीर, किल्ला आणि जुने जलसाठे",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://dhule.gov.in/en/places-of-interest/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-03-reel",
+    "date": "2027-01-03",
+    "format": "reel",
+    "concept": "सावित्रीबाई फुले जयंती • नायगावच्या मुलीपासून भिडे वाड्यातील शिक्षिकेपर्यंत",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://cdnbbsr.s3waas.gov.in/s33837a451cd0abc5ce4069304c5442c87/uploads/2024/11/20241126690139104.pdf#page=21",
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2211009&lang=1&reg=3"
+    ]
+  },
+  {
+    "id": "CG-2027-01-03-static",
+    "date": "2027-01-03",
+    "format": "static",
+    "concept": "शिक्षिका सावित्रीबाईंची कवी म्हणून ओळख • ‘काव्यफुले’",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://dgipr.maharashtra.gov.in/sites/default/files/2020-08/MAhead-MARCH%202013.pdf#page=45"
+    ]
+  },
+  {
+    "id": "CG-2027-01-03-carousel",
+    "date": "2027-01-03",
+    "format": "carousel",
+    "concept": "वयाच्या चौदाव्या वर्षी मुक्ता साळवेंनी आपल्या निबंधात कोणते प्रश्न विचारले?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://ejournals.ncert.gov.in/index.php/jie/article/download/340/301/573#page=2"
+    ]
+  },
+  {
+    "id": "CG-2027-01-04-reel",
+    "date": "2027-01-04",
+    "format": "reel",
+    "concept": "वारली नृत्यात तारप्याच्या सुरांवर वर्तुळ कसं फिरतं?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://trti.maharashtra.gov.in/handicrafts/1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-04-static",
+    "date": "2027-01-04",
+    "format": "static",
+    "concept": "घांगळी • वारली समाजाच्या तंतुवाद्याची ओळख",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://trti.maharashtra.gov.in/handicrafts/1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-04-carousel",
+    "date": "2027-01-04",
+    "format": "carousel",
+    "concept": "वारली चित्र कसं वाचायचं? मातीची भिंत, पांढऱ्या रेषा आणि रोजचं जगणं",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.pib.gov.in/FeaturesDeatils.aspx?ModuleId=2&NoteId=157818&id=157818&lang=2&reg=48"
+    ]
+  },
+  {
+    "id": "CG-2027-01-05-reel",
+    "date": "2027-01-05",
+    "format": "reel",
+    "concept": "मलबार हिलच्या गजबजाटात लपलेलं बाणगंगा तलावाचं जग",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.mcgm.gov.in/irj/go/km/docs/documents/D%20Ward/Heritage-Sites/Heritage-43.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-05-static",
+    "date": "2027-01-05",
+    "format": "static",
+    "concept": "भायखळ्याच्या मॅगेन डेव्हिड सिनेगॉगची ओळख",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://lokbhavan.maharashtra.gov.in/en/governor-to-attend-175th-anniversary-of-shaare-rason-synagogue/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-05-carousel",
+    "date": "2027-01-05",
+    "format": "carousel",
+    "concept": "ओव्हल मैदानाच्या दोन बाजू • गॉथिक कमानी आणि आर्ट डेको बाल्कन्या",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://whc.unesco.org/en/list/1480"
+    ]
+  },
+  {
+    "id": "CG-2027-01-06-reel",
+    "date": "2027-01-06",
+    "format": "reel",
+    "concept": "मराठी पत्रकार दिन • ‘दर्पण’चा पहिला अंक कसा जन्माला आला?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://newsonair.gov.in/mr/darpan-day-celebrate/",
+      "https://sahitya.marathi.gov.in/wp-content/uploads/2022/03/Final-Balshastri-Jambhekar-Durpan.pdf#page=50"
+    ]
+  },
+  {
+    "id": "CG-2027-01-06-static",
+    "date": "2027-01-06",
+    "format": "static",
+    "concept": "मोडी लिपीत लिहिलेली जुनी उधारीची चिठ्ठी कशी दिसते?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://cdn.s3waas.gov.in/s353c3bce66e43be4f209556518c2fcb54/uploads/2026/10/17912859146928.pdf#page=2"
+    ]
+  },
+  {
+    "id": "CG-2027-01-06-carousel",
+    "date": "2027-01-06",
+    "format": "carousel",
+    "concept": "नाशिकच्या नाणे संग्रहालयात जुन्या चलनाचा इतिहास कसा शोधायचा?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://tourism.nmc.gov.in/MainC/Places/COIN%20MUSEUM"
+    ]
+  },
+  {
+    "id": "CG-2027-01-07-reel",
+    "date": "2027-01-07",
+    "format": "reel",
+    "concept": "वीज नसताना दळण • छत्रपती संभाजीनगरच्या पाणचक्कीपर्यंत पाणी कसं पोहोचत होतं?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://chhatrapatisambhajinagar.maharashtra.gov.in/en/places-of-interest/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-07-static",
+    "date": "2027-01-07",
+    "format": "static",
+    "concept": "नागपूरच्या झिरो माइल दगडावर काय दिसतं?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.incredibleindia.gov.in/en/maharashtra/nagpur/zero-mile-maker"
+    ]
+  },
+  {
+    "id": "CG-2027-01-07-carousel",
+    "date": "2027-01-07",
+    "format": "carousel",
+    "concept": "भंडाऱ्याच्या दोन ओळखी • भाताचं कोठार आणि पितळेचं शहर",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://maharashtratourism.gov.in/districts/bhandara/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-08-reel",
+    "date": "2027-01-08",
+    "format": "reel",
+    "concept": "सावंतवाडीची लाकडी फळं इतकी खरीखुरी का दिसतात?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://mumbai.dvet.gov.in/sindhudurg-institiutes/tmt-sawantwadi/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-08-static",
+    "date": "2027-01-08",
+    "format": "static",
+    "concept": "गोल गंजीफा पत्त्यावर मावलेली चित्रकला",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://mumbai.dvet.gov.in/sindhudurg-institiutes/tmt-sawantwadi/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-08-carousel",
+    "date": "2027-01-08",
+    "format": "carousel",
+    "concept": "रत्नागिरीच्या देऊडमधली कातळशिल्पं • रेषा, आकार आणि पुरातत्त्वीय नोंद",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202408091232112323.pdf#page=5"
+    ]
+  },
+  {
+    "id": "CG-2027-01-09-reel",
+    "date": "2027-01-09",
+    "format": "reel",
+    "concept": "वेरूळचं कैलास लेणं • डोंगरातून एक वास्तू कशी घडली?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://whc.unesco.org/en/list/243/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-09-static",
+    "date": "2027-01-09",
+    "format": "static",
+    "concept": "सिन्नरच्या सरस्वतीकाठचं ऐश्वर्य मंदिर आणि त्याची वेगवेगळी नावं",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://pilgrimdata.in/temple/aishwarya-mandir-sinnar-t-sinnar-distt-nashik/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-09-carousel",
+    "date": "2027-01-09",
+    "format": "carousel",
+    "concept": "वेरूळच्या एकाच रांगेत बौद्ध, हिंदू आणि जैन लेणी कशी ओळखायची?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://whc.unesco.org/en/list/243/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-10-reel",
+    "date": "2027-01-10",
+    "format": "reel",
+    "concept": "येवल्याच्या पैठणीवर मोर धाग्याधाग्याने कसा उमटतो?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://handlooms.gov.in/assets/img/Publications/Paithani%20sarees%20and%20Dress%20Materials635701517283000941.pdf#page=72",
+      "https://zpnashik.maharashtra.gov.in/en/ps-yeola/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-10-static",
+    "date": "2027-01-10",
+    "format": "static",
+    "concept": "हिमरूच्या कापडात रेशीम आणि सुती धाग्यांची भेट",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://aurangabad.gov.in/en/handicraft/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-10-carousel",
+    "date": "2027-01-10",
+    "format": "carousel",
+    "concept": "कोल्हापूरची दोन कसबं • तालमीतला मल्ल आणि चप्पल घडवणारा कारागीर",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://kolhapur.gov.in/en/kolhapuri-wrestling/",
+      "https://kolhapur.gov.in/en/kolhapuri-chappal/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-11-reel",
+    "date": "2027-01-11",
+    "format": "reel",
+    "concept": "गोदावरीकाठचं नांदेड शीख परंपरेत इतकं महत्त्वाचं का आहे?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://maharashtratourism.gov.in/temple/hazur-sahib-gurudwara/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-11-static",
+    "date": "2027-01-11",
+    "format": "static",
+    "concept": "नांदेडच्या होट्टलमधील सिद्धेश्वर मंदिराचं चालुक्यकालीन शिल्पवैभव",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://maharashtratourism.gov.in/temple/hottal/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-11-carousel",
+    "date": "2027-01-11",
+    "format": "carousel",
+    "concept": "तेरचं प्राचीन तगर • मणी, कापड आणि मातीच्या भांड्यांची व्यापारपेठ",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://zpdharashiv.maharashtra.gov.in/en/places-centres/ter-tagara/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-12-reel",
+    "date": "2027-01-12",
+    "format": "reel",
+    "concept": "जिजाऊ जयंती • सिंदखेड राजाच्या प्रवेशद्वारातून जन्मस्थळाची सफर",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://zpbuldhana.maharashtra.gov.in/en/places-centres/rajmata-maa-jijau-birthplace-sindkhed-raja/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-12-static",
+    "date": "2027-01-12",
+    "format": "static",
+    "concept": "विवेकानंद जयंती आणि राष्ट्रीय युवा दिन यांचं नातं",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2022/jan/doc202212810601.pdf#page=2"
+    ]
+  },
+  {
+    "id": "CG-2027-01-12-carousel",
+    "date": "2027-01-12",
+    "format": "carousel",
+    "concept": "राजगड आणि रायगड • नावात सारखेपणा, नकाशावर वेगळी ओळख",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://maharashtratourism.gov.in/fort/rajgad/",
+      "https://www.unesco.org/en/articles/maratha-military-landscapes-india-inscribed-unesco-world-heritage-list-indias-44th-world-heritage-0"
+    ]
+  },
+  {
+    "id": "CG-2027-01-13-reel",
+    "date": "2027-01-13",
+    "format": "reel",
+    "concept": "साखरेच्या हलव्यापासून नथ आणि बांगड्या कशा घडतात?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://indianexpress.com/article/cities/pune/jewellery-made-of-halwa-for-sankrant-goes-global/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-13-static",
+    "date": "2027-01-13",
+    "format": "static",
+    "concept": "जळगावच्या केळीवरच्या भौगोलिक मानांकनाचा अर्थ",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://cdn.s3waas.gov.in/s3a9a1d5317a33ae8cef33961c34144f84/uploads/2024/05/2024052993.pdf#page=30"
+    ]
+  },
+  {
+    "id": "CG-2027-01-13-carousel",
+    "date": "2027-01-13",
+    "format": "carousel",
+    "concept": "भोगीची बाजारहाट • पापडी, ओला हरभरा, गाजर आणि वांगं",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://vanitascorner.com/bhogichi-bhaji/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-14-reel",
+    "date": "2027-01-14",
+    "format": "reel",
+    "concept": "भोगीच्या एका भांड्यात हिवाळ्याची चव • भाज्यांमध्ये तिळाचं आणि शेंगदाण्याचं कूट",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://vanitascorner.com/bhogichi-bhaji/",
+      "https://www.drikpanchang.com/sankranti/makar-sankranti-date-time.html?geoname-id=1275339&year=2027"
+    ]
+  },
+  {
+    "id": "CG-2027-01-14-static",
+    "date": "2027-01-14",
+    "format": "static",
+    "concept": "संक्रांतीला काळी साडी नेसण्याची प्रथा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://dgipr.maharashtra.gov.in/sites/default/files/2020-08/Lokrajya_January_2016.pdf#page=45"
+    ]
+  },
+  {
+    "id": "CG-2027-01-14-carousel",
+    "date": "2027-01-14",
+    "format": "carousel",
+    "concept": "१४ जानेवारी १७६१ • पानिपतच्या तिसऱ्या लढाईची पार्श्वभूमी, सैन्य आणि परिणाम",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://panipat.gov.in/third-battle/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-15-reel",
+    "date": "2027-01-15",
+    "format": "reel",
+    "concept": "मकरसंक्रांत • तिळगुळामुळे पुन्हा बोलू लागलेले दोन शेजारी, एक काल्पनिक लघुकथा",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.drikpanchang.com/sankranti/makar-sankranti-date-time.html?geoname-id=1275339&year=2027",
+      "https://maharashtratourism.gov.in/festivals/makar-sankranti/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-15-static",
+    "date": "2027-01-15",
+    "format": "static",
+    "concept": "जुन्या नगर जिल्ह्याच्या गॅझेटिअरमधली संक्रांतीची संध्याकाळ",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.gazetteers.maharashtra.gov.in/cultural.maharashtra.gov.in/english/gazetteer/Ahmadnagar/people_feast.html"
+    ]
+  },
+  {
+    "id": "CG-2027-01-15-carousel",
+    "date": "2027-01-15",
+    "format": "carousel",
+    "concept": "महाराष्ट्राची संक्रांत, आंध्र प्रदेशातील संक्रांतीचे दिवस आणि आसामचा माघ बिहू",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://maharashtratourism.gov.in/festivals/makar-sankranti/",
+      "https://konaseema.ap.gov.in/festivals/",
+      "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=157329"
+    ]
+  },
+  {
+    "id": "CG-2027-01-16-reel",
+    "date": "2027-01-16",
+    "format": "reel",
+    "concept": "करमाळ्याच्या कमलाभवानी मंदिराजवळच्या विहिरीला ९६ पायऱ्या!",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://solapur.gov.in/en/tourist-place/karmala/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-16-static",
+    "date": "2027-01-16",
+    "format": "static",
+    "concept": "खिद्रापूरच्या स्वर्गमंडपातून दिसणारं आकाश",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.gazetteers.maharashtra.gov.in/cultural.maharashtra.gov.in/english/gazetteer/KOLHAPUR/places_Khidrapur.html"
+    ]
+  },
+  {
+    "id": "CG-2027-01-16-carousel",
+    "date": "2027-01-16",
+    "format": "carousel",
+    "concept": "मराठी भाषा संवर्धन पंधरवडा • अहिराणी कुठे बोलली जाते आणि तिची वैशिष्ट्यं कोणती?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://directorate.marathi.gov.in/wp-content/uploads/2025/07/language-policy.pdf#page=51",
+      "https://vishwakosh.marathi.gov.in/26999/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-17-reel",
+    "date": "2027-01-17",
+    "format": "reel",
+    "concept": "अजिंठ्याच्या एका चित्रात नजरा आणि हातांच्या मुद्रांतून कथा कशी उलगडते?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://whc.unesco.org/en/list/242"
+    ]
+  },
+  {
+    "id": "CG-2027-01-17-static",
+    "date": "2027-01-17",
+    "format": "static",
+    "concept": "घोड्याच्या नालेसारख्या डोंगरकड्यात अजिंठ्याची लेणी",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://culture.gov.in/ajanta-caves"
+    ]
+  },
+  {
+    "id": "CG-2027-01-17-carousel",
+    "date": "2027-01-17",
+    "format": "carousel",
+    "concept": "कार्ला आणि कान्हेरी • दोन लेणीसमूहांत फिरताना काय पाहाल?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/pune/karla-caves.html",
+      "https://mumbaisuburban.gov.in/en/tourist-place/kanheri-caves/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-18-reel",
+    "date": "2027-01-18",
+    "format": "reel",
+    "concept": "सोलापूरच्या हातमागाचा आणि यंत्रमागाचा आवाज वेगळा कसा ओळखायचा?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://solapur.gov.in/en/industries/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-18-static",
+    "date": "2027-01-18",
+    "format": "static",
+    "concept": "बीडच्या बंजारा भरतकामातला छोटासा आरसा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.kviconline.gov.in/sfurti/jsp/Updated%20SFURTI%20WEB%20Separated/14.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-18-carousel",
+    "date": "2027-01-18",
+    "format": "carousel",
+    "concept": "वर्ध्याच्या मगन संग्रहालयातली ग्रामोद्योगाची साधनं आणि त्यांचा उपयोग",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.culture.gov.in/files/inline-documents/Directory_of_Indian_Museums_080620231.pdf#page=349"
+    ]
+  },
+  {
+    "id": "CG-2027-01-19-reel",
+    "date": "2027-01-19",
+    "format": "reel",
+    "concept": "वसईच्या लढाईतली घंटा मेणवलीच्या घाटावर कशी पोहोचली?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.satara.gov.in/en/tourist-place/wai-taluka/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-19-static",
+    "date": "2027-01-19",
+    "format": "static",
+    "concept": "कृष्णाकाठचा अर्धचंद्राकृती घाट आणि नाना फडणविसांचा वाडा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.satara.gov.in/en/tourist-place/wai-taluka/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-19-carousel",
+    "date": "2027-01-19",
+    "format": "carousel",
+    "concept": "जहाजबांधणीपासून सत्ताबदलांपर्यंत • वसई किल्ल्याच्या इतिहासाचे थर",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.indiacinehub.gov.in/location/vasai-fort"
+    ]
+  },
+  {
+    "id": "CG-2027-01-20-reel",
+    "date": "2027-01-20",
+    "format": "reel",
+    "concept": "पिंगुळीच्या गणपत मसगे यांनी वडिलांकडून कळसूत्री बाहुल्यांची कला कशी शिकली?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.sangeetnatak.gov.in/public/uploads/awardees/docs/Ganpat_Sakharam_Masge.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-20-static",
+    "date": "2027-01-20",
+    "format": "static",
+    "concept": "पोवाड्याची ओळख • इतिहास गाणारा शाहीर",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://maharashtratourism.gov.in/culture/povada/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-20-carousel",
+    "date": "2027-01-20",
+    "format": "carousel",
+    "concept": "चित्रकथी, कळसूत्री आणि चामड्याच्या बाहुल्या • गोष्ट सांगण्याच्या तीन पद्धती",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.sangeetnatak.gov.in/public/uploads/awardees/docs/Ganpat_Sakharam_Masge.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-21-reel",
+    "date": "2027-01-21",
+    "format": "reel",
+    "concept": "मालेगावच्या कलाकारांनी स्वतःच्या शहराला सिनेमाचा सेट कसा बनवला?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1548761&lang=2&reg=48"
+    ]
+  },
+  {
+    "id": "CG-2027-01-21-static",
+    "date": "2027-01-21",
+    "format": "static",
+    "concept": "पुण्याचा जयकर बंगला आणि जुन्या चित्रपटांच्या जतनाचं नातं",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://indiacinehub.gov.in/location/jaykar-bungalow"
+    ]
+  },
+  {
+    "id": "CG-2027-01-21-carousel",
+    "date": "2027-01-21",
+    "format": "carousel",
+    "concept": "प्रभात फिल्म कंपनीचा कोल्हापूर ते पुणे प्रवास",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://vishwakosh.marathi.gov.in/27312/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-22-reel",
+    "date": "2027-01-22",
+    "format": "reel",
+    "concept": "१४ ऑक्टोबर १९५६ • नागपूरच्या दीक्षाभूमीवर त्या दिवशी काय घडलं?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.mea.gov.in/Images/CPV/Volume17_Part_III.pdf#page=557"
+    ]
+  },
+  {
+    "id": "CG-2027-01-22-static",
+    "date": "2027-01-22",
+    "format": "static",
+    "concept": "महाडच्या चवदार तळ्याचं नाव इतिहासात का नोंदलं गेलं?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://raigad.gov.in/en/tourist-place/historical-places-in-raigad-district/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-22-carousel",
+    "date": "2027-01-22",
+    "format": "carousel",
+    "concept": "येवला ते नागपूर • १९३५ च्या घोषणेपासून धम्मदीक्षेपर्यंत",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.mea.gov.in/Images/CPV/Volume17_Part_III.pdf?267gm=aKLQq5#page=123",
+      "https://www.mea.gov.in/Images/CPV/Volume17_Part_III.pdf#page=557"
+    ]
+  },
+  {
+    "id": "CG-2027-01-23-reel",
+    "date": "2027-01-23",
+    "format": "reel",
+    "concept": "नेताजी जयंती • पोर्ट ब्लेअरला १९४३ मध्ये झालेल्या ध्वजारोहणाची कथा",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1690007&lang=2&reg=48",
+      "https://cdn.s3waas.gov.in/s330bb3825e8f631cc6075c0f87bb4978c/uploads/2022/08/2022080449.pdf#page=37"
+    ]
+  },
+  {
+    "id": "CG-2027-01-23-static",
+    "date": "2027-01-23",
+    "format": "static",
+    "concept": "आझाद हिंद फौजेच्या राणी झाशी रेजिमेंटमधल्या तरुणी",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.mha.gov.in/sites/default/files/MovementSSSPensionSch_170415.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-23-carousel",
+    "date": "2027-01-23",
+    "format": "carousel",
+    "concept": "१९४२ च्या आंदोलनाचा नकाशा • मुंबईचं गवालिया टँक ते पुण्याचा आगाखान पॅलेस",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://crmapp.mcgm.gov.in/irj/go/km/docs/documents/D%20Ward/Heritage-Sites/Heritage-14.pdf#page=1",
+      "https://pune.gov.in/en/tourist-place/aagakhan-palace/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-24-reel",
+    "date": "2027-01-24",
+    "format": "reel",
+    "concept": "राष्ट्रीय बालिका दिन • स्वतःचं पहिलं पुस्तक निवडणाऱ्या मुलीची काल्पनिक गोष्ट",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2217624&lang=1&reg=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-24-static",
+    "date": "2027-01-24",
+    "format": "static",
+    "concept": "आनंदीबाई जोशींच्या वैद्यकीय शिक्षणाचा टप्पा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.nbtindia.gov.in/writereaddata/freebooks/pdf/Women%20Scientists%20in%20India.pdf#page=188"
+    ]
+  },
+  {
+    "id": "CG-2027-01-24-carousel",
+    "date": "2027-01-24",
+    "format": "carousel",
+    "concept": "गोट्या, भोवरा आणि वाघ-बकरी • जुन्या गॅझेटिअरमधले बालपणीचे खेळ",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://gazetteers.maharashtra.gov.in/en/amusements/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-25-reel",
+    "date": "2027-01-25",
+    "format": "reel",
+    "concept": "मतदार दिन २५ जानेवारीलाच का साजरा होतो?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=151791&lang=2&reg=3"
+    ]
+  },
+  {
+    "id": "CG-2027-01-25-static",
+    "date": "2027-01-25",
+    "format": "static",
+    "concept": "मतदानानंतर बोटावरची शाई लगेच का पुसली जात नाही?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.indiascienceandtechnology.gov.in/innovations/industrial-innovations/indelible-ink-election-purpose"
+    ]
+  },
+  {
+    "id": "CG-2027-01-25-carousel",
+    "date": "2027-01-25",
+    "format": "carousel",
+    "concept": "पहिल्या सार्वत्रिक निवडणुकीत उमेदवारागणिक वेगळी मतपेटी का होती?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.eci.gov.in/eci-backend/public/api/download?url=LMAhAK6sOPBp%2FNFF0iRfXbEB1EVSLT41NNLRjYNJJP1KivrUxbfqkDatmHy12e%2FzVx8fLfn2ReU7TfrqYobgIiIbojDr07fSor0%2BVk%2FYMDS09xcbwsD6Q7pZFHemZQv5uXsb1pgA548lA9OSgsSPwWdlNsGJVyOT%2F5fphCaGG39UmXsblntj%2BP2lE8v8phOcfTkLCnTR3M6gqm4hXmbNxg%3D%3D#page=20"
+    ]
+  },
+  {
+    "id": "CG-2027-01-26-reel",
+    "date": "2027-01-26",
+    "format": "reel",
+    "concept": "संविधान स्वीकारलं आणि लागू झालं • दोन वेगळ्या तारखांची गोष्ट",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://newindiasamachar.pib.gov.in/WriteReadData/Magazine/2026/Nov/M202611161.pdf#page=16",
+      "https://www.india.gov.in/explore-india/facts-of-india/republic-day"
+    ]
+  },
+  {
+    "id": "CG-2027-01-26-static",
+    "date": "2027-01-26",
+    "format": "static",
+    "concept": "संविधानाच्या इंग्रजी प्रतीमागचं प्रेम बिहारी नारायण रायझादा यांचं हस्ताक्षर",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://surveyofindia.gov.in/documents/the-constitution-of-india.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-26-carousel",
+    "date": "2027-01-26",
+    "format": "carousel",
+    "concept": "उद्देशिकेतील न्याय, स्वातंत्र्य, समता आणि बंधुता रोजच्या उदाहरणांतून",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/preamble_english.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-27-reel",
+    "date": "2027-01-27",
+    "format": "reel",
+    "concept": "आसोद्यापासून कवितेपर्यंत • बहिणाबाई चौधरींच्या शब्दांतलं गाव",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://zpjalgaon.gov.in/en/great-personalities-freedom-fighters/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-27-static",
+    "date": "2027-01-27",
+    "format": "static",
+    "concept": "वांद्र्याच्या माउंट मेरीला स्थानिक भाविक कोणत्या नावाने हाक मारतात?",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.gazetteers.maharashtra.gov.in/cultural.maharashtra.gov.in/english/gazetteer/greater_bombay/places.html"
+    ]
+  },
+  {
+    "id": "CG-2027-01-27-carousel",
+    "date": "2027-01-27",
+    "format": "carousel",
+    "concept": "मराठी भाषा संवर्धन पंधरवडा • चित्रांवरून मराठी म्हणी ओळखा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://directorate.marathi.gov.in/wp-content/uploads/2025/07/language-policy.pdf#page=51"
+    ]
+  },
+  {
+    "id": "CG-2027-01-28-reel",
+    "date": "2027-01-28",
+    "format": "reel",
+    "concept": "अहिल्यानगरचा ‘चांदबीबी महाल’ प्रत्यक्षात कोणाची कबर आहे?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://ahilyanagar.maharashtra.gov.in/en/ahmednagar-sites/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-28-static",
+    "date": "2027-01-28",
+    "format": "static",
+    "concept": "परभणीच्या चारठाण्यातला दगडी स्तंभ",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://parbhani.gov.in/en/tourist-place/chaarthana/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-28-carousel",
+    "date": "2027-01-28",
+    "format": "carousel",
+    "concept": "जुनी हस्तलिखितं आणि मोडी कागदपत्रं • वाचन, नोंद आणि जतन",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.namami.gov.in/sites/default/files/second_annual_report.pdf#page=19",
+      "https://cdn.s3waas.gov.in/s353c3bce66e43be4f209556518c2fcb54/uploads/2026/10/17912859146928.pdf#page=2"
+    ]
+  },
+  {
+    "id": "CG-2027-01-29-reel",
+    "date": "2027-01-29",
+    "format": "reel",
+    "concept": "मराठा किल्ल्यांच्या जागतिक वारसा यादीत तामिळनाडूचा जिंजी कसा आला?",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.unesco.org/en/articles/maratha-military-landscapes-india-inscribed-unesco-world-heritage-list-indias-44th-world-heritage-0"
+    ]
+  },
+  {
+    "id": "CG-2027-01-29-static",
+    "date": "2027-01-29",
+    "format": "static",
+    "concept": "प्रतापगडाच्या भौगोलिक स्थानाची एक नकाशाखूण",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.satara.gov.in/en/tourist-place/pratapgad/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-29-carousel",
+    "date": "2027-01-29",
+    "format": "carousel",
+    "concept": "विजयदुर्ग, पन्हाळा, सिंधुदुर्ग आणि प्रतापगड • भूप्रदेशानुसार किल्ल्यांचे प्रकार",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.unesco.org/en/articles/maratha-military-landscapes-india-inscribed-unesco-world-heritage-list-indias-44th-world-heritage-0"
+    ]
+  },
+  {
+    "id": "CG-2027-01-30-reel",
+    "date": "2027-01-30",
+    "format": "reel",
+    "concept": "हुतात्मा दिन • मुंबईच्या मणिभवनातल्या गांधीजींच्या आठवणी",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://www.mcgm.gov.in/irj/go/km/docs/documents/D%20Ward/Heritage-Sites/Heritage-50.pdf#page=1",
+      "https://mha.gov.in/files/whats_new_documents/MartyrsDayE_03012025.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-30-static",
+    "date": "2027-01-30",
+    "format": "static",
+    "concept": "३० जानेवारीच्या दोन मिनिटांच्या मौनामागची भावना",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://mha.gov.in/files/whats_new_documents/MartyrsDayE_03012025.pdf#page=1"
+    ]
+  },
+  {
+    "id": "CG-2027-01-30-carousel",
+    "date": "2027-01-30",
+    "format": "carousel",
+    "concept": "कस्तुरबा गांधी आणि महादेव देसाई • आगाखान पॅलेसमधील दोन स्मारकांच्या कथा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://pune.gov.in/en/tourist-place/aagakhan-palace/"
+    ]
+  },
+  {
+    "id": "CG-2027-01-31-reel",
+    "date": "2027-01-31",
+    "format": "reel",
+    "concept": "३१ जानेवारी १९२० • ‘मूकनायक’चा पहिला अंक आणि शाहू महाराजांची साथ",
+    "voiceover_required": true,
+    "source_urls": [
+      "https://dgipr.maharashtra.gov.in/sites/default/files/2020-07/Lokrajya%20Nov_Dec%202019_Hindi_final.pdf#page=46",
+      "https://www.ekbharat.gov.in/images/InstituteActivities/Documents/44549/Report%201.pdf#page=7"
+    ]
+  },
+  {
+    "id": "CG-2027-01-31-static",
+    "date": "2027-01-31",
+    "format": "static",
+    "concept": "चपराळाच्या जंगलातली उडती खार",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/en/destinations/nagpur/chaprala-wildlife-sanctuary.html"
+    ]
+  },
+  {
+    "id": "CG-2027-01-31-carousel",
+    "date": "2027-01-31",
+    "format": "carousel",
+    "concept": "यशवंत तलाव, विजासन लेणी आणि मार्कंडा मंदिर • खुणांवरून जिल्हा ओळखा",
+    "voiceover_required": false,
+    "source_urls": [
+      "https://nandurbar.gov.in/en/tourist-place/toranmal-hill-station/",
+      "https://zpchandrapur.maharashtra.gov.in/en/panchayat-samiti-bhadrawati/",
+      "https://gadchiroli.gov.in/tourist-place/markanda-deo-temple/"
+    ]
+  }
+]

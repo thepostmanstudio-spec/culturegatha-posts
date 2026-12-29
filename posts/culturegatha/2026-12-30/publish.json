@@ -1,7 +1,7 @@
 {
   "date": "2026-12-30",
   "timezone": "Asia/Kolkata",
-  "rule": "Publisher checks dynamically every 30 minutes (0,30 * * * *) and posts every item whose slot time is now or earlier today (IST) and whose status is 'planned'. 'hold' = do not post.",
+  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned'. 'hold' = do not post.",
   "page_lock": {
     "instagram_user_id": "41012951211653476",
     "instagram_username": "culturegatha",
@@ -9,11 +9,30 @@
   },
   "items": [
     {
+      "id": "p1",
+      "calendar_id": "CG-2026-12-30-static",
+      "slot": "09:00",
+      "publish_at": "09:00",
+      "category": "static_post",
+      "topic": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं जगातलं एकमेव अखंड मंदिर!",
+      "type": "image",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/p1.png"
+      ],
+      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nहे जगातलं एकमेव अद्भुत स्थापत्य आपल्या महाराष्ट्रातल्या वेरूळच्या कैलास लेणीत आहे! जवळपास १२०० वर्षांपूर्वी राष्ट्रकूट राजा कृष्ण प्रथम यांच्या काळात कारागिरांनी फक्त छिन्नी आणि हातोड्याने तब्बल २ लाख टन काळा बेसॉल्ट खडक काढून हे महाकाय अखंड मंदिर साकारलं.\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्र)\n\n#CultureGatha #वेरूळ #कैलासलेणी #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
       "id": "carousel",
-      "slot": "09:30",
-      "publish_at": "09:30",
-      "category": "maharashtrachi_gudhkatha",
-      "topic": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं अखंड मंदिर! (5-Slide Carousel)",
+      "calendar_id": "CG-2026-12-30-carousel",
+      "slot": "13:00",
+      "publish_at": "13:00",
+      "category": "carousel_5_slide",
+      "topic": "वेरूळची कैलास लेणी — अखंड डोंगरातून घडलेली ५ रहस्यं",
       "type": "carousel",
       "networks": [
         "instagram"
@@ -25,16 +44,20 @@
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_4.png",
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/carousel/slide_5.png"
       ],
-      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nहे जगातलं एकमेव अद्भुत स्थापत्य आपल्या महाराष्ट्रातल्या वेरूळच्या कैलास लेणीत आहे! जवळपास १२०० वर्षांपूर्वी राष्ट्रकूट राजा कृष्ण प्रथम यांच्या काळात कारागिरांनी फक्त छिन्नी आणि हातोड्याने तब्बल २ लाख टन काळा बेसॉल्ट खडक काढून हे महाकाय अखंड मंदिर साकारलं.\n\nया मंदिराचा भार उचलणारे अवाढव्य दगडी हत्ती आणि कलाकुसरीचे खांब आजही आधुनिक अभियंत्यांना थक्क करतात!\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #वेरूळ #कैलासलेणी #KailasaTemple #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र #MarathiReels",
-      "ai_generated": true,
+      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nवेरूळच्या कैलास लेणीची अद्भुत स्थापत्यकथा स्वाइप करून वाचा!\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #वेरूळ #कैलासलेणी #KailasaTemple #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
       "status": "planned"
     },
     {
       "id": "reel",
+      "calendar_id": "CG-2026-12-30-reel",
       "slot": "19:00",
       "publish_at": "19:00",
-      "category": "maharashtrachi_gudhkatha",
-      "topic": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं अखंड मंदिर! (Marathi Reel — Rahul Patil VO)",
+      "category": "marathi_reel",
+      "topic": "वेरूळची कैलास लेणी — वरून खाली खोदलेलं जगातलं एकमेव अखंड मंदिर! (Rahul Patil VO)",
+      "voice": "rahul_patil",
+      "voice_name": "Rahul Patil",
+      "voice_id": "jNh7ZaswMsnIxNBrjgva",
       "type": "reel",
       "networks": [
         "instagram"
@@ -45,17 +68,17 @@
       "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/reel_cover.png",
       "cover_offset_ms": 1000,
       "share_to_feed": true,
-      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nहे जगातलं एकमेव अद्भुत स्थापत्य आपल्या महाराष्ट्रातल्या वेरूळच्या कैलास लेणीत आहे! जवळपास १२०० वर्षांपूर्वी राष्ट्रकूट राजा कृष्ण प्रथम यांच्या काळात कारागिरांनी फक्त छिन्नी आणि हातोड्याने तब्बल २ लाख टन काळा बेसॉल्ट खडक काढून हे महाकाय अखंड मंदिर साकारलं.\n\nया मंदिराचा भार उचलणारे अवाढव्य दगडी हत्ती आणि कलाकुसरीचे खांब आजही आधुनिक अभियंत्यांना थक्क करतात!\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #वेरूळ #कैलासलेणी #KailasaTemple #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र #MarathiReels",
-      "ai_generated": true,
-      "status": "hold",
-      "hold_reason": "Awaiting HF ZeroGPU daily quota reset (~4:10 PM IST on 30 Dec) to animate 5 real AI motion clips via automation/render_day_reel.py --date 2026-12-30"
+      "caption": "मंडळी, विचार करा — अख्खं मंदिर विटा न जोडता थेट एकाच डोंगरातून वरून खाली खोदलं तर? 🏔️✨\n\nहे जगातलं एकमेव अद्भुत स्थापत्य आपल्या महाराष्ट्रातल्या वेरूळच्या कैलास लेणीत आहे!\n\nतुम्ही कधी वेरूळची कैलास लेणी प्रत्यक्ष पाहिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान ! (AI दृश्यचित्रे)\n\n#CultureGatha #वेरूळ #कैलासलेणी #KailasaTemple #ElloraCaves #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #महाराष्ट्र #MarathiReels",
+      "ai_generated": false,
+      "status": "planned"
     },
     {
       "id": "story",
-      "slot": "20:00",
-      "publish_at": "20:00",
-      "category": "maharashtrachi_gudhkatha",
-      "topic": "NEW REEL — वेरूळची कैलास लेणी",
+      "calendar_id": "CG-2026-12-30-story",
+      "slot": "20:30",
+      "publish_at": "20:30",
+      "category": "reel_promo_story",
+      "topic": "NEW REEL — कैलास लेणी",
       "type": "story",
       "networks": [
         "instagram"
@@ -64,7 +87,7 @@
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2026-12-30/story.png"
       ],
       "caption": "",
-      "ai_generated": true,
+      "ai_generated": false,
       "status": "planned"
     }
   ]
