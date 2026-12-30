@@ -477,9 +477,9 @@ def render_cinema_reel_from_shot_list(
             cmd += ["-i", str(p)]
 
         fc_parts: list[str] = []
-        # Normalize timestamps on every stream
+        # Normalize timestamps AND timebase (1/30000) on every stream so concat & xfade always match
         for i in range(len(norm_clips)):
-            fc_parts.append(f"[{i}:v]setpts=PTS-STARTPTS[v{i}]")
+            fc_parts.append(f"[{i}:v]fps=30,settb=1/30000,setpts=PTS-STARTPTS[v{i}]")
 
         cur_label = "v0"
         cur_len = norm_clips[0][2]
@@ -490,10 +490,15 @@ def render_cinema_reel_from_shot_list(
             if trans == "dissolve":
                 fade_d = 0.28
                 offset = max(0.05, cur_len - fade_d)
-                fc_parts.append(f"[{cur_label}][v{i}]xfade=transition=fade:duration={fade_d:.2f}:offset={offset:.3f}[{out_lbl}]")
+                fc_parts.append(
+                    f"[{cur_label}][v{i}]xfade=transition=fade:duration={fade_d:.2f}:offset={offset:.3f},"
+                    f"settb=1/30000[{out_lbl}]"
+                )
                 cur_len = offset + d
             else:
-                fc_parts.append(f"[{cur_label}][v{i}]concat=n=2:v=1:a=0[{out_lbl}]")
+                fc_parts.append(
+                    f"[{cur_label}][v{i}]concat=n=2:v=1:a=0,fps=30,settb=1/30000[{out_lbl}]"
+                )
                 cur_len += d
             cur_label = out_lbl
 
@@ -523,14 +528,17 @@ def render_cinema_reel_from_shot_list(
             check=True,
         )
 
-        # 4. Join story + end card with crisp 0.25s fade
+        # 4. Join story + end card with crisp 0.25s fade (normalized timebase)
         base_mp4 = tmp / "base_full.mp4"
         fade_off = max(0.1, story_dur - 0.25)
         subprocess.run(
             [
                 "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
                 "-i", str(story_mp4), "-i", str(end_mp4),
-                "-filter_complex", f"[0:v][1:v]xfade=transition=fade:duration=0.25:offset={fade_off:.3f}[v]",
+                "-filter_complex",
+                f"[0:v]fps=30,settb=1/30000,setpts=PTS-STARTPTS[s0];"
+                f"[1:v]fps=30,settb=1/30000,setpts=PTS-STARTPTS[s1];"
+                f"[s0][s1]xfade=transition=fade:duration=0.25:offset={fade_off:.3f}[v]",
                 "-map", "[v]", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
                 str(base_mp4),
             ],
