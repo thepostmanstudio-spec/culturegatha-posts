@@ -2125,7 +2125,7 @@ ROUTER_TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "text": {
                     "type": "string",
-                    "description": "Exact spoken narration script in simple spoken Marathi addressing viewers warmly as 'मंडळी'.",
+                    "description": "Exact spoken narration script in crisp, natural spoken Marathi (avoid repetitive filler words like 'मंडळी').",
                 },
                 "voice_id": {
                     "type": "string",
@@ -2489,7 +2489,7 @@ HARD ACCOUNT LOCK:
 
 AVAILABLE TOOLS & HOW TO ORCHESTRATE THEM (FAST PARALLEL WORKFLOW):
 - When asked to **make a full Reel** (e.g. "Make a Marathi Reel on why tilgul is given on Sankranti"):
-  1. Write a crisp spoken Marathi script following @culturegatha rules (immediate surprising-fact hook addressing 'मंडळी', simple spoken Marathi body with 'अशी श्रद्धा आहे' belief framing for miracles, one specific ending question, no political/caste disputes).
+  1. Write a crisp spoken Marathi script following @culturegatha rules (immediate surprising-fact hook — NEVER stamp repetitive filler words like 'मंडळी' on creatives or hooks, simple spoken Marathi body with 'अशी श्रद्धा आहे' belief framing for miracles, one specific ending question, no political/caste disputes).
   2. **IN TURN 1 (IN PARALLEL IN ONE SINGLE RESPONSE)**: call `generate_voiceover(text, voice_id)` AND 2–3 `generate_visual(prompt, aspect_ratio="9:16", style="culturegatha")` calls simultaneously! NEVER call more than {MAX_VISUALS_PER_RUN} `generate_visual` calls per Reel (keep prompts clean, zero embedded text).
   3. **IN TURN 2**: call `render_reel_video(voiceover_path, visuals, script_segments, brand="culturegatha")` with 8–{MAX_SUBTITLE_SEGMENTS} concise Marathi subtitle chunks (6–10 words each) matching the spoken script. Skip unnecessary extra cover calls unless the user explicitly asked for a cover design.
   4. **IN TURN 3**: call `send_telegram_preview(file_path=<video_path>, media_type="video", caption=<ready-to-post Marathi caption>, account="gatha")` so the owner receives the playable MP4 preview right in Telegram!

@@ -495,7 +495,7 @@ def render_signature_reel(
     series_label: str = "सणामागची गोष्ट",
     opening_title: str = "तिळगूळ का देतात?",
     hook_style: str = "word_jump",
-    hook_lead: str = "मंडळी, खरं कारण...",
+    hook_lead: str = "मकर संक्रांतीला...",
     hook_hero: str = "तिळगूळ",
     hook_subline: str = "का देतात?",
     end_question: str = "तुमच्या घरी संक्रांतीला काय खास बनतं? कमेंटमध्ये नक्की सांगा!",
@@ -691,7 +691,7 @@ def main() -> None:
         choices=["word_jump", "lead_punch", "highlight_block", "minimal"],
         default="word_jump",
     )
-    parser.add_argument("--hook-lead", default="मंडळी, खरं कारण...")
+    parser.add_argument("--hook-lead", default="मकर संक्रांतीला...")
     parser.add_argument("--hook-hero", default="तिळगूळ")
     parser.add_argument("--hook-subline", default="का देतात?")
     parser.add_argument("--out", required=True)

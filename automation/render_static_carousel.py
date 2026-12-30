@@ -434,15 +434,15 @@ def build_2026_12_29_static_and_carousel() -> dict[str, Any]:
     p1 = render_static_post(
         bg_image=frames / "scene_1_tilgul_thali.jpg",
         out_png=out_dir / "p1.png",
-        lead_serif="मंडळी, खरं कारण...",
+        lead_serif="मकर संक्रांतीला...",
         hero_title="तिळगूळ",
-        subline="मकर संक्रांतीला का देतात?",
+        subline="का देतात?",
         pill_text="सणामागची गोष्ट",
     )
     cover = render_reel_cover(
         bg_image=frames / "scene_1_tilgul_thali.jpg",
         out_png=out_dir / "reel_cover.png",
-        lead_serif="मंडळी, खरं कारण...",
+        lead_serif="मकर संक्रांतीला...",
         hero_title="तिळगूळ",
         subline="का देतात?",
         pill_text="सणामागची गोष्ट",
@@ -450,7 +450,7 @@ def build_2026_12_29_static_and_carousel() -> dict[str, Any]:
     story = render_story(
         bg_image=frames / "scene_4_kadhai_tilgul.jpg",
         out_png=out_dir / "story.png",
-        lead_serif="मंडळी, खरं कारण...",
+        lead_serif="मकर संक्रांतीला...",
         hero_title="तिळगूळ",
         subline="का देतात?",
         cta_text="नवीन रील आत्ताच पाहा",
@@ -460,9 +460,9 @@ def build_2026_12_29_static_and_carousel() -> dict[str, Any]:
     s1 = render_static_post(
         bg_image=frames / "scene_1_tilgul_thali.jpg",
         out_png=car_dir / "slide_1.png",
-        lead_serif="मंडळी, खरं कारण...",
+        lead_serif="मकर संक्रांतीला...",
         hero_title="तिळगूळ",
-        subline="मकर संक्रांतीला का देतात?",
+        subline="का देतात?",
         pill_text="पुढे स्वाइप करा",
     )
     s2 = render_carousel_content_slide(

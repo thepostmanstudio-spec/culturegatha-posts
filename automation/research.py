@@ -87,7 +87,7 @@ class FeedPostPlan(BaseModel):
     )
     caption: str = Field(
         description=(
-            "Warm, human-written Marathi Instagram caption for @culturegatha addressing viewers as 'मंडळी', "
+            "Warm, human-written Marathi Instagram caption for @culturegatha in natural spoken Marathi (NEVER use repetitive 'मंडळी'), "
             "matching the assigned 09:00 caption voice style, ending with one specific question to drive comments, "
             "the tagline 'संस्कृतीचा अभिमान, परंपरेचा सन्मान !', and 6-8 heritage hashtags starting with "
             "#CultureGatha #मराठीसंस्कृती #महाराष्ट्र. "
@@ -192,7 +192,7 @@ class ReelPlan(BaseModel):
     )
     vo_script: str = Field(
         description=(
-            "45-62 word natural spoken Marathi narration script addressing viewers as 'मंडळी'. "
+            "45-62 word natural spoken Marathi narration script (avoid repetitive filler words like 'मंडळी'). "
             "CRITICAL: FIRST SENTENCE (first 1.5s) MUST BE THE MOST SURPRISING FACT — no slow generic intros! "
             "Frame miracle accounts strictly as belief ('अशी श्रद्धा आहे'). "
             "End with one specific question for comments and the tagline 'संस्कृतीचा अभिमान, परंपरेचा सन्मान !'. "
@@ -219,7 +219,7 @@ class ReelPlan(BaseModel):
     )
     caption: str = Field(
         description=(
-            "Warm, human-written Marathi Instagram Reel caption for @culturegatha addressing viewers as 'मंडळी', "
+            "Warm, human-written Marathi Instagram Reel caption for @culturegatha in crisp spoken Marathi (NEVER use repetitive 'मंडळी'), "
             "strictly matching the assigned 19:00 caption voice style, ending with one specific question, "
             "the tagline 'संस्कृतीचा अभिमान, परंपरेचा सन्मान !', and 6-8 heritage hashtags starting with "
             "#CultureGatha #मराठीसंस्कृती #महाराष्ट्र. "
@@ -298,7 +298,7 @@ TODAY'S 5-SLOT MIX-AND-MATCH MATRIX (NEVER REPEAT A CATEGORY OR TOPIC ACROSS SLO
 
 NON-NEGOTIABLE CULTURE GATHA EDITORIAL RULES:
 1. WARM MARATHI VOICE & ZERO REPETITION:
-   - Write in simple, natural spoken Marathi addressing viewers warmly as 'मंडळी'.
+   - Write in crisp, natural spoken Marathi — NEVER stamp repetitive filler words like 'मंडळी' on visual creatives, covers, carousels, Reel hooks, or captions.
    - The 09:00 Feed Post (`feed_post`), 13:00 Midday Card (`midday_card`), 16:30 Interactive Story (`afternoon_story`), and 19:00 Reel (`reel`) MUST cover 4 COMPLETELY DIFFERENT stories/categories matching today's slot matrix above.
    - Follow each slot's exact assigned `voice_style` so captions feel genuinely human-written and varied.
    - Avoid political or caste disputes, controversies, tragedy-led hooks, or unverified claims.
@@ -492,7 +492,7 @@ def research_daily_kit(
         f"3) `afternoon_story` (16:30 IST — {mid_story_bp.title}, story_kind=`{mid_story_bp.story_kind}`): {mid_story_bp.pillar}. Warm, thumb-stopping interactive Story card.\n"
         f"4) `reel` (19:00 IST — {reel_bp.title}, voice_style=`{reel_bp.voice_style}`): {reel_bp.pillar}. MUST be a completely different story/category from 09:00, 13:00, and 16:30.\n\n"
         f"CRITICAL RULES:\n"
-        f"- Write in warm, simple spoken Marathi addressing viewers as 'मंडळी'.\n"
+        f"- Write in crisp, natural spoken Marathi — NEVER stamp repetitive filler words like 'मंडळी' on visual creatives, hooks, or captions.\n"
         f"- Reel hook MUST open with the most surprising fact immediately in the first 1.5s — no slow generic intros!\n"
         f"- Frame miracle accounts as belief ('अशी श्रद्धा आहे') and avoid political or caste disputes.\n"
         f"- End captions/scripts with one specific question to drive comments and the tagline 'संस्कृतीचा अभिमान, परंपरेचा सन्मान !'.\n"

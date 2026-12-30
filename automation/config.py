@@ -103,8 +103,8 @@ CAPTION_VOICE_STYLES: dict[str, dict[str, str]] = {
     "direct_storytelling": {
         "label": "Direct Marathi Storytelling",
         "guidance": (
-            "Address viewers warmly as 'मंडळी' in simple spoken Marathi. Open immediately with the most "
-            "surprising cultural or historical fact, share the story respectfully, and end with one specific question."
+            "Write in natural, warm, crisp spoken Marathi (never stamp repetitive filler words like 'मंडळी'). "
+            "Open immediately with the most surprising cultural or historical fact, share the story respectfully, and end with one specific question."
         ),
     },
     "surprising_number": {

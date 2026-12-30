@@ -126,7 +126,7 @@ _DEFAULT_CULTUREGATHA_BRAND: dict[str, Any] = {
         "A saint story from your region",
     ],
     "style_rules": [
-        "Address viewers warmly as 'मंडळी' in simple spoken Marathi",
+        "Write in natural, crisp spoken Marathi — NEVER stamp repetitive filler words like 'मंडळी' on visual creatives, covers, carousels, Reel hook titles, or captions",
         "Hook: open with the most surprising fact immediately (no slow generic intros)",
         "Ending: ask one specific question to drive comments, then end card with tagline",
         "Accuracy: frame miracle accounts as belief ('अशी श्रद्धा आहे')",
@@ -1022,7 +1022,7 @@ def answer_with_gemini(
 
 GUIDELINES:
 - Give practical, crisp, actionable, authentic answers tailored to Marathi heritage vertical Reels, Maharashtra's festivals, saints, rituals, forts, and forgotten history.
-- Respect all Culture Gatha style rules (warm 'मंडळी' storyteller voice, surprising-fact hooks, belief framing 'अशी श्रद्धा आहे' for miracle accounts, one specific ending question, no political/caste disputes, strict rights hygiene).
+- Respect all Culture Gatha style rules (crisp, natural Marathi storyteller voice without repetitive 'मंडळी', surprising-fact hooks, belief framing 'अशी श्रद्धा आहे' for miracle accounts, one specific ending question, no political/caste disputes, strict rights hygiene).
 - Reply cleanly in {lang} (prefer simple spoken Marathi if the user asked in Marathi, or clear English if asked in English).
 - Keep formatting super clean and readable in Telegram (short paragraphs or bullet points, no markdown tables).
 - Never invent fake historical facts, never target @theimpactstory, and never claim you published anything to Instagram."""
@@ -1057,9 +1057,9 @@ def _generate_gatha_reel_caption(
 {brand_block}
 
 WRITE ONE READY-TO-POST MARATHI INSTAGRAM REEL CAPTION FOLLOWING THESE STRICT RULES:
-1. LANGUAGE & TONE: Simple spoken Marathi (Devanagari). Warm, proud, respectful storyteller addressing viewers as 'मंडळी'. Zero political or caste disputes.
+1. LANGUAGE & TONE: Simple, crisp spoken Marathi (Devanagari). Warm, proud, respectful storyteller (NEVER use repetitive filler words like 'मंडळी'). Zero political or caste disputes.
 2. STRUCTURE:
-   - Line 1 (HOOK): Open immediately with the most surprising fact (no slow generic intros like "आज आपण पाहणार आहोत..."), warmly addressing 'मंडळी'.
+   - Line 1 (HOOK): Open immediately with the most surprising fact (no slow generic intros like "आज आपण पाहणार आहोत..." and NO 'मंडळी').
    - Body: 2 to 4 crisp, easy-to-read lines in simple spoken Marathi explaining the heritage story, ritual, festival, fort, or saint behind the Reel. Use the owner's note as the primary angle if provided.
    - Accuracy / Belief Framing: If any miracle, supernatural detail, or folklore is mentioned, ALWAYS frame it respectfully as belief (e.g., 'अशी श्रद्धा आहे' / 'अशी लोकश्रद्धा आहे'), never as proven fact.
    - Ending Question: Ask ONE specific question to drive comments (no generic "like share subscribe").
@@ -1083,12 +1083,12 @@ WRITE ONE READY-TO-POST MARATHI INSTAGRAM REEL CAPTION FOLLOWING THESE STRICT RU
     if not context_parts:
         context_parts.append(
             f"No text metadata was available for this Reel ({source_url}). "
-            "Write a short, warm, proud spoken-Marathi heritage Reel caption addressing 'मंडळी' without inventing specific unverified names or dates."
+            "Write a short, warm, proud spoken-Marathi heritage Reel caption (NO repetitive 'मंडळी') without inventing specific unverified names or dates."
         )
 
     user_prompt = (
         f"Craft a fresh, original spoken-Marathi Instagram Reel caption for {target.handle} based on the context below. "
-        "Rewrite completely in our warm 'मंडळी' heritage storyteller voice.\n\n"
+        "Rewrite completely in our warm, authentic Marathi heritage storyteller voice.\n\n"
         + "\n\n".join(context_parts)
     )
 
@@ -1100,7 +1100,7 @@ WRITE ONE READY-TO-POST MARATHI INSTAGRAM REEL CAPTION FOLLOWING THESE STRICT RU
 
     lead = note or title or "महाराष्ट्राच्या या परंपरेमागची गोष्ट तुम्हाला माहिती आहे का?"
     fallback = clean_caption(
-        f"🚩 मंडळी, {lead}\n\n"
+        f"🚩 {lead}\n\n"
         "आपल्या संस्कृतीतील अशा प्रत्येक परंपरेमागे एक खास अर्थ आणि पिढ्यान्‌पिढ्या चालत आलेली लोककथा असते — अशी श्रद्धा आहे.\n\n"
         "तुमच्या गावात किंवा भागात ही परंपरा कशी साजरी केली जाते? कमेंटमध्ये नक्की सांगा!\n\n"
         f"{tagline}\n\n"
@@ -1137,9 +1137,9 @@ def generate_topic_caption(topic: str, target: PageTarget | None = None) -> tupl
 {brand_block}
 
 WRITE ONE READY-TO-POST MARATHI INSTAGRAM REEL CAPTION FOLLOWING THESE STRICT RULES:
-1. LANGUAGE & TONE: Simple spoken Marathi (Devanagari). Warm, proud, respectful storyteller addressing viewers as 'मंडळी'. Avoid political or caste disputes completely.
+1. LANGUAGE & TONE: Simple, crisp spoken Marathi (Devanagari). Warm, proud, respectful storyteller (NEVER use repetitive filler words like 'मंडळी'). Avoid political or caste disputes completely.
 2. STRUCTURE:
-   - Line 1 (HOOK): Open IMMEDIATELY with the most surprising fact about the topic, addressing 'मंडळी' (no slow generic intros).
+   - Line 1 (HOOK): Open IMMEDIATELY with the most surprising fact about the topic (no slow generic intros and NO 'मंडळी').
    - Body: 2 to 4 crisp, engaging short paragraphs in simple spoken Marathi explaining the heritage, ritual, festival, fort, or saint story.
    - Belief Framing (ACCURACY): Frame any miracle, supernatural, or mythological accounts respectfully as belief ('अशी श्रद्धा आहे' / 'अशी लोकश्रद्धा आहे').
    - Ending: Ask ONE specific question to drive comments.
@@ -1162,7 +1162,7 @@ WRITE ONE READY-TO-POST MARATHI INSTAGRAM REEL CAPTION FOLLOWING THESE STRICT RU
             return cleaned[:2100], chosen_model
 
     fallback = clean_caption(
-        f"🚩 मंडळी, {clean_topic} — यामागची रंजक गोष्ट तुम्हाला माहिती आहे का?\n\n"
+        f"🚩 {clean_topic} — यामागची रंजक गोष्ट तुम्हाला माहिती आहे का?\n\n"
         "महाराष्ट्राच्या समृद्ध परंपरेत अशा अनेक कथा दडलेल्या आहेत, ज्या आपल्या संस्कृतीची ओळख जपतात — अशी श्रद्धा आहे.\n\n"
         "तुम्ही या परंपरेबद्दल तुमच्या घरात कोणती गोष्ट ऐकली आहे? कमेंटमध्ये नक्की सांगा!\n\n"
         f"{tagline}\n\n"
@@ -1181,14 +1181,15 @@ def generate_post_draft_content(topic: str, style: Any, target: PageTarget) -> t
 Return ONLY valid JSON (no markdown fences, no extra commentary) with these exact keys:
 {{
   "tag": "SHORT MARATHI SERIES TAG (e.g. {style.tag_default})",
-  "headline": "<= 12 words Marathi Devanagari hook headline. Wrap ONE key phrase in *asterisks* for accent highlight.",
+  "headline": "<= 12 words Marathi Devanagari hook headline (NO 'मंडळी'). Wrap ONE key phrase in *asterisks* for accent highlight.",
   "body": "<= 35 words simple spoken Marathi summary for the visual card.",
   "photo_queries": ["3 concise Maharashtra heritage / temple / fort / festival photo search queries matching the topic"],
-  "caption": "Complete ready-to-post Marathi Instagram caption: immediate surprising-fact hook addressing 'मंडळी', 2-4 spoken Marathi lines, belief framing 'अशी श्रद्धा आहे' for miracle accounts, one specific ending question, tagline '{tagline}', and 6-8 hashtags starting with #CultureGatha #मराठीसंस्कृती #महाराष्ट्र."
+  "caption": "Complete ready-to-post Marathi Instagram caption: immediate surprising-fact hook (NO repetitive 'मंडळी'), 2-4 spoken Marathi lines, belief framing 'अशी श्रद्धा आहे' for miracle accounts, one specific ending question, tagline '{tagline}', and 6-8 hashtags starting with #CultureGatha #मराठीसंस्कृती #महाराष्ट्र."
 }}
 
 STRICT RULES:
 - Simple spoken Marathi, warm and respectful; avoid political or caste disputes.
+- NEVER stamp repetitive filler words like 'मंडळी' on visual cards, titles, or captions.
 - Do NOT invent fake statistics, dates, or claims.
 - NEVER include "Source:", "Sources:", "Photo:", "Credit:", or "Representative photo" anywhere in body or caption."""
 
@@ -1371,16 +1372,16 @@ Return ONLY valid JSON (no markdown fences, no extra commentary) with these exac
   "series": "Exact match from {json.dumps(series_list, ensure_ascii=False)}",
   "cover_title": "Short bold Marathi title (2-5 words, fits central 1080x1350 safe area)",
   "cover_subtitle": "One crisp Marathi subtitle line",
-  "hook": "0-3 sec spoken opening line in simple Marathi starting IMMEDIATELY with the most surprising fact and addressing 'मंडळी' (NO slow generic intro)",
+  "hook": "0-3 sec spoken opening line in simple Marathi starting IMMEDIATELY with the most surprising fact (NO slow generic intro and NO repetitive 'मंडळी')",
   "script_body": "Full spoken Marathi narration for a {dur[0]}-{dur[-1]} second vertical Reel in short, natural spoken chunks. Frame any miracle/supernatural/folklore accounts strictly as belief ('अशी श्रद्धा आहे' / 'अशी लोकश्रद्धा आहे').",
   "ending_question": "ONE specific, engaging question in simple Marathi to drive comments",
   "end_card": "{tagline}",
   "visual_notes": "Concise visual/footage cues (real ritual footage, temple architecture, old-manuscript textures; explicitly note to label realistic AI visuals and NEVER use TV serial clips or uncredited third-party footage)",
-  "caption": "Complete ready-to-post spoken-Marathi Instagram Reel caption: surprising-fact hook addressing 'मंडळी', 2-4 crisp body lines with belief framing ('अशी श्रद्धा आहे' where applicable), ONE specific ending question, '{tagline}', and 6-8 hashtags starting with #CultureGatha #मराठीसंस्कृती #महाराष्ट्र."
+  "caption": "Complete ready-to-post spoken-Marathi Instagram Reel caption: surprising-fact hook (NO repetitive 'मंडळी'), 2-4 crisp body lines with belief framing ('अशी श्रद्धा आहे' where applicable), ONE specific ending question, '{tagline}', and 6-8 hashtags starting with #CultureGatha #मराठीसंस्कृती #महाराष्ट्र."
 }}
 
 STRICT RULES:
-- Simple spoken Marathi (Devanagari), warm & respectful storyteller addressing 'मंडळी'.
+- Simple spoken Marathi (Devanagari), warm & respectful storyteller — NEVER stamp repetitive filler words like 'मंडळी' on visual creatives, titles, or captions.
 - Avoid political or caste disputes completely.
 - Never invent fake historical dates or unverified claims as fact.
 - NEVER include "Source:", "Sources:", "Photo:", "Credit:", "Video credit:", or "Representative photo/footage" anywhere."""
@@ -1417,7 +1418,7 @@ STRICT RULES:
         if not caption:
             caption, _ = generate_topic_caption(clean_topic, target)
         if not hook:
-            hook = f"मंडळी, {clean_topic} — यामागचं एक थक्क करणारं सत्य तुम्हाला माहिती आहे का?"
+            hook = f"{clean_topic} — यामागचं एक थक्क करणारं सत्य तुम्हाला माहिती आहे का?"
         if not script_body:
             script_body = (
                 "आपल्या महाराष्ट्राच्या परंपरेत प्रत्येक गोष्टीमागे खास इतिहास आणि लोकसंस्कृती दडलेली आहे. "
@@ -1451,7 +1452,7 @@ STRICT RULES:
             "series": series_list[0],
             "cover_title": clean_topic[:60],
             "cover_subtitle": "महाराष्ट्राच्या परंपरेमागची गोष्ट",
-            "hook": f"मंडळी, {clean_topic} — यामागची एक आश्चर्यकारक गोष्ट तुम्हाला माहिती आहे का?",
+            "hook": f"{clean_topic} — यामागची एक आश्चर्यकारक गोष्ट तुम्हाला माहिती आहे का?",
             "script_body": (
                 "महाराष्ट्राच्या सण, परंपरा आणि इतिहासात अशा अनेक कथा आहेत ज्या आपण लहानपणापासून ऐकतो, "
                 "पण त्यामागचा खरा अर्थ फार कमी लोकांना माहिती असतो.\n\n"
