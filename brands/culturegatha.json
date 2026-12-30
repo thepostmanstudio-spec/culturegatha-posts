@@ -74,7 +74,7 @@
   },
   "video_config": {
     "motion_enabled": true,
-    "effective_cinema_from": "2027-01-01",
+    "effective_cinema_from": "2026-12-31",
     "strict_real_ai_video_only": true,
     "allow_still_or_ken_burns_fallback": false,
     "provider": "hf_zerogpu_wan22_or_fal",
@@ -85,7 +85,7 @@
     "mode": "first_frame_to_video"
   },
   "cinema_reel_standard": {
-    "effective_from": "2027-01-01",
+    "effective_from": "2026-12-31",
     "style_reference": "https://www.instagram.com/reels/De6uSDuRFfr/",
     "goal": "Feel LIVE like scenes from a Marathi historical film. Never like a slideshow.",
     "duration_sec": [35, 45],

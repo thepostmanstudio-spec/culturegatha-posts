@@ -39,7 +39,7 @@ from automation.render_signature_reel import (
     probe_duration,
 )
 
-CINEMA_EFFECTIVE_DATE = "2027-01-01"
+CINEMA_EFFECTIVE_DATE = "2026-12-31"
 ALLOWED_ANGLES: tuple[str, ...] = (
     "wide",
     "medium",
