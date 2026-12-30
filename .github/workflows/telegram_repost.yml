@@ -68,7 +68,7 @@ jobs:
       - name: Ensure ffmpeg and Devanagari fonts (fast)
         if: steps.check.outputs.has_work == 'true'
         run: |
-          PKGS=(fonts-lohit-deva)
+          PKGS=(fonts-noto-core fonts-lohit-deva)
           if ! command -v ffmpeg >/dev/null 2>&1; then
             PKGS+=(ffmpeg)
           fi
@@ -77,7 +77,7 @@ jobs:
 
       - name: Install AI Router & media dependencies
         if: steps.check.outputs.has_work == 'true'
-        run: pip install -q --upgrade requests google-genai yt-dlp Pillow numpy edge-tts gTTS
+        run: pip install -q --upgrade requests google-genai yt-dlp Pillow numpy edge-tts gTTS gradio_client
 
       - name: Configure git bot identity
         if: steps.check.outputs.has_work == 'true'

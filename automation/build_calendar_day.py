@@ -278,14 +278,29 @@ def build_calendar_day(
                 continue
             animated: Path | None = None
             if animate_ai:
+                low_hint = f"{frame.name} {reel_cfg.get('concept', '')}".lower()
+                auto_preset = ""
+                if any(k in low_hint for k in ("river", "water", "indrayani", "ghat", "sea", "wave", "lake", "lotus")):
+                    auto_preset = "flowing_water"
+                elif any(k in low_hint for k in ("hand", "tribute", "archive", "sculptor", "pothi", "writing", "tilgul", "offer", "bhakti")):
+                    auto_preset = "moving_hands"
+                elif any(k in low_hint for k in ("walk", "visitor", "crowd", "ambedkar", "procession", "march")):
+                    auto_preset = "walking_people"
                 prompt = (
-                    f"Cinematic photorealistic slow camera motion, warm golden lighting and subtle natural movement "
-                    f"bringing this Maharashtra heritage scene to life ({reel_cfg.get('concept', '')}), 35mm cinema film, no text, no watermark."
+                    f"Bring this Maharashtra heritage scene to life ({reel_cfg.get('concept', '')}), "
+                    f"photorealistic 35mm cinema, 9:16 vertical, smooth natural motion, no text, no watermark."
                 )
                 try:
-                    animated = animate_visual_clip(frame, prompt, out_mp4=dst, duration_sec=4, timeout_sec=110)
+                    animated = animate_visual_clip(
+                        frame,
+                        prompt,
+                        out_mp4=dst,
+                        duration_sec=4,
+                        timeout_sec=150,
+                        preset=auto_preset or None,
+                    )
                 except Exception as exc:
-                    print(f"[calendar_build] AI motion fallback to Ken Burns on {frame.name}: {exc}", flush=True)
+                    print(f"[calendar_build] AI motion fallback to 2.5D cinema parallax on {frame.name}: {exc}", flush=True)
                     animated = None
             if animated and animated.is_file() and animated.stat().st_size > 50_000:
                 clips.append(animated)

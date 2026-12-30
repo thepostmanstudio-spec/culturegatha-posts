@@ -20,6 +20,14 @@ on:
         type: boolean
         required: false
         default: false
+      upgrade_scene:
+        description: "Optional single scene index (1..5) to upgrade with live I2V (Wan 2.2 Lightning / LTX-2.3 / FAL) & re-render Reel"
+        required: false
+        default: ""
+      motion_preset:
+        description: "Motion preset for upgrade_scene: walking_people | moving_hands | flowing_water (blank = custom/auto)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -56,7 +64,7 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Build @culturegatha daily kit (posts/culturegatha & media/culturegatha)
+      - name: Build @culturegatha daily kit or single-scene live I2V upgrade
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
@@ -75,6 +83,17 @@ jobs:
           TARGET_DATE="${{ inputs.date }}"
           if [ -z "$TARGET_DATE" ]; then
             TARGET_DATE=$(TZ=Asia/Kolkata date -d "tomorrow" +%Y-%m-%d)
+          fi
+          UPGRADE_SCENE="${{ inputs.upgrade_scene }}"
+          MOTION_PRESET="${{ inputs.motion_preset }}"
+          if [ -n "$UPGRADE_SCENE" ]; then
+            echo "[CULTUREGATHA] Single-scene I2V upgrade: date=${TARGET_DATE} scene=${UPGRADE_SCENE} preset=${MOTION_PRESET:-auto}"
+            UP_ARGS=(--date "$TARGET_DATE" --scene "$UPGRADE_SCENE" --rebuild-reel)
+            if [ -n "$MOTION_PRESET" ]; then
+              UP_ARGS+=(--preset "$MOTION_PRESET")
+            fi
+            python3 -m automation.upgrade_i2v_scene "${UP_ARGS[@]}"
+            exit 0
           fi
           if [ "${{ inputs.force_rebuild }}" != "true" ] && [ -f "posts/culturegatha/${TARGET_DATE}/publish.json" ]; then
             echo "::notice::[CULTUREGATHA] Kit for ${TARGET_DATE} already exists (posts/culturegatha/${TARGET_DATE}/publish.json) — skipping rebuild."
@@ -114,6 +133,6 @@ jobs:
           if [ -z "$TARGET_DATE" ]; then
             TARGET_DATE=$(TZ=Asia/Kolkata date -d "tomorrow" +%Y-%m-%d)
           fi
-          git commit -m "[CULTUREGATHA] Build kit for ${TARGET_DATE} (auto)"
+          git commit -m "[CULTUREGATHA] Build/upgrade kit for ${TARGET_DATE} (auto)"
           git pull --rebase origin main
           git push origin main

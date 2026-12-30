@@ -844,18 +844,85 @@ def generate_flux_image(
 # =============================================================================
 
 
+LIVE_I2V_MOTION_PRESETS: dict[str, dict[str, str]] = {
+    "walking_people": {
+        "label_mr": "चालणारे लोक",
+        "prompt": (
+            "Realistic slow-motion cinematic shot, people walking naturally forward along a traditional stone pathway, "
+            "gentle sway of traditional clothes and dupattas in the breeze, natural footsteps, warm golden hour sunlight, "
+            "subtle handheld camera tracking forward, lifelike depth of field, 9:16 vertical, smooth motion, no distortion, no morphing."
+        ),
+        "negative_prompt": "static, frozen, blurry faces, extra limbs, warped feet, jitter, watermark, text.",
+    },
+    "moving_hands": {
+        "label_mr": "हलणारे हात",
+        "prompt": (
+            "Close-up cinematic shot, natural gentle hand movement offering and gesturing warmly, "
+            "fingers moving smoothly and organically, realistic skin texture, soft warm ambient light, "
+            "subtle shallow depth of field, steady camera, 9:16 vertical, natural motion."
+        ),
+        "negative_prompt": "extra fingers, deformed hands, stiff movement, flickering, melted fingers, cartoon.",
+    },
+    "flowing_water": {
+        "label_mr": "वाहते पाणी",
+        "prompt": (
+            "Cinematic vertical 9:16 shot of clear river water flowing steadily over smooth stones along an ancient stone ghat, "
+            "gentle shimmering ripples catching sunlight, subtle reflections moving on the surface, natural continuous water flow, "
+            "calm atmospheric breeze, photorealistic, smooth motion."
+        ),
+        "negative_prompt": "frozen water, choppy frames, static ripples, artificial glare, loop glitch, watermark.",
+    },
+}
+
+
+def resolve_motion_prompt(
+    prompt: str = "",
+    *,
+    negative_prompt: str | None = None,
+    preset: str | None = None,
+) -> tuple[str, str]:
+    """Resolve final I2V motion prompt and negative prompt from curated presets or custom text."""
+    p_key = (preset or "").strip().lower()
+    preset_cfg = LIVE_I2V_MOTION_PRESETS.get(p_key)
+    final_prompt = (prompt or "").strip()
+    if preset_cfg:
+        final_prompt = f"{preset_cfg['prompt']} {final_prompt}".strip() if final_prompt else preset_cfg["prompt"]
+    if not final_prompt:
+        final_prompt = (
+            "Cinematic slow camera motion, warm golden light, subtle natural lifelike movement, "
+            "photorealistic heritage 35mm film, 9:16 vertical, smooth motion."
+        )
+    final_neg = (negative_prompt or "").strip()
+    if not final_neg:
+        final_neg = (
+            preset_cfg["negative_prompt"]
+            if preset_cfg
+            else "static, frozen, blurry, low quality, distorted, deformed, watermark, text, shaky camera."
+        )
+    return final_prompt[:900], final_neg[:400]
+
+
 def animate_visual_clip(
     image_path: str | Path,
-    prompt: str,
+    prompt: str = "",
     *,
     out_mp4: Path | None = None,
-    duration_sec: int = 5,
+    duration_sec: int = 4,
     timeout_sec: int = VIDEO_API_TIMEOUT_SEC,
+    negative_prompt: str | None = None,
+    preset: str | None = None,
 ) -> Path | None:
-    """Optionally animate a still image via Runway / Kling / Luma / Veo image-to-video APIs.
+    """Animate a still heritage frame into a real 9:16 motion clip.
 
-    Returns a local `.mp4` path if an API key is configured and succeeds within `timeout_sec`,
-    or `None` so the caller falls back seamlessly to smooth `ffmpeg` Ken Burns zoompan motion.
+    Provider priority:
+      1. Explicit commercial APIs if configured (Runway / Kling / Luma / Gemini Omni-Veo)
+      2. Free Hugging Face ZeroGPU (`HF_TOKEN`):
+         - Primary: Wan 2.2 14B Lightning (`Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom`)
+         - Secondary: Wan 2.2 14B (`Upsampler/wan-2-2-14b-image-to-video`)
+         - Fallback: LTX-2.3 9:16 (`Lightricks/LTX-2-3`, height=1024, width=576)
+      3. Optional Fal.ai fallback (`FAL_KEY` — Wan 2.2 14B) if ZeroGPU hits queue/quota/timeout.
+
+    Returns a local `.mp4` path on success, or `None` so callers fall back cleanly to 2.5D cinema parallax.
     """
     src = Path(image_path)
     if not src.is_file():
@@ -863,6 +930,7 @@ def animate_visual_clip(
     dest = out_mp4 or src.with_suffix(".motion.mp4")
     deadline = time.monotonic() + max(15, int(timeout_sec))
     data_uri = _image_to_data_uri(src)
+    prompt, resolved_neg = resolve_motion_prompt(prompt, negative_prompt=negative_prompt, preset=preset)
 
     # 4A. Runway Gen-3 / Gen-4 Image-to-Video (RUNWAY_API_KEY)
     runway_key = os.getenv("RUNWAY_API_KEY", "").strip()
@@ -1091,7 +1159,72 @@ def animate_visual_clip(
                 except Exception as exc:
                     _plog(f"API END veo:{veo_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
 
-    # 4E. Fal.ai Image-to-Video (FAL_KEY — Wan 2.2 / Kling / Hailuo)
+    # 4E. Free Hugging Face ZeroGPU Image-to-Video (HF_TOKEN)
+    # Priority: Wan 2.2 14B Lightning (primary) -> Wan 2.2 14B -> LTX-2.3 9:16 (fallback)
+    hf_token = (os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or "").strip()
+    hf_i2v_enabled = os.getenv("HF_VIDEO_ENABLE", "1").strip().lower() not in ("0", "false", "no")
+    if hf_i2v_enabled and hf_token and (deadline - time.monotonic()) >= 20.0:
+        try:
+            import shutil
+            from gradio_client import Client, handle_file
+
+            motion_prompt = prompt[:900]
+            neg_prompt = resolved_neg[:400]
+            clip_dur = float(max(3.0, min(5.0, float(duration_sec or 4.0))))
+            hf_spaces = [
+                (
+                    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+                    "/generate_video",
+                    [handle_file(str(src)), None, motion_prompt, 4, neg_prompt, clip_dur, 1.0, 1.0, 42, True, 5, "UniPCMultistep", 3.0, 16, False, True],
+                ),
+                (
+                    "Upsampler/wan-2-2-14b-image-to-video",
+                    "/generate_video",
+                    [handle_file(str(src)), motion_prompt, 6, neg_prompt, clip_dur, 1.0, 1.0, 42, True, None],
+                ),
+                (
+                    "Lightricks/LTX-2-3",
+                    "/generate_video",
+                    # LTX-2-3 signature: (input_image, prompt, duration, enhance_prompt, seed, randomize_seed, height, width)
+                    [handle_file(str(src)), motion_prompt, clip_dur, False, 42, True, 1024, 576],
+                ),
+            ]
+            for space_id, api_name, call_args in hf_spaces:
+                if (deadline - time.monotonic()) < 15.0:
+                    break
+                t0 = time.monotonic()
+                _plog(f"API START hf_zerogpu:{space_id} {src.name} (budget={deadline - t0:.0f}s)")
+                try:
+                    client = Client(space_id, token=hf_token, verbose=False)
+                    result = client.predict(*call_args, api_name=api_name)
+                    vid_path: str | None = None
+                    stack: list[Any] = [result]
+                    while stack and not vid_path:
+                        cur = stack.pop(0)
+                        if isinstance(cur, str) and cur.lower().endswith((".mp4", ".webm", ".mov")) and Path(cur).is_file():
+                            vid_path = cur
+                        elif isinstance(cur, dict):
+                            v = cur.get("video")
+                            if isinstance(v, str) and Path(v).is_file():
+                                vid_path = v
+                            elif isinstance(v, dict) and isinstance(v.get("path"), str) and Path(v["path"]).is_file():
+                                vid_path = v["path"]
+                            else:
+                                stack.extend(cur.values())
+                        elif isinstance(cur, (list, tuple)):
+                            stack.extend(cur)
+                    if vid_path and Path(vid_path).stat().st_size > 20_000:
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(vid_path, dest)
+                        _plog(f"API END hf_zerogpu:{space_id} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
+                        return dest
+                    _plog(f"API END hf_zerogpu:{space_id} returned no video file in {time.monotonic() - t0:.2f}s")
+                except Exception as exc:
+                    _plog(f"API END hf_zerogpu:{space_id} failed in {time.monotonic() - t0:.2f}s: {exc}")
+        except Exception as exc:
+            _plog(f"API END hf_zerogpu init failed: {exc}")
+
+    # 4F. Optional Fal.ai Queue/Timeout Fallback (FAL_KEY — Wan 2.2 14B I2V)
     fal_key = os.getenv("FAL_KEY", "").strip()
     if fal_key and (deadline - time.monotonic()) >= 20.0:
         fal_vid_model = (os.getenv("FAL_VIDEO_MODEL") or "fal-ai/wan/v2.2-a14b/image-to-video").strip()
@@ -1103,7 +1236,8 @@ def animate_visual_clip(
                 f"https://queue.fal.run/{fal_vid_model}",
                 headers=hdrs,
                 json={
-                    "prompt": (prompt or "Cinematic slow camera motion, warm golden lighting, natural atmospheric movement")[:900],
+                    "prompt": prompt[:900],
+                    "negative_prompt": resolved_neg[:400],
                     "image_url": data_uri,
                     "aspect_ratio": "9:16",
                     "resolution": "720p",
@@ -1137,72 +1271,6 @@ def animate_visual_clip(
             _plog(f"API END fal_video:{fal_vid_model} did not return clip in {time.monotonic() - t0:.2f}s (status={submit.status_code})")
         except Exception as exc:
             _plog(f"API END fal_video:{fal_vid_model} failed in {time.monotonic() - t0:.2f}s: {exc}")
-
-    # 4F. Free Hugging Face ZeroGPU Image-to-Video (HF_TOKEN — Lightricks LTX-2.3 & Wan 2.2 14B Lightning)
-    hf_token = (os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_TOKEN") or "").strip()
-    hf_i2v_enabled = os.getenv("HF_VIDEO_ENABLE", "1").strip().lower() not in ("0", "false", "no")
-    if hf_i2v_enabled and hf_token and (deadline - time.monotonic()) >= 25.0:
-        try:
-            import shutil
-            from gradio_client import Client, handle_file
-
-            motion_prompt = (
-                prompt or "Cinematic slow camera motion, warm golden light, flickering diya flame, gentle natural movement, photorealistic heritage film"
-            )[:900]
-            neg_prompt = "blurry, low quality, distorted, deformed, watermark, text, static frame, artifacts, shaky camera"
-            clip_dur = float(max(3.0, min(5.0, float(duration_sec or 4.5))))
-            hf_spaces = [
-                (
-                    "Lightricks/LTX-2-3",
-                    "/generate_video",
-                    [handle_file(str(src)), motion_prompt, clip_dur, False, 42, True, 1024, 576],
-                ),
-                (
-                    "Upsampler/wan-2-2-14b-image-to-video",
-                    "/generate_video",
-                    [handle_file(str(src)), motion_prompt, 6, neg_prompt, clip_dur, 1.0, 1.0, 42, True, None],
-                ),
-                (
-                    "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
-                    "/generate_video",
-                    [handle_file(str(src)), None, motion_prompt, 4, neg_prompt, clip_dur, 1.0, 1.0, 42, True, 5, "UniPCMultistep", 3.0, 16, False, True],
-                ),
-            ]
-            for space_id, api_name, call_args in hf_spaces:
-                if (deadline - time.monotonic()) < 15.0:
-                    break
-                t0 = time.monotonic()
-                _plog(f"API START hf_zerogpu:{space_id} {src.name} (budget={deadline - t0:.0f}s)")
-                try:
-                    client = Client(space_id, token=hf_token, verbose=False)
-                    result = client.predict(*call_args, api_name=api_name)
-                    # Extract video path from Gradio return payload (dict / tuple / str)
-                    vid_path: str | None = None
-                    stack: list[Any] = [result]
-                    while stack and not vid_path:
-                        cur = stack.pop(0)
-                        if isinstance(cur, str) and cur.lower().endswith((".mp4", ".webm", ".mov")) and Path(cur).is_file():
-                            vid_path = cur
-                        elif isinstance(cur, dict):
-                            v = cur.get("video")
-                            if isinstance(v, str) and Path(v).is_file():
-                                vid_path = v
-                            elif isinstance(v, dict) and isinstance(v.get("path"), str) and Path(v["path"]).is_file():
-                                vid_path = v["path"]
-                            else:
-                                stack.extend(cur.values())
-                        elif isinstance(cur, (list, tuple)):
-                            stack.extend(cur)
-                    if vid_path and Path(vid_path).stat().st_size > 20_000:
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copyfile(vid_path, dest)
-                        _plog(f"API END hf_zerogpu:{space_id} OK -> {dest.name} in {time.monotonic() - t0:.2f}s")
-                        return dest
-                    _plog(f"API END hf_zerogpu:{space_id} returned no video file in {time.monotonic() - t0:.2f}s")
-                except Exception as exc:
-                    _plog(f"API END hf_zerogpu:{space_id} failed in {time.monotonic() - t0:.2f}s: {exc}")
-        except Exception as exc:
-            _plog(f"API END hf_zerogpu init failed: {exc}")
 
     return None
 
