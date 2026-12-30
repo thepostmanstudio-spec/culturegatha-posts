@@ -6,7 +6,7 @@ Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: 41012951211653
 |---|---|---|---|
 | 09:00 | `p1` | Static (`1080x1350`) | लोणारचं खारं सरोवर उल्केच्या आघातातून कसं तयार झालं? |
 | 13:00 | `carousel` | 5-Slide Carousel (`1080x1350`) | कोकण, सह्याद्री आणि पठार • भूगोलाने घडवलेला महाराष्ट्र |
-| 19:00 | `reel` | Marathi Reel (`45.6s`, `15.4 MB`, VO: **Rahul Patil**) | १ जानेवारी १९२७ ते २०२७ • डॉ. आंबेडकरांच्या भीमा कोरेगाव विजयस्तंभ भेटीची शताब्दी |
+| 19:00 | `reel` | Marathi Reel (`45.6s`, `15.7 MB`, VO: **Rahul Patil**) | १ जानेवारी १९२७ ते २०२७ • डॉ. आंबेडकरांच्या भीमा कोरेगाव विजयस्तंभ भेटीची शताब्दी |
 | 20:30 | `story` | Reel Promo Story (`1080x1920`) | शताब्दी वर्ष — डॉ. आंबेडकरांची विजयस्तंभ भेट! |
 
 ## Voiceover Script (Rahul Patil · `jNh7ZaswMsnIxNBrjgva` · `eleven_v4` · `mr`)
