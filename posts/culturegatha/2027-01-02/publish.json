@@ -1,0 +1,94 @@
+{
+  "date": "2027-01-02",
+  "timezone": "Asia/Kolkata",
+  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned'. 'hold' = do not post.",
+  "page_lock": {
+    "instagram_user_id": "41012951211653476",
+    "instagram_username": "culturegatha",
+    "composio_account": "instagram_honey-wince"
+  },
+  "items": [
+    {
+      "id": "p1",
+      "calendar_id": "CG-2027-01-02-static",
+      "slot": "09:00",
+      "publish_at": "09:00",
+      "category": "static_post",
+      "topic": "पाचोऱ्याजवळच्या दिघीच्या देवी मंदिरावरचं दगडी कोरीव काम",
+      "type": "image",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/p1.png"
+      ],
+      "caption": "जळगाव जिल्ह्यातल्या पाचोऱ्याजवळच्या दिघी गावात एक प्राचीन देवी मंदिर आहे, ज्याच्या दगडी खांबांवर आणि भिंतींवरचं कोरीव काम आजही शिल्पकलेची साक्ष देतं! 🛕✨\n\nखानदेशच्या ग्रामीण भागात दडलेला हा स्थापत्यवारसा अनेकांना अजूनही माहिती नाही. अशा गावोगावच्या प्राचीन मंदिरांचं जतन होणं गरजेचं आहे.\n\nतुमच्या तालुक्यातलं एखादं दुर्लक्षित प्राचीन मंदिर कोणतं? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #दिघी #पाचोरा #जळगाव #खानदेश #दगडीशिल्प #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "carousel",
+      "calendar_id": "CG-2027-01-02-carousel",
+      "slot": "13:00",
+      "publish_at": "13:00",
+      "category": "carousel_5_slide",
+      "topic": "धुळ्याचं सोनगीर • तांबे-पितळेचे कारागीर, किल्ला आणि जुने जलसाठे",
+      "type": "carousel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/carousel/slide_5.png"
+      ],
+      "caption": "धुळे जिल्ह्यातलं सोनगीर म्हणजे फक्त एक गाव नाही, तर कारागिरी, इतिहास आणि जलसंधारणाचा सुंदर संगम आहे! 🏺🏰\n\nतांबे-पितळेच्या कारागिरांपासून ते डोंगरावरच्या सोनगीर किल्ल्यापर्यंतचा प्रवास स्वाइप करून पहा.\n\nतुम्ही कधी सोनगीरला भेट दिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #सोनगीर #धुळे #खानदेश #तांबेपितळ #महाराष्ट्रकिल्ले #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "reel",
+      "calendar_id": "CG-2027-01-02-reel",
+      "slot": "19:00",
+      "publish_at": "19:00",
+      "category": "marathi_reel",
+      "topic": "डोंगर न चढता किल्ला! मोसम नदीकाठचा मालेगावचा भुईकोट (Patil VO)",
+      "voice": "patil",
+      "voice_name": "Patil",
+      "voice_id": "a5gXotWlqK9kvnjESTr2",
+      "type": "reel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/reel.mp4"
+      ],
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/reel_cover.png",
+      "cover_offset_ms": 1000,
+      "share_to_feed": true,
+      "caption": "किल्ला म्हटला की फक्त डोंगर नाही — मैदानावरही अभेद्य किल्ले उभे राहिले आहेत! 🏰✨\n\nमोसम नदीच्या काठावर असलेला मालेगावचा ऐतिहासिक भुईकोट किल्ला आपल्या दुहेरी तटबंदी आणि भक्कम बुरुजांसाठी प्रसिद्ध आहे.\n\nतुम्ही कधी मालेगावचा हा भुईकोट किल्ला पाहिला आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #मालेगाव #भुईकोट #MalegaonFort #नाशिक #महाराष्ट्रकिल्ले #विसरलेलासुवर्णकाळ #MarathiReels",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "story",
+      "calendar_id": "CG-2027-01-02-story",
+      "slot": "20:30",
+      "publish_at": "20:30",
+      "category": "reel_promo_story",
+      "topic": "NEW REEL — मालेगाव भुईकोट",
+      "type": "story",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/story.png"
+      ],
+      "caption": "",
+      "ai_generated": false,
+      "status": "planned"
+    }
+  ]
+}
