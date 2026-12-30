@@ -30,7 +30,8 @@ from automation.config import (
     POSTS_DIR,
     assert_culturegatha_target,
 )
-from automation.notify import send_failure_alert, send_notification
+from automation.notify import send_failure_alert, send_notification, send_post_status_alert
+from automation.telegram_alerts import extract_item_topic
 
 GRAPH_VERSION = os.getenv("META_GRAPH_VERSION", "v22.0")
 GRAPH_BASE = f"https://graph.facebook.com/{GRAPH_VERSION}"
@@ -501,14 +502,11 @@ def run_publisher(
         msg = f"No publish.json found for {target_date.isoformat()} ({pub_file}) — nothing to do."
         print(msg)
         if alert_if_missing or force_item_id:
-            send_notification(
-                f"@culturegatha publisher: missing kit ({target_date.isoformat()})",
-                [
-                    f"No publish.json found at {rel_pub}.",
-                    "Daily Kit Builder may have failed or not run yet — check Actions logs.",
-                ],
-                level="warning",
-                include_run_url=True,
+            send_post_status_alert(
+                ok=False,
+                post_type="Schedule",
+                topic=target_date.isoformat(),
+                error=f"Missing {rel_pub}",
             )
         return False
 
@@ -516,7 +514,7 @@ def run_publisher(
         doc = json.loads(pub_file.read_text(encoding="utf-8"))
     except Exception as exc:
         send_failure_alert(
-            f"@culturegatha publisher FAILED ({target_date.isoformat()})",
+            f"publish.json ({target_date.isoformat()})",
             exc,
             [f"Stage: reading {rel_pub}"],
         )
@@ -534,7 +532,7 @@ def run_publisher(
             f"(IG={LOCKED_IG_USER_ID}), got {lock}"
         )
         send_failure_alert(
-            f"@culturegatha publisher BLOCKED ({target_date.isoformat()})",
+            f"Page lock ({target_date.isoformat()})",
             err,
             ["Stage: page_lock validation"],
         )
@@ -564,7 +562,7 @@ def run_publisher(
         except Exception as exc:
             due_desc = ", ".join(f"{it['id']} ({it.get('slot', '?')})" for it in due_items)
             send_failure_alert(
-                f"@culturegatha publisher AUTH/LOCK FAILED ({target_date.isoformat()} {now_ist.strftime('%H:%M IST')})",
+                f"Auth/lock ({due_desc})",
                 exc,
                 [
                     f"Due item(s): {due_desc}",
@@ -576,29 +574,33 @@ def run_publisher(
 
     changed = False
     had_errors = False
-    published_count = 0
-    failed_count = 0
-    summary_lines: list[str] = []
+    item_alerts: list[dict[str, Any]] = []
 
     for item in due_items:
         item_id = item["id"]
+        item_type = str(item.get("type") or "post")
+        topic = extract_item_topic(item, max_chars=65)
         urls = list(item.get("media", []))
         if item.get("cover"):
             urls.append(item["cover"])
 
         missing = check_media_urls(urls)
         if missing:
-            msg = f"❌ SKIPPED {item_id} ({item['slot']}): missing media URLs: {', '.join(missing)}"
-            print(msg)
-            summary_lines.append(msg)
+            print(f"SKIPPED {item_id} ({item['slot']}): missing media URLs: {', '.join(missing)}")
             had_errors = True
-            failed_count += 1
+            item_alerts.append({
+                "ok": False,
+                "post_type": item_type,
+                "topic": topic,
+                "error": "Unreachable media URL",
+            })
             continue
 
         if dry_run:
-            msg = f"🧪 [DRY-RUN] Would publish {item_id} ({item['slot']} {item['type']}) to @culturegatha Instagram using {len(urls)} reachable media URL(s)."
-            print(msg)
-            summary_lines.append(msg)
+            print(
+                f"[DRY-RUN] Would publish {item_id} ({item['slot']} {item_type} — {topic}) "
+                f"to @culturegatha Instagram using {len(urls)} reachable media URL(s)."
+            )
             continue
 
         assert publisher is not None
@@ -616,49 +618,50 @@ def run_publisher(
                 post_ids[net] = pid
                 permalinks[net] = link
                 changed = True
-                published_count += 1
-                summary_lines.append(f"✅ Published {item_id} ({item['slot']} {item['type']}) to @culturegatha ({net}): {link}")
+                print(f"Published {item_id} ({item['slot']} {item_type}) to @culturegatha ({net}): {link}")
             except Exception as exc:
                 errors[net] = str(exc)
                 had_errors = True
-                failed_count += 1
-                summary_lines.append(f"❌ FAILED {item_id} ({item['slot']} {item['type']}) on @culturegatha ({net}): {exc}")
+                print(f"FAILED {item_id} ({item['slot']} {item_type}) on @culturegatha ({net}): {exc}")
 
         item["post_ids"] = post_ids
         item["permalinks"] = permalinks
         if errors:
             item["last_error"] = errors
             changed = True
+            err_summary = "; ".join(f"{net}: {err}" for net, err in errors.items())
+            item_alerts.append({
+                "ok": False,
+                "post_type": item_type,
+                "topic": topic,
+                "error": err_summary,
+            })
         else:
             item.pop("last_error", None)
             item["status"] = "published"
             item["published_at"] = dt.datetime.now(IST).isoformat(timespec="seconds")
             changed = True
+            ig_link = str(permalinks.get("instagram") or "Live")
+            item_alerts.append({
+                "ok": True,
+                "post_type": item_type,
+                "topic": topic,
+                "link": ig_link,
+            })
 
     if changed and not dry_run:
         pub_file.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    if summary_lines:
-        ts_label = f"{target_date.isoformat()} {now_ist.strftime('%H:%M IST')}"
-        if dry_run:
-            title = f"🧪 [DRY-RUN] @culturegatha publisher ({ts_label})"
-            level = "info"
-        elif had_errors and published_count > 0:
-            title = f"@culturegatha publisher partial failure ({ts_label})"
-            level = "warning"
-        elif had_errors:
-            title = f"@culturegatha publisher FAILED ({ts_label})"
-            level = "error"
-        else:
-            title = f"@culturegatha published ({ts_label})"
-            level = "success"
-
-        send_notification(
-            title,
-            summary_lines,
-            level=level,
-            include_run_url=had_errors,
-        )
+    # Send strictly ONE concise 1-line Telegram alert per published/failed post
+    if not dry_run:
+        for alert in item_alerts:
+            send_post_status_alert(
+                ok=bool(alert["ok"]),
+                post_type=str(alert["post_type"]),
+                topic=str(alert["topic"]),
+                link=str(alert.get("link") or ""),
+                error=str(alert.get("error") or ""),
+            )
 
     if had_errors and not dry_run:
         err = MetaGraphError(
