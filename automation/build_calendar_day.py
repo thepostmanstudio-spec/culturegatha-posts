@@ -213,6 +213,14 @@ def _load_existing_statuses(pub_file: Path) -> dict[str, dict[str, Any]]:
         return {}
 
 
+from automation.cinema_reel_engine import (
+    CinemaQuotaOrClipMissingError,
+    estimate_reel_quota_and_cost,
+    is_cinema_mode_date,
+    render_cinema_reel_from_shot_list,
+)
+
+
 def build_calendar_day(
     date_str: str,
     *,
@@ -220,11 +228,19 @@ def build_calendar_day(
     force_rebuild: bool = False,
     force_vo: bool = False,
     preserve_existing_static_carousel: bool = False,
+    approve_cinema_reel: bool = False,
 ) -> Path:
-    """Build all 4 locked Master Style deliverables + publish.json for a calendar date."""
+    """Build all 4 locked Master Style deliverables + publish.json for a calendar date.
+
+    From 2027-01-01 onwards, enforces the 18-20 shot Marathi Historical Cinema Reel standard:
+    - Never falls back to stills or Ken Burns for Reels.
+    - Keeps 'reel' and promo 'story' in status='hold' until preview is approved (--approve-cinema-reel).
+    """
     entry = load_calendar_entry(date_str)
     if not entry:
         raise ValueError(f"Date {date_str} not found in {CALENDAR_PATH}")
+
+    cinema_mode = is_cinema_mode_date(date_str)
 
     out_dir = POSTS_DIR / date_str
     car_dir = out_dir / "carousel"
@@ -259,55 +275,57 @@ def build_calendar_day(
     if not reel_frames:
         raise RuntimeError(f"Could not obtain any heritage frames for {date_str} Reel.")
 
-    # Resolve/build MP4 video clips (reuse pre-built clips -> optional AI motion -> silky Ken Burns fallback)
+    # Resolve/build MP4 video clips
+    # From 2027-01-01 onwards (cinema_mode), NEVER generate 4-clip Ken Burns / 2.5D still slideshows.
     clips_dir = media_dir / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
     clips: list[Path] = []
-    if reel_cfg.get("reusable_clips_dir"):
-        reuse_c = REPO_ROOT / str(reel_cfg["reusable_clips_dir"])
-        if reuse_c.is_dir():
-            clips = sorted(
-                p for p in reuse_c.iterdir()
-                if p.is_file() and p.suffix.lower() == ".mp4" and p.stat().st_size > 50_000
-            )
-    if not clips:
-        for idx, frame in enumerate(reel_frames[:5], start=1):
-            dst = clips_dir / f"scene_{idx}.mp4"
-            if dst.is_file() and dst.stat().st_size > 50_000 and not force_rebuild:
-                clips.append(dst)
-                continue
-            animated: Path | None = None
-            if animate_ai:
-                low_hint = f"{frame.name} {reel_cfg.get('concept', '')}".lower()
-                auto_preset = ""
-                if any(k in low_hint for k in ("river", "water", "indrayani", "ghat", "sea", "wave", "lake", "lotus")):
-                    auto_preset = "flowing_water"
-                elif any(k in low_hint for k in ("hand", "tribute", "archive", "sculptor", "pothi", "writing", "tilgul", "offer", "bhakti")):
-                    auto_preset = "moving_hands"
-                elif any(k in low_hint for k in ("walk", "visitor", "crowd", "ambedkar", "procession", "march")):
-                    auto_preset = "walking_people"
-                prompt = (
-                    f"Bring this Maharashtra heritage scene to life ({reel_cfg.get('concept', '')}), "
-                    f"photorealistic 35mm cinema, 9:16 vertical, smooth natural motion, no text, no watermark."
+    if not cinema_mode:
+        if reel_cfg.get("reusable_clips_dir"):
+            reuse_c = REPO_ROOT / str(reel_cfg["reusable_clips_dir"])
+            if reuse_c.is_dir():
+                clips = sorted(
+                    p for p in reuse_c.iterdir()
+                    if p.is_file() and p.suffix.lower() == ".mp4" and p.stat().st_size > 50_000
                 )
-                try:
-                    animated = animate_visual_clip(
-                        frame,
-                        prompt,
-                        out_mp4=dst,
-                        duration_sec=4,
-                        timeout_sec=150,
-                        preset=auto_preset or None,
+        if not clips:
+            for idx, frame in enumerate(reel_frames[:5], start=1):
+                dst = clips_dir / f"scene_{idx}.mp4"
+                if dst.is_file() and dst.stat().st_size > 50_000 and not force_rebuild:
+                    clips.append(dst)
+                    continue
+                animated: Path | None = None
+                if animate_ai:
+                    low_hint = f"{frame.name} {reel_cfg.get('concept', '')}".lower()
+                    auto_preset = ""
+                    if any(k in low_hint for k in ("river", "water", "indrayani", "ghat", "sea", "wave", "lake", "lotus")):
+                        auto_preset = "flowing_water"
+                    elif any(k in low_hint for k in ("hand", "tribute", "archive", "sculptor", "pothi", "writing", "tilgul", "offer", "bhakti")):
+                        auto_preset = "moving_hands"
+                    elif any(k in low_hint for k in ("walk", "visitor", "crowd", "ambedkar", "procession", "march")):
+                        auto_preset = "walking_people"
+                    prompt = (
+                        f"Bring this Maharashtra heritage scene to life ({reel_cfg.get('concept', '')}), "
+                        f"photorealistic 35mm cinema, 9:16 vertical, smooth natural motion, no text, no watermark."
                     )
-                except Exception as exc:
-                    print(f"[calendar_build] AI motion fallback to 2.5D cinema parallax on {frame.name}: {exc}", flush=True)
-                    animated = None
-            if animated and animated.is_file() and animated.stat().st_size > 50_000:
-                clips.append(animated)
-            else:
-                from automation.cinema_motion import render_cinema_motion_clip
+                    try:
+                        animated = animate_visual_clip(
+                            frame,
+                            prompt,
+                            out_mp4=dst,
+                            duration_sec=4,
+                            timeout_sec=150,
+                            preset=auto_preset or None,
+                        )
+                    except Exception as exc:
+                        print(f"[calendar_build] AI motion fallback to 2.5D cinema parallax on {frame.name}: {exc}", flush=True)
+                        animated = None
+                if animated and animated.is_file() and animated.stat().st_size > 50_000:
+                    clips.append(animated)
+                else:
+                    from automation.cinema_motion import render_cinema_motion_clip
 
-                clips.append(render_cinema_motion_clip(frame, dst, duration_sec=5.5, motion_idx=idx - 1))
+                    clips.append(render_cinema_motion_clip(frame, dst, duration_sec=5.5, motion_idx=idx - 1))
 
     # --- 2. Resolve Static Post Background & Render p1.png (09:00 IST) ---
     p1_out = out_dir / "p1.png"
@@ -414,38 +432,134 @@ def build_calendar_day(
             cta_text=str(story_cfg.get("cta_text") or "नवीन रील आत्ताच पाहा"),
         )
 
-    # --- 5. Generate/Reuse Word-Timed Marathi VO & Render Signature Reel (19:00 IST) ---
-    vo_mp3, vo_ts, voice_name, voice_id = _resolve_or_generate_vo(
-        media_dir=media_dir,
-        script=str(reel_cfg["vo_script"]),
-        voice_key=str(reel_cfg.get("voice") or "patil"),
-        force_vo=force_vo,
-    )
+    # --- 5. Generate/Reuse Word-Timed Marathi VO & Render Reel (19:00 IST) ---
     reel_out = out_dir / "reel.mp4"
-    if force_rebuild or not (reel_out.is_file() and reel_out.stat().st_size > 100_000):
-        raw_scene_durs = reel_cfg.get("scene_durations")
-        scene_durs = [float(x) for x in raw_scene_durs] if isinstance(raw_scene_durs, list) else None
-        render_signature_reel(
-            clip_paths=clips,
-            vo_path=vo_mp3,
-            timestamps_json=vo_ts,
-            out_mp4=reel_out,
-            series_label=str(reel_cfg.get("series_pill") or entry.get("series") or "महाराष्ट्राची गूढकथा"),
-            hook_style="word_jump",
-            hook_lead=str(reel_cfg["hook_lead"]),
-            hook_hero=str(reel_cfg["hook_hero"]),
-            hook_subline=str(reel_cfg["hook_subline"]),
-            end_question=str(reel_cfg["end_question"]),
-            subtitle_style="pip_frosted_gold",
-            scene_durations=scene_durs,
-        )
+    cinema_reel_ready = False
+    cinema_hold_reason = ""
 
-    reel_dur = probe_duration(reel_out)
-    reel_mb = reel_out.stat().st_size / (1024 * 1024)
+    if cinema_mode:
+        shot_list_path = media_dir / "cinema_shot_list.json"
+        if shot_list_path.is_file():
+            vo_mp3, vo_ts, voice_name, voice_id = _resolve_or_generate_vo(
+                media_dir=media_dir,
+                script=str(json.loads(shot_list_path.read_text(encoding="utf-8")).get("vo_script") or reel_cfg["vo_script"]),
+                voice_key=str(reel_cfg.get("voice") or "patil"),
+                force_vo=force_vo,
+            )
+            try:
+                if force_rebuild or not (reel_out.is_file() and reel_out.stat().st_size > 100_000):
+                    render_cinema_reel_from_shot_list(
+                        shot_list_path,
+                        vo_path=vo_mp3,
+                        timestamps_json=vo_ts,
+                        out_mp4=reel_out,
+                    )
+                else:
+                    render_cinema_reel_from_shot_list(
+                        shot_list_path,
+                        vo_path=vo_mp3,
+                        timestamps_json=vo_ts,
+                        out_mp4=reel_out,
+                        allow_partial_check_only=True,
+                    )
+                cinema_reel_ready = True
+            except CinemaQuotaOrClipMissingError as exc:
+                cinema_hold_reason = str(exc)
+                print(f"[CINEMA_GATE] {date_str}: {cinema_hold_reason}", flush=True)
+        else:
+            resolved_key, voice_id, voice_name = _resolve_approved_voice(str(reel_cfg.get("voice") or "patil"))
+            est = estimate_reel_quota_and_cost(19)
+            cinema_hold_reason = (
+                f"Awaiting approved 18-20 shot cinema_shot_list.json under {media_dir} "
+                f"(no Ken Burns/still fallback allowed from 2027-01-01). "
+                f"Estimated paid FAL cost if free quota is insufficient: "
+                f"${est['options'][1]['usd_est']}-${est['options'][2]['usd_est']}/Reel."
+            )
+            print(f"[CINEMA_GATE] {date_str}: {cinema_hold_reason}", flush=True)
+    else:
+        vo_mp3, vo_ts, voice_name, voice_id = _resolve_or_generate_vo(
+            media_dir=media_dir,
+            script=str(reel_cfg["vo_script"]),
+            voice_key=str(reel_cfg.get("voice") or "patil"),
+            force_vo=force_vo,
+        )
+        if force_rebuild or not (reel_out.is_file() and reel_out.stat().st_size > 100_000):
+            raw_scene_durs = reel_cfg.get("scene_durations")
+            scene_durs = [float(x) for x in raw_scene_durs] if isinstance(raw_scene_durs, list) else None
+            render_signature_reel(
+                clip_paths=clips,
+                vo_path=vo_mp3,
+                timestamps_json=vo_ts,
+                out_mp4=reel_out,
+                series_label=str(reel_cfg.get("series_pill") or entry.get("series") or "महाराष्ट्राची गूढकथा"),
+                hook_style="word_jump",
+                hook_lead=str(reel_cfg["hook_lead"]),
+                hook_hero=str(reel_cfg["hook_hero"]),
+                hook_subline=str(reel_cfg["hook_subline"]),
+                end_question=str(reel_cfg["end_question"]),
+                subtitle_style="pip_frosted_gold",
+                scene_durations=scene_durs,
+            )
+
+    if reel_out.is_file() and reel_out.stat().st_size > 50_000:
+        reel_dur = probe_duration(reel_out)
+        reel_mb = reel_out.stat().st_size / (1024 * 1024)
+    else:
+        reel_dur = 0.0
+        reel_mb = 0.0
 
     # --- 6. Write publish.json (preserving any already-published slots) ---
     pub_file = out_dir / "publish.json"
     already_pub = _load_existing_statuses(pub_file)
+
+    reel_status = "planned"
+    story_status = "planned"
+    hold_note = ""
+    if cinema_mode and not (cinema_reel_ready and approve_cinema_reel):
+        reel_status = "hold"
+        story_status = "hold"
+        hold_note = cinema_hold_reason or (
+            "Held automatically per Jan 1+ Marathi Historical Cinema standard "
+            "(18-20 real AI video clips + preview approval required before publishing)."
+        )
+
+    reel_item: dict[str, Any] = {
+        "id": "reel",
+        "calendar_id": str(reel_cfg.get("id") or f"CG-{date_str}-reel"),
+        "slot": str(reel_cfg.get("slot") or "19:00"),
+        "publish_at": str(reel_cfg.get("slot") or "19:00"),
+        "category": "marathi_cinema_reel" if cinema_mode else "marathi_reel",
+        "topic": f"{reel_cfg['concept']} ({voice_name} VO)",
+        "voice": str(reel_cfg.get("voice") or "patil"),
+        "voice_name": voice_name,
+        "voice_id": voice_id,
+        "type": "reel",
+        "networks": ["instagram"],
+        "media": [raw_github_url(f"posts/culturegatha/{date_str}/reel.mp4")],
+        "cover": raw_github_url(f"posts/culturegatha/{date_str}/reel_cover.png"),
+        "cover_offset_ms": 1000,
+        "share_to_feed": True,
+        "caption": clean_caption(str(reel_cfg["caption"])),
+        "ai_generated": True if cinema_mode else False,
+        "status": reel_status,
+    }
+    story_item: dict[str, Any] = {
+        "id": "story",
+        "calendar_id": str(story_cfg.get("id") or f"CG-{date_str}-story"),
+        "slot": str(story_cfg.get("slot") or "20:30"),
+        "publish_at": str(story_cfg.get("slot") or "20:30"),
+        "category": "reel_promo_story",
+        "topic": f"NEW REEL — {reel_cfg['hook_hero']}",
+        "type": "story",
+        "networks": ["instagram"],
+        "media": [raw_github_url(f"posts/culturegatha/{date_str}/story.png")],
+        "caption": "",
+        "ai_generated": False,
+        "status": story_status,
+    }
+    if hold_note:
+        reel_item["hold_reason"] = hold_note
+        story_item["hold_reason"] = hold_note
 
     items = [
         {
@@ -476,40 +590,8 @@ def build_calendar_day(
             "ai_generated": False,
             "status": "planned",
         },
-        {
-            "id": "reel",
-            "calendar_id": str(reel_cfg.get("id") or f"CG-{date_str}-reel"),
-            "slot": str(reel_cfg.get("slot") or "19:00"),
-            "publish_at": str(reel_cfg.get("slot") or "19:00"),
-            "category": "marathi_reel",
-            "topic": f"{reel_cfg['concept']} ({voice_name} VO)",
-            "voice": str(reel_cfg.get("voice") or "patil"),
-            "voice_name": voice_name,
-            "voice_id": voice_id,
-            "type": "reel",
-            "networks": ["instagram"],
-            "media": [raw_github_url(f"posts/culturegatha/{date_str}/reel.mp4")],
-            "cover": raw_github_url(f"posts/culturegatha/{date_str}/reel_cover.png"),
-            "cover_offset_ms": 1000,
-            "share_to_feed": True,
-            "caption": clean_caption(str(reel_cfg["caption"])),
-            "ai_generated": False,
-            "status": "planned",
-        },
-        {
-            "id": "story",
-            "calendar_id": str(story_cfg.get("id") or f"CG-{date_str}-story"),
-            "slot": str(story_cfg.get("slot") or "20:30"),
-            "publish_at": str(story_cfg.get("slot") or "20:30"),
-            "category": "reel_promo_story",
-            "topic": f"NEW REEL — {reel_cfg['hook_hero']}",
-            "type": "story",
-            "networks": ["instagram"],
-            "media": [raw_github_url(f"posts/culturegatha/{date_str}/story.png")],
-            "caption": "",
-            "ai_generated": False,
-            "status": "planned",
-        },
+        reel_item,
+        story_item,
     ]
 
     final_items = []
@@ -541,14 +623,14 @@ def build_calendar_day(
     st_im = Image.open(story_out)
     guide = f"""# Culture Gatha Daily Kit — {date_str} ({entry.get('weekday', '')})
 
-Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USER_ID}`) · **Master Style:** Top-Center Logo + LOOK 3 WORD JUMP + PiP Frosted-Pill Gold Subtitles + Bold Heritage Gold CTA.
+Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USER_ID}`) · **Master Style:** Top-Center Logo + LOOK 3 WORD JUMP + PiP Frosted-Pill Gold Subtitles + Bold Heritage Gold CTA{' + Jan 1+ 18-20 Shot Cinema Standard (Approval-Gated)' if cinema_mode else ''}.
 
-| Time (IST) | Slot | Format | Topic |
-|---|---|---|---|
-| 09:00 | `p1` | Static (`{p1_im.width}x{p1_im.height}`) | {static_cfg['concept']} |
-| 13:00 | `carousel` | 5-Slide Carousel (`1080x1350`) | {car_cfg['concept']} |
-| 19:00 | `reel` | Marathi Reel (`{reel_dur:.1f}s`, `{reel_mb:.1f} MB`, VO: **{voice_name}**) | {reel_cfg['concept']} |
-| 20:30 | `story` | Reel Promo Story (`{st_im.width}x{st_im.height}`) | {story_cfg['hero_title']} — {story_cfg['subline']} |
+| Time (IST) | Slot | Format | Status | Topic |
+|---|---|---|---|---|
+| 09:00 | `p1` | Static (`{p1_im.width}x{p1_im.height}`) | `{final_items[0]['status']}` | {static_cfg['concept']} |
+| 13:00 | `carousel` | 5-Slide Carousel (`1080x1350`) | `{final_items[1]['status']}` | {car_cfg['concept']} |
+| 19:00 | `reel` | Marathi Reel (`{reel_dur:.1f}s`, `{reel_mb:.1f} MB`, VO: **{voice_name}**) | `{final_items[2]['status']}` | {reel_cfg['concept']} |
+| 20:30 | `story` | Reel Promo Story (`{st_im.width}x{st_im.height}`) | `{final_items[3]['status']}` | {story_cfg['hero_title']} — {story_cfg['subline']} |
 
 ## Voiceover Script ({voice_name} · `{voice_id}` · `eleven_v4` · `mr`)
 > {reel_cfg['vo_script']}
@@ -558,8 +640,8 @@ Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USE
     (out_dir / "POST_GUIDE.md").write_text(guide, encoding="utf-8")
 
     print(
-        f"CALENDAR_KIT_READY date={date_str} voice={voice_name} "
-        f"reel={reel_dur:.2f}s/{reel_mb:.2f}MB slides=5 pub={pub_file}",
+        f"CALENDAR_KIT_READY date={date_str} voice={voice_name} cinema_mode={cinema_mode} "
+        f"reel_status={final_items[2]['status']} reel={reel_dur:.2f}s/{reel_mb:.2f}MB slides=5 pub={pub_file}",
         flush=True,
     )
     return out_dir
@@ -568,10 +650,11 @@ Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USE
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build complete 4-slot @culturegatha daily kit from content_calendar.json.")
     parser.add_argument("--date", help="Target date YYYY-MM-DD (default: tomorrow IST)")
-    parser.add_argument("--no-ai-video", action="store_true", help="Use fast 30fps Ken Burns cinema motion instead of remote AI I2V")
+    parser.add_argument("--no-ai-video", action="store_true", help="Skip remote AI I2V (pre-2027-01-01 dates only; forbidden for 2027-01-01+ Reels)")
     parser.add_argument("--force-rebuild", action="store_true", help="Re-render existing assets and reel")
     parser.add_argument("--force-vo", action="store_true", help="Regenerate ElevenLabs VO even if cached")
     parser.add_argument("--preserve-existing-graphics", action="store_true", help="Keep already-rendered p1/carousel/cover/story PNGs")
+    parser.add_argument("--approve-cinema-reel", action="store_true", help="Mark verified 2027-01-01+ cinema Reel & promo Story as 'planned' after preview approval")
     args = parser.parse_args()
 
     target_date = args.date or (dt.datetime.now(IST).date() + dt.timedelta(days=1)).isoformat()
@@ -581,6 +664,7 @@ def main() -> None:
         force_rebuild=args.force_rebuild,
         force_vo=args.force_vo,
         preserve_existing_static_carousel=args.preserve_existing_graphics,
+        approve_cinema_reel=args.approve_cinema_reel,
     )
 
 

@@ -70,7 +70,8 @@
       "share_to_feed": true,
       "caption": "किल्ला म्हटला की फक्त डोंगर नाही — मैदानावरही अभेद्य किल्ले उभे राहिले आहेत! 🏰✨\n\nमोसम नदीच्या काठावर असलेला मालेगावचा ऐतिहासिक भुईकोट किल्ला आपल्या दुहेरी तटबंदी आणि भक्कम बुरुजांसाठी प्रसिद्ध आहे.\n\nतुम्ही कधी मालेगावचा हा भुईकोट किल्ला पाहिला आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #मालेगाव #भुईकोट #MalegaonFort #नाशिक #महाराष्ट्रकिल्ले #विसरलेलासुवर्णकाळ #MarathiReels",
       "ai_generated": false,
-      "status": "planned"
+      "status": "hold",
+      "hold_reason": "Held automatically per Jan 1+ Marathi Historical Cinema standard (18-20 real AI video clips, script/shot-list + preview approval required before publishing)."
     },
     {
       "id": "story",
@@ -88,7 +89,8 @@
       ],
       "caption": "",
       "ai_generated": false,
-      "status": "planned"
+      "status": "hold",
+      "hold_reason": "Held automatically per Jan 1+ Marathi Historical Cinema standard (18-20 real AI video clips, script/shot-list + preview approval required before publishing)."
     }
   ]
 }

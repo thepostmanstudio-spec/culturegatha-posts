@@ -74,13 +74,76 @@
   },
   "video_config": {
     "motion_enabled": true,
-    "provider": "hf_zerogpu_or_ken_burns",
-    "model_id": "Lightricks/LTX-2-3",
-    "fallback_models": ["Upsampler/wan-2-2-14b-image-to-video", "ken_burns_30fps"],
+    "effective_cinema_from": "2027-01-01",
+    "strict_real_ai_video_only": true,
+    "allow_still_or_ken_burns_fallback": false,
+    "provider": "hf_zerogpu_wan22_or_fal",
+    "model_id": "Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+    "fallback_models": ["Upsampler/wan-2-2-14b-image-to-video", "Lightricks/LTX-2-3", "fal-ai/wan/v2.2-a14b/image-to-video"],
     "aspect_ratio": "9:16",
     "resolution": "1080p",
-    "mode": "first_frame_to_video",
-    "fallback_to_ken_burns_only_on_error": true
+    "mode": "first_frame_to_video"
+  },
+  "cinema_reel_standard": {
+    "effective_from": "2027-01-01",
+    "style_reference": "https://www.instagram.com/reels/De6uSDuRFfr/",
+    "goal": "Feel LIVE like scenes from a Marathi historical film. Never like a slideshow.",
+    "duration_sec": [35, 45],
+    "aspect_ratio": "9:16",
+    "structure": {
+      "hook_sec": [0, 3],
+      "hook_rule": "Urgent movement + big Marathi headline",
+      "acts": ["hook_0_3s", "buildup_place_and_person", "story_rising_intensity", "ending_wide_hero_hit"],
+      "end_card_max_sec": 3.0
+    },
+    "shots": {
+      "min_shots": 18,
+      "max_shots": 20,
+      "shot_duration_sec": [1.0, 3.0],
+      "change_angle_every_cut": true,
+      "allowed_angles": [
+        "wide",
+        "medium",
+        "close-up",
+        "extreme close-up",
+        "low angle",
+        "top-down",
+        "drone",
+        "over-the-shoulder",
+        "tracking"
+      ],
+      "real_ai_video_only": true,
+      "no_stills_or_ken_burns": true,
+      "required_motion_triad": ["subject_action", "camera_move", "living_element"]
+    },
+    "consistency": {
+      "lock_reference_images_first": true,
+      "references_dir_template": "media/culturegatha/{date}/references",
+      "reuse_character_and_location_refs": true
+    },
+    "edit_and_sound": {
+      "cuts": "hard_cuts_on_beat",
+      "max_dissolves": 2,
+      "color_grade": "teal_green_shadows_warm_orange_gold_highlights",
+      "audio_layers": ["dramatic_marathi_vo", "background_score", "ambience", "whooshes_and_risers", "ending_impact_hit"],
+      "subtitles": "small_short_face_safe_lower_third",
+      "keep_channel_logo": true,
+      "ai_visuals_label": "AI दृश्यचित्रे"
+    },
+    "accuracy": {
+      "verify_facts_and_monuments": true,
+      "no_invented_quotes_for_real_figures": true,
+      "no_lipsync_for_real_historical_figures": true,
+      "fictional_characters_may_speak": true,
+      "label_ai_visuals": true
+    },
+    "workflow_gates": [
+      "1. Show script and 18-20 shot list first for approval",
+      "2. After approval, lock character/location references, generate keyframes, then real AI video clips",
+      "3. Visually QA every clip; regenerate broken faces/hands — NEVER replace a clip with a still",
+      "4. Show playable preview before publishing anything (default publish.json status='hold')",
+      "5. If free quota or budget is insufficient for all 18-20 shots, STOP and report exact cost"
+    ]
   },
   "language": "mr",
   "language_description": "simple spoken Marathi",
@@ -88,8 +151,8 @@
   "format": "daily_4_slot_kit",
   "canvas": "1080x1920",
   "title_safe_area": "1080x1350",
-  "target_duration_sec": [25, 45],
-  "cadence": "Daily 4 slots: 09:00 Static, 13:00 5-Slide Carousel, 19:00 Marathi Reel, 20:30 Story (IST)",
+  "target_duration_sec": [35, 45],
+  "cadence": "Daily 4 slots: 09:00 Static, 13:00 5-Slide Carousel, 19:00 Marathi Cinema Reel (approval-gated), 20:30 Story (IST)",
   "tagline": "संस्कृतीचा अभिमान, परंपरेचा सन्मान !",
   "colors": {
     "saffron_red": "#EC4D25",
@@ -120,9 +183,11 @@
   ],
   "style_rules": [
     "Write in natural, crisp spoken Marathi — NEVER stamp repetitive filler words like 'मंडळी' on visual creatives, covers, carousels, Reel hook titles, or captions",
-    "Hook: open with the most surprising fact immediately (no slow generic intros)",
-    "Ending: ask one specific question to drive comments, then end card with tagline",
-    "Accuracy: frame miracle accounts as belief ('अशी श्रद्धा आहे')",
+    "From 2027-01-01 onwards: EVERY Reel uses 18-20 real AI video shots (1-3s each, 35-45s total), angle change on every cut, motion triad (subject action + camera move + living element), locked character/location references, hard beat cuts (max 2 dissolves), teal-green & warm orange-gold grade, whooshes/risers/hit sound design, small face-safe subtitles, and max 3s end card",
+    "NEVER substitute still images, Ken Burns, or zoom-only fakes for missing AI video clips — STOP and report cost if quota/budget is insufficient",
+    "Hook (0-3s): urgent movement + big Marathi headline immediately (no slow generic intros)",
+    "Ending: wide hero shot with strong sound hit, one specific question to drive comments, then short end card (max 3s) with tagline",
+    "Accuracy: verify facts and monuments against real references; frame miracle accounts as belief ('अशी श्रद्धा आहे'); never invent quotes or lip-sync for real historical figures",
     "Rights: never use TV serial clips or uncredited third-party footage; label realistic AI visuals",
     "Avoid political or caste disputes"
   ]

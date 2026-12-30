@@ -1,0 +1,288 @@
+{
+  "date": "2027-01-01",
+  "status": "awaiting_script_approval",
+  "style_reference": "https://www.instagram.com/reels/De6uSDuRFfr/",
+  "series": "विसरलेला सुवर्णकाळ",
+  "topic": "कोरेगाव भीमा विजयस्तंभ आणि डॉ. बाबासाहेब आंबेडकर — १ जानेवारी १९२७ ते १ जानेवारी २०२७ शताब्दी वर्ष",
+  "voice": "rahul_patil",
+  "voice_id": "jNh7ZaswMsnIxNBrjgva",
+  "color_grade": "teal_green_shadows_warm_orange_gold_highlights",
+  "ai_visuals_label": "AI दृश्यचित्रे",
+  "hook_lead": "१ जानेवारी १९२७...",
+  "hook_hero": "शताब्दी वर्ष",
+  "hook_subline": "भीमा नदीकाठी एक ऐतिहासिक प्रवास!",
+  "end_question": "तुम्ही कधी या ऐतिहासिक विजयस्तंभाला भेट दिली आहे का? कमेंटमध्ये नक्की सांगा!",
+  "end_card_sec": 2.8,
+  "vo_script": "आज १ जानेवारी — आणि आजच्याच दिवशी एका ऐतिहासिक भेटीला तब्बल शंभर वर्षे पूर्ण होत आहेत. पुण्यापासून तीस किलोमीटरवर, भीमा नदीच्या काठी, पेरणे गावाजवळ एक पासष्ट फूट उंच दगडी स्तंभ आजही ताठ उभा आहे — कोरेगाव भीमा विजयस्तंभ! १८१८ च्या लढाईत प्राणाची आहुती देणाऱ्या शूर सैनिकांची नावं १८२१ मध्ये या काळ्या दगडावर कोरली गेली. पण शतकभर हा स्तंभ दुर्लक्षितच राहिला. मग १ जानेवारी १९२७ रोजी भारतरत्न डॉ. बाबासाहेब आंबेडकर इथे आले. त्यांनी या स्तंभासमोर अभिवादन करून स्वाभिमान आणि समतेची नवी ओळख महाराष्ट्राला दिली. तेव्हापासून दरवर्षी लाखो लोक शांततेने इथे नमन करायला येतात. ही शंभर वर्षांची अखंड परंपरा आजही जगाला प्रेरणा देते. तुम्ही कधी या ऐतिहासिक विजयस्तंभाला भेट दिली आहे का? कमेंटमध्ये नक्की सांगा!",
+  "accuracy": {
+    "verified_facts": [
+      "Koregaon Bhima Vijaystambh stands at Perne village (~30 km northeast of Pune) on the east bank of the Bhima River.",
+      "Monument is an approx. 65-foot tall dark stone obelisk; foundation laid 26 March 1821 commemorating soldiers of the 1 January 1818 battle.",
+      "Dr. B. R. Ambedkar visited the Vijaystambh on 1 January 1927 (exact centenary on 1 January 2027), elevating it into an enduring symbol of dignity, courage, and self-respect.",
+      "Zero invented quotes and zero lip-sync on Dr. Babasaheb Ambedkar; all cinematic reconstructions labeled 'AI दृश्यचित्रे'."
+    ],
+    "real_figure_lipsync": false,
+    "invented_quotes": false,
+    "ai_visuals_labeled": true
+  },
+  "references": {
+    "characters": [
+      {
+        "id": "char_ambedkar_1927",
+        "name": "Dr. Babasaheb Ambedkar (1927 era, age 35)",
+        "lock_file": "media/culturegatha/2027-01-01/references/ref_ambedkar_1927.png",
+        "description": "Dignified 1927 portrait of Dr. B. R. Ambedkar wearing a tailored dark charcoal three-piece suit, crisp white shirt, dark tie, round tortoiseshell glasses, neatly combed dark hair, carrying a leather-bound book. No lip-sync, no speaking to camera."
+      },
+      {
+        "id": "char_1927_companions",
+        "name": "1927 Maharashtra Citizens & Companions",
+        "lock_file": "media/culturegatha/2027-01-01/references/ref_1927_citizens.png",
+        "description": "Authentic 1920s rural Maharashtra attire: white dhoti-kurta, folded cotton pheta/topi, simple traditional cotton sarees in muted earthy tones, respectful solemn expressions."
+      }
+    ],
+    "locations": [
+      {
+        "id": "loc_vijaystambh_obelisk",
+        "name": "Koregaon Bhima Vijaystambh (65ft Stone Obelisk, Perne)",
+        "lock_file": "media/culturegatha/2027-01-01/references/ref_vijaystambh_obelisk.png",
+        "description": "Authentic 65-foot tall tapering dark Deccan basalt stone obelisk atop a stepped square stone plinth with carved inscription plaques, surrounded by tall ancient neem/banyan trees near the Bhima river."
+      },
+      {
+        "id": "loc_bhima_riverbank",
+        "name": "Bhima River Dawn Bank (Perne, Pune)",
+        "lock_file": "media/culturegatha/2027-01-01/references/ref_bhima_riverbank.png",
+        "description": "Wide calm Bhima river at golden winter sunrise with low teal-tinted morning mist hovering over rippled water and stone embankment steps."
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot": 1,
+      "act": "hook",
+      "duration_sec": 1.6,
+      "angle": "drone",
+      "transition": "hard_cut",
+      "sound_cue": "hero_hit",
+      "refs": ["loc_vijaystambh_obelisk", "loc_bhima_riverbank"],
+      "subject_action": "Golden sunrise shafts slice rapidly across the 65-foot stone obelisk rising above winter treetops",
+      "camera_move": "Fast dramatic forward drone swoop banking upward toward the obelisk spire",
+      "living_element": "Dense teal winter morning mist parting in wind + flock of birds bursting across golden sunbeams"
+    },
+    {
+      "shot": 2,
+      "act": "hook",
+      "duration_sec": 1.5,
+      "angle": "extreme close-up",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "Golden sunlight sweeps sharply across deep weathered chisel-carved stone lettering on the 1821 plinth",
+      "camera_move": "Rapid horizontal whip-macro glide across the carved stone surface",
+      "living_element": "Floating golden dust motes drifting across sunlit stone grain"
+    },
+    {
+      "shot": 3,
+      "act": "buildup",
+      "duration_sec": 2.2,
+      "angle": "wide",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "refs": ["loc_bhima_riverbank"],
+      "subject_action": "Calm winter river currents glide past weathered stone ghat steps along the Bhima river",
+      "camera_move": "Low sweeping lateral dolly along the riverbank",
+      "living_element": "Shimmering water ripples catching amber sunrise and curling morning river mist"
+    },
+    {
+      "shot": 4,
+      "act": "buildup",
+      "duration_sec": 2.0,
+      "angle": "low angle",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "The towering 65-foot dark basalt Vijaystambh stands unyielding against dramatic morning clouds",
+      "camera_move": "Steep upward tilt from the stepped stone base all the way to the apex",
+      "living_element": "Fast-drifting teal-and-gold morning clouds and swaying neem branches"
+    },
+    {
+      "shot": 5,
+      "act": "buildup",
+      "duration_sec": 1.8,
+      "angle": "top-down",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "Long morning shadow of the obelisk stretches across the courtyard stone slabs",
+      "camera_move": "Slow rotating overhead crane pull-back",
+      "living_element": "Dry leaves skittering across the stone floor in winter breeze"
+    },
+    {
+      "shot": 6,
+      "act": "story",
+      "duration_sec": 2.2,
+      "angle": "tracking",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "refs": ["loc_bhima_riverbank"],
+      "subject_action": "1818-era silhouetted infantry boots march forward through smoky riverside dusk (historical reconstruction)",
+      "camera_move": "Low handheld side-tracking shot at ankle-to-knee height",
+      "living_element": "Thick swirling battlefield dust, drifting campfire embers, and twilight mist"
+    },
+    {
+      "shot": 7,
+      "act": "story",
+      "duration_sec": 2.0,
+      "angle": "close-up",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "An 1821 stonemason's weathered hands strike an iron chisel against dark basalt stone to carve memorial names",
+      "camera_move": "Subtle push-in with slight handheld micro-shake on impact",
+      "living_element": "Fine stone chips and sunlit rock dust bursting into the air"
+    },
+    {
+      "shot": 8,
+      "act": "story",
+      "duration_sec": 2.1,
+      "angle": "medium",
+      "transition": "dissolve",
+      "sound_cue": "",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "Tall wild winter grass bends around the quiet, weathered, solitary 19th-century stone pillar",
+      "camera_move": "Slow melancholic sideways slider pan",
+      "living_element": "Tall dry grass rippling in the wind and drifting afternoon haze"
+    },
+    {
+      "shot": 9,
+      "act": "story",
+      "duration_sec": 1.8,
+      "angle": "low angle",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "refs": ["char_ambedkar_1927", "loc_vijaystambh_obelisk"],
+      "subject_action": "Polished black formal shoes step firmly onto the ancient cobblestone pathway on 1 January 1927",
+      "camera_move": "Low ground-level forward tracking glide",
+      "living_element": "Tiny puffs of golden morning dust lifting behind each footstep"
+    },
+    {
+      "shot": 10,
+      "act": "story",
+      "duration_sec": 2.4,
+      "angle": "tracking",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "refs": ["char_ambedkar_1927", "loc_vijaystambh_obelisk"],
+      "subject_action": "Dr. Babasaheb Ambedkar in his dark three-piece suit walks purposefully forward alone toward the Vijaystambh holding a leather-bound book",
+      "camera_move": "Smooth backward dolly tracking ahead of him",
+      "living_element": "Warm orange-gold dawn rays streaming through swaying trees behind him"
+    },
+    {
+      "shot": 11,
+      "act": "story",
+      "duration_sec": 2.0,
+      "angle": "over-the-shoulder",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "refs": ["char_ambedkar_1927", "loc_vijaystambh_obelisk"],
+      "subject_action": "Over Dr. Ambedkar's shoulder as he pauses and gazes silently upward at the towering carved obelisk",
+      "camera_move": "Gentle slow push-in past his shoulder toward the monument",
+      "living_element": "Sunlit morning mist curling around the stone plinth and fluttering leaves"
+    },
+    {
+      "shot": 12,
+      "act": "story",
+      "duration_sec": 2.0,
+      "angle": "close-up",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "refs": ["char_ambedkar_1927"],
+      "subject_action": "Dr. Ambedkar's composed, resolute face looks upward in silent solemn reflection (no lip-sync)",
+      "camera_move": "Slow intimate cinematic push-in",
+      "living_element": "Warm golden key light reflecting gently on his spectacles with floating dust particles"
+    },
+    {
+      "shot": 13,
+      "act": "story",
+      "duration_sec": 2.1,
+      "angle": "extreme close-up",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "refs": ["char_ambedkar_1927", "loc_vijaystambh_obelisk"],
+      "subject_action": "Reverent hands gently place a fresh orange-and-gold marigold garland onto the carved stone pedestal",
+      "camera_move": "Steady subtle tilt-down following the hands",
+      "living_element": "Loose marigold petals drifting softly in warm breeze and incense smoke"
+    },
+    {
+      "shot": 14,
+      "act": "story",
+      "duration_sec": 2.2,
+      "angle": "wide",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "refs": ["char_ambedkar_1927", "char_1927_companions", "loc_vijaystambh_obelisk"],
+      "subject_action": "Dr. Ambedkar and 1927 local citizens in white dhoti-kurta and phetas stand together in dignified silent salute before the monument",
+      "camera_move": "Slow regal semicircle orbit around the gathering",
+      "living_element": "Cotton shawls and pheta tails fluttering gently in the winter morning wind"
+    },
+    {
+      "shot": 15,
+      "act": "story",
+      "duration_sec": 2.0,
+      "angle": "medium",
+      "transition": "dissolve",
+      "sound_cue": "whoosh",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "Transition across a century: fresh marigold garlands drape around the sunlit pedestal as modern visitors bow in respect",
+      "camera_move": "Smooth lateral glide across the floral offerings",
+      "living_element": "Falling flower petals and curling wisps of agarbatti smoke"
+    },
+    {
+      "shot": 16,
+      "act": "story",
+      "duration_sec": 2.2,
+      "angle": "tracking",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "Peaceful families and elders dressed in crisp white attire walk steadily along the stone approach on 1 January morning",
+      "camera_move": "Gentle handheld forward tracking through the sunlit aisle",
+      "living_element": "Swaying sarees, scarves, and golden sun shafts piercing tree canopy"
+    },
+    {
+      "shot": 17,
+      "act": "story",
+      "duration_sec": 1.8,
+      "angle": "close-up",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "A young student and an elderly grandfather join palms together in peaceful homage looking toward the pillar",
+      "camera_move": "Soft slight push-in with shallow depth of field",
+      "living_element": "Soft backlit morning dust motes glowing orange-gold around their silhouettes"
+    },
+    {
+      "shot": 18,
+      "act": "story",
+      "duration_sec": 2.0,
+      "angle": "top-down",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "refs": ["loc_vijaystambh_obelisk"],
+      "subject_action": "A vast peaceful stream of white-clad visitors moves rhythmically around the marigold-adorned stone courtyard",
+      "camera_move": "High overhead vertical drone rise pulling straight upward",
+      "living_element": "Rippling waves of white garments and gentle banners moving in the breeze"
+    },
+    {
+      "shot": 19,
+      "act": "ending",
+      "duration_sec": 2.8,
+      "angle": "wide",
+      "transition": "hard_cut",
+      "sound_cue": "hero_hit",
+      "refs": ["loc_vijaystambh_obelisk", "loc_bhima_riverbank"],
+      "subject_action": "Hero wide shot: the 65-foot Vijaystambh stands radiant in golden-orange sunrise overlooking the Bhima river and peaceful crowds below",
+      "camera_move": "Grand cinematic crane pull-back revealing the full monument, river, and morning sky",
+      "living_element": "Birds soaring across teal-and-gold dawn clouds, river mist glowing in sunlight, fluttering saffron-blue ceremonial pennants"
+    }
+  ]
+}

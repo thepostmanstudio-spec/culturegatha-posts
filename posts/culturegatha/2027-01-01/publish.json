@@ -70,7 +70,8 @@
       "share_to_feed": true,
       "caption": "१ जानेवारी १९२७ ते १ जानेवारी २०२७ — बरोबर १०० वर्षे! 🏛️✨\n\nभारतरत्न डॉ. बाबासाहेब आंबेडकर यांनी १ जानेवारी १९२७ रोजी भीमा कोरेगाव येथील विजयस्तंभाला दिलेल्या ऐतिहासिक भेटीला आज शतक पूर्ण होत आहे. स्वाभिमान, स्मरण आणि ऐतिहासिक जतनाचा हा महत्त्वाचा टप्पा.\n\nतुम्ही कधी या ऐतिहासिक स्थळाला भेट दिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #भीमाकोरेगाव #विजयस्तंभ #डॉबाबासाहेबआंबेडकर #शताब्दी #विसरलेलासुवर्णकाळ #मराठीसंस्कृती #महाराष्ट्र",
       "ai_generated": false,
-      "status": "planned"
+      "status": "hold",
+      "hold_reason": "Held automatically per Jan 1+ Marathi Historical Cinema standard (18-20 real AI video clips, script/shot-list + preview approval required before publishing)."
     },
     {
       "id": "story",
@@ -88,7 +89,8 @@
       ],
       "caption": "",
       "ai_generated": false,
-      "status": "planned"
+      "status": "hold",
+      "hold_reason": "Held automatically per Jan 1+ Marathi Historical Cinema standard (18-20 real AI video clips, script/shot-list + preview approval required before publishing)."
     }
   ]
 }
