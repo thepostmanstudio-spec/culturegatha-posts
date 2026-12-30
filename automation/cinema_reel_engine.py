@@ -578,29 +578,25 @@ def render_cinema_reel_from_shot_list(
             end_limit_sec=story_dur - 0.15,
         )
 
-        # 6. Synthesize cinema SFX (whooshes, risers, hero ending hit + ambience) and mix with VO + score
-        sfx_wav = _synthesize_cinema_sfx_wav(tmp / "sfx.wav", total_sec=total_dur, cut_cues=cut_cues)
+        # 6. Clean Master Audio Mix: Crisp Marathi VO + subtle heritage tanpura BGM ONLY (no synthetic SFX over VO)
         mixed_audio = tmp / "master_audio.m4a"
         audio_cmd = [
             "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
             "-i", str(vo_path),
-            "-i", str(sfx_wav),
         ]
         if BGM_PATH.is_file():
             audio_cmd += ["-stream_loop", "-1", "-i", str(BGM_PATH)]
             af = (
                 f"[0:a]aresample=44100,volume=1.12,apad=whole_dur={total_dur:.3f}[vo];"
-                f"[1:a]aresample=44100,volume=0.85,atrim=0:{total_dur:.3f}[sfx];"
-                f"[2:a]aresample=44100,volume=0.14,atrim=0:{total_dur:.3f},"
-                f"afade=t=out:st={max(0.0, total_dur - 1.5):.2f}:d=1.5[bgm];"
-                f"[vo][sfx][bgm]amix=inputs=3:duration=first:normalize=0,"
+                f"[1:a]aresample=44100,volume=0.11,atrim=0:{total_dur:.3f},"
+                f"afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.0, total_dur - 1.5):.2f}:d=1.5[bgm];"
+                f"[vo][bgm]amix=inputs=2:duration=first:normalize=0,"
                 f"alimiter=limit=0.95[aout]"
             )
         else:
             af = (
-                f"[0:a]aresample=44100,volume=1.12,apad=whole_dur={total_dur:.3f}[vo];"
-                f"[1:a]aresample=44100,volume=0.85,atrim=0:{total_dur:.3f}[sfx];"
-                f"[vo][sfx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]"
+                f"[0:a]aresample=44100,volume=1.12,apad=whole_dur={total_dur:.3f},"
+                f"alimiter=limit=0.95[aout]"
             )
         audio_cmd += ["-filter_complex", af, "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", str(mixed_audio)]
         subprocess.run(audio_cmd, check=True)

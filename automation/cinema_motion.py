@@ -262,12 +262,8 @@ def render_vfx_cinema_shot(
     elems = {e.strip().lower() for e in living_elements}
     rng = np.random.default_rng(seed)
 
-    # Precompute animated water mask (lower 52% or reflective darker river zones)
+    # Never apply synthetic sinusoidal wave-warp distortion over still frames (real water motion comes only from live AI video clips)
     water_mask = None
-    if "water" in elems:
-        # Smooth water region mask concentrated in river plane
-        wm = np.clip((uy - 0.36) / 0.35, 0.0, 1.0)
-        water_mask = wm.astype(np.float32)
 
     # Precompute procedural layered mist/smoke texture
     mist_tex = None
