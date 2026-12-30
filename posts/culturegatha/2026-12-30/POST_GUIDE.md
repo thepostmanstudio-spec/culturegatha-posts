@@ -6,7 +6,7 @@ Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: 41012951211653
 |---|---|---|---|
 | 09:00 | `p1` | Static (`1080x1350`) | वेरूळची कैलास लेणी — वरून खाली खोदलेलं जगातलं एकमेव अखंड मंदिर! |
 | 13:00 | `carousel` | 5-Slide Carousel (`1080x1350`) | वेरूळची कैलास लेणी — अखंड डोंगरातून घडलेली ५ रहस्यं |
-| 19:00 | `reel` | Marathi Reel (`44.2s`, `14.6 MB`, VO: **Rahul Patil**) | वेरूळची कैलास लेणी — वरून खाली खोदलेलं जगातलं एकमेव अखंड मंदिर! |
+| 19:00 | `reel` | Marathi Reel (`44.2s`, `15.0 MB`, VO: **Rahul Patil**) | वेरूळची कैलास लेणी — वरून खाली खोदलेलं जगातलं एकमेव अखंड मंदिर! |
 | 20:30 | `story` | Reel Promo Story (`1080x1920`) | कैलास लेणी — वरून खाली कशी खोदली? |
 
 ## Voiceover Script (Rahul Patil · `jNh7ZaswMsnIxNBrjgva` · `eleven_v4` · `mr`)

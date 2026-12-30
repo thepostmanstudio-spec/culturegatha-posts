@@ -225,8 +225,8 @@ def _build_minimal_end_card(out_png: Path, question_text: str) -> None:
     bg.convert("RGB").save(out_png, "PNG", optimize=True)
 
 
-def _group_words_into_phrases(words: list[dict[str, Any]], max_words: int = 4, max_chars: int = 30) -> list[list[dict[str, Any]]]:
-    """Group Marathi words into crisp, compact 2–4 word visual phrases respecting punctuation & pauses."""
+def _group_words_into_phrases(words: list[dict[str, Any]], max_words: int = 3, max_chars: int = 19) -> list[list[dict[str, Any]]]:
+    """Group Marathi words into crisp, bold 2–3 word visual phrases so large 58px subtitles never shrink."""
     phrases: list[list[dict[str, Any]]] = []
     cur: list[dict[str, Any]] = []
     cur_len = 0
@@ -268,41 +268,36 @@ def _render_karaoke_strip(
     *,
     style: str = "bw_white_pill",
 ) -> None:
-    """Render a small, neat, borderless 1080x220 transparent PNG with ONLY the active word highlighted."""
-    w, h = 1080, 220
+    """Render a big, bold, super-readable 1080x280 transparent PNG with ONLY the active word highlighted."""
+    w, h = 1080, 280
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
     draw = ImageDraw.Draw(img)
 
-    font = ImageFont.truetype(FONT_DEVA_BOLD, 38 if style.startswith("pip_frosted") else 34)
     texts = [str(item["word"]) for item in phrase_words]
-    word_gap = 16
+    word_gap = 22 if style.startswith("pip_frosted") else 18
 
-    # Measure each word width cleanly
-    metrics: list[tuple[str, float, tuple[int, int, int, int]]] = []
-    for t in texts:
-        bb = draw.textbbox((0, 0), t, font=font)
-        tw = bb[2] - bb[0]
-        metrics.append((t, tw, bb))
-
-    # --- EXACT PiP FROSTED-PILL STYLE (zero horizontal jitter across word highlights!) ---
+    # --- BIG READABLE PiP FROSTED-PILL STYLE (zero horizontal jitter across word highlights!) ---
     if style.startswith("pip_frosted"):
-        content_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1)
-        if content_w > 860:
-            font = ImageFont.truetype(FONT_DEVA_BOLD, 32)
-            metrics = []
+        font_sz = 58
+        while font_sz >= 44:
+            font = ImageFont.truetype(FONT_DEVA_BOLD, font_sz)
+            metrics: list[tuple[str, float, tuple[int, int, int, int]]] = []
             for t in texts:
-                bb = draw.textbbox((0, 0), t, font=font)
+                bb = draw.textbbox((0, 0), t, font=font, stroke_width=2)
                 metrics.append((t, bb[2] - bb[0], bb))
             content_w = sum(tw for _, tw, _ in metrics) + word_gap * max(0, len(metrics) - 1)
+            if content_w <= 920 or font_sz == 44:
+                break
+            font_sz -= 4
 
         # Measure consistent full-phrase height so pill height stays rock-steady across every word in phrase
         phrase_str = " ".join(texts)
-        pbb = draw.textbbox((0, 0), phrase_str, font=font)
-        line_h = max(44, pbb[3] - pbb[1])
-        pill_pad_x = 30
-        pill_pad_y = 18
+        pbb = draw.textbbox((0, 0), phrase_str, font=font, stroke_width=2)
+        line_h = max(62, pbb[3] - pbb[1])
+        pill_pad_x = 38
+        pill_pad_y = 22
         pill_w = content_w + pill_pad_x * 2
         pill_h = line_h + pill_pad_y * 2
         px0 = (w - pill_w) / 2.0
@@ -311,33 +306,52 @@ def _render_karaoke_strip(
         py1 = py0 + pill_h
 
         # Soft ambient drop shadow behind frosted pill
-        sd.rounded_rectangle((px0, py0 + 4, px1, py1 + 4), radius=20, fill=(0, 0, 0, 95))
-        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=10))
+        sd.rounded_rectangle((px0, py0 + 6, px1, py1 + 6), radius=26, fill=(0, 0, 0, 145))
+        shadow = shadow.filter(ImageFilter.GaussianBlur(radius=12))
         img = Image.alpha_composite(shadow, img)
         draw = ImageDraw.Draw(img)
 
-        # Translucent smoky-charcoal frosted pill (exact PiP reference look)
+        # High-contrast translucent smoky-charcoal frosted pill with warm gold hairline border
         draw.rounded_rectangle(
             (px0, py0, px1, py1),
-            radius=20,
-            fill=(38, 38, 40, 186),
-            outline=(255, 255, 255, 26),
-            width=1,
+            radius=26,
+            fill=(16, 16, 20, 224),
+            outline=(249, 209, 66, 95),
+            width=2,
         )
 
-        # Active spoken word highlight color (brand Marigold Gold default, or Emerald Green)
-        active_color = (74, 214, 109, 255) if style == "pip_frosted_green" else (249, 209, 66, 255)
+        # Active spoken word highlight color (brand Luminous Marigold Gold default, or Emerald Green)
+        active_color = (74, 214, 109, 255) if style == "pip_frosted_green" else (255, 218, 72, 255)
         cx = px0 + pill_pad_x
         text_top_y = py0 + pill_pad_y - pbb[1]
         for idx, (t, tw, bb) in enumerate(metrics):
-            fill = active_color if idx == active_idx else (255, 255, 255, 250)
-            # Subtle crisp dark micro-shadow so colored active word pops sharply over translucent grey
-            draw.text((cx - bb[0], text_top_y + 2), t, font=font, fill=(0, 0, 0, 125))
-            draw.text((cx - bb[0], text_top_y), t, font=font, fill=fill)
+            fill = active_color if idx == active_idx else (255, 255, 255, 255)
+            draw.text(
+                (cx - bb[0], text_top_y + 3),
+                t,
+                font=font,
+                fill=(0, 0, 0, 165),
+                stroke_width=2,
+                stroke_fill=(0, 0, 0, 165),
+            )
+            draw.text(
+                (cx - bb[0], text_top_y),
+                t,
+                font=font,
+                fill=fill,
+                stroke_width=2,
+                stroke_fill=(0, 0, 0, 215),
+            )
             cx += tw + word_gap
 
         img.save(out_png, "PNG")
         return
+
+    font = ImageFont.truetype(FONT_DEVA_BOLD, 42)
+    metrics = []
+    for t in texts:
+        bb = draw.textbbox((0, 0), t, font=font)
+        metrics.append((t, bb[2] - bb[0], bb))
 
     # --- LEGACY B&W PER-WORD PILL STYLES ---
     pad_x = 16
@@ -412,9 +426,9 @@ def _build_subtitle_track_video(
     stop_before: float | None = None,
 ) -> Path:
     """Build an RGBA PNG-concat video stream with millisecond-exact word-by-word karaoke states."""
-    phrases = _group_words_into_phrases(words, max_words=4, max_chars=28)
+    phrases = _group_words_into_phrases(words, max_words=3, max_chars=19)
     blank_png = work_dir / f"sub_blank_{style}.png"
-    Image.new("RGBA", (1080, 220), (0, 0, 0, 0)).save(blank_png, "PNG")
+    Image.new("RGBA", (1080, 280), (0, 0, 0, 0)).save(blank_png, "PNG")
 
     cutoff = stop_before if stop_before is not None else total_dur
     # Build contiguous timeline of (png_path, duration)
@@ -501,6 +515,7 @@ def render_signature_reel(
     end_question: str = "तुमच्या घरी संक्रांतीला काय खास बनतं? कमेंटमध्ये नक्की सांगा!",
     subtitle_style: str = "pip_frosted_gold",
     bgm_volume: float = 0.095,
+    scene_durations: list[float] | None = None,
 ) -> Path:
     """Render a complete, clean, word-by-word synced @culturegatha signature cinema Reel."""
     from automation.hook_titles import build_kinetic_hook_mov
@@ -537,7 +552,11 @@ def render_signature_reel(
     raw_durs = [max(1.5, probe_duration(cp)) for cp in clip_paths]
     total_raw = sum(raw_durs)
     needed_cinema = end_card_start + xfade_d * (n_clips - 1)
-    clip_slots = [needed_cinema * (d / total_raw) for d in raw_durs]
+    if scene_durations and len(scene_durations) == n_clips and sum(scene_durations) > 1.0:
+        scale = needed_cinema / sum(scene_durations)
+        clip_slots = [max(1.8, float(d) * scale) for d in scene_durations]
+    else:
+        clip_slots = [needed_cinema * (d / total_raw) for d in raw_durs]
 
     with tempfile.TemporaryDirectory() as td:
         td_p = Path(td)
@@ -601,6 +620,15 @@ def render_signature_reel(
         _build_base_hud_overlay(hud_png)
         use_kinetic_hook = hook_style in ("lead_punch", "highlight_block", "word_jump")
         if use_kinetic_hook:
+            hook_bg_sample = td_p / "hook_bg_sample.png"
+            subprocess.run(
+                [
+                    "ffmpeg", "-nostdin", "-y", "-loglevel", "error",
+                    "-ss", "0.5", "-i", str(prep_clips[0]),
+                    "-frames:v", "1", str(hook_bg_sample),
+                ],
+                check=True,
+            )
             hook_mov = build_kinetic_hook_mov(
                 style=hook_style,
                 out_mov=td_p / f"hook_{hook_style}.mov",
@@ -609,6 +637,7 @@ def render_signature_reel(
                 hero_word=hook_hero,
                 subline=hook_subline,
                 duration_sec=3.0,
+                bg_image_path=hook_bg_sample if hook_bg_sample.is_file() else None,
             )
         else:
             title_png = td_p / "title_stamp.png"
@@ -639,7 +668,7 @@ def render_signature_reel(
             "-stream_loop", "-1", "-i", str(BGM_PATH),
         ]
 
-        # Composite HUD, Kinetic Hook Title (0.0s..3.0s) or Minimal Title, and Word Karaoke
+        # Composite HUD, Kinetic Hook Title (0.0s..3.0s) or Minimal Title, and Big Readable Word Karaoke
         f_chain += [
             f"[{idx_hud}:v]format=rgba,fade=t=out:st={max(0.5, end_card_start - 0.30):.3f}:d=0.35:alpha=1[hud]",
             "[cinema][hud]overlay=0:0:shortest=1[v1]",
@@ -654,7 +683,7 @@ def render_signature_reel(
                 "[v1][tamp]overlay=0:78:enable='between(t,0.15,2.55)'[v2]",
             ]
         f_chain += [
-            f"[v2][{idx_sub}:v]overlay=0:1410:shortest=1,fade=t=in:st=0:d=0.25,format=yuv420p[vout]",
+            f"[v2][{idx_sub}:v]overlay=0:1380:shortest=1,fade=t=in:st=0:d=0.25,format=yuv420p[vout]",
             f"[{idx_vo}:a]adelay={int(vo_delay_sec * 1000)}|{int(vo_delay_sec * 1000)},volume=1.16,aresample=44100[vo]",
             f"[{idx_bgm}:a]atrim=0:{total_dur:.3f},volume={bgm_volume},afade=t=in:st=0:d=1.0,afade=t=out:st={max(0.5, total_dur - 1.5):.3f}:d=1.5,aresample=44100[bgm]",
             "[vo][bgm]amix=inputs=2:duration=longest:dropout_transition=2,alimiter=limit=0.95[aout]",

@@ -22,7 +22,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from automation.config import MEDIA_DIR, POSTS_DIR, REPO_ROOT
-from automation.hook_titles import _render_text_layer
+from automation.hook_titles import (
+    _build_local_hook_scrim,
+    _render_text_layer,
+    compute_zero_overlap_centers,
+    render_adaptive_hook_layers,
+)
 from automation.render_signature_reel import (
     FONT_DEVA_BOLD,
     FONT_DEVA_REG,
@@ -170,25 +175,35 @@ def render_static_post(
     hero_title: str,
     subline: str,
     pill_text: str = "सणामागची गोष्ट",
+    text_center_y: int = 415,
 ) -> Path:
-    """Render 1080x1350 (4:5) Static Feed Post matching the locked Top-Center logo + LOOK 3 hierarchy."""
+    """Render 1080x1350 (4:5) Static Feed Post with Top-Center logo + background-adaptive zero-overlap LOOK 3 hook."""
     w, h = 1080, 1350
     canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.58)
     canvas = _apply_cinema_scrim(canvas, top_frac=0.28, top_alpha=150, bot_frac=0.46, bot_alpha=230)
+
+    y_lo = max(0.05, (text_center_y - 180) / float(h))
+    y_hi = min(0.95, (text_center_y + 180) / float(h))
+    (l1, l2, l3), pal = render_adaptive_hook_layers(
+        lead_serif=lead_serif,
+        hero_title=hero_title,
+        subline=subline,
+        bg_source=canvas,
+        y_frac_range=(y_lo, y_hi),
+        lead_size=44,
+        hero_size=112,
+        sub_size=44,
+        max_w=920,
+    )
+    if pal["scrim_alpha"] > 5:
+        scrim = _build_local_hook_scrim(w, h, center_y=text_center_y, band_half_h=205, rgb=pal["scrim_rgb"], max_alpha=pal["scrim_alpha"])
+        canvas = Image.alpha_composite(canvas, scrim)
+
     canvas = _place_top_center_logo(canvas, diameter=152, y_top=48)
-
-    # Upper-center LOOK 3 editorial stack right below the Top-Center logo (leaves lower hero artwork clean & unobstructed!)
-    f_serif = _fit_font(FONT_SERIF_REG, lead_serif, 44, 940, 30)
-    f_hero = _fit_font(FONT_DEVA_BOLD, hero_title, 114, 940, 62)
-    f_sub = _fit_font(FONT_DEVA_BOLD, subline, 44, 940, 28)
-
-    l1 = _render_text_layer(lead_serif, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
-    l2 = _render_text_layer(hero_title, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
-    l3 = _render_text_layer(subline, f_sub, (249, 209, 66, 255), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
-
-    canvas.alpha_composite(l1, ((w - l1.width) // 2, 290 - l1.height // 2))
-    canvas.alpha_composite(l2, ((w - l2.width) // 2, 404 - l2.height // 2))
-    canvas.alpha_composite(l3, ((w - l3.width) // 2, 514 - l3.height // 2))
+    y1, y2, y3 = compute_zero_overlap_centers([l1, l2, l3], center_y=text_center_y, gaps=(22, 22))
+    canvas.alpha_composite(l1, ((w - l1.width) // 2, y1 - l1.height // 2))
+    canvas.alpha_composite(l2, ((w - l2.width) // 2, y2 - l2.height // 2))
+    canvas.alpha_composite(l3, ((w - l3.width) // 2, y3 - l3.height // 2))
 
     canvas = _draw_frosted_pill(canvas, pill_text, center_y=1246, font_size=28, latin_suffix="·  @culturegatha")
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -204,25 +219,35 @@ def render_reel_cover(
     hero_title: str,
     subline: str,
     pill_text: str = "सणामागची गोष्ट",
+    text_center_y: int = 830,
 ) -> Path:
-    """Render 1080x1920 Reel Cover (all typography strictly inside 1080x1350 center grid safe-zone y=285..1635)."""
+    """Render 1080x1920 Reel Cover (background-adaptive, zero-overlap, inside 1080x1350 center safe-zone)."""
     w, h = 1080, 1920
     canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.52)
     canvas = _apply_cinema_scrim(canvas, top_frac=0.32, top_alpha=150, bot_frac=0.38, bot_alpha=215)
-    # Inside 1080x1350 grid safe zone (y=285..1635): Top-Center 168px logo at y=322
+
+    y_lo = max(0.05, (text_center_y - 210) / float(h))
+    y_hi = min(0.95, (text_center_y + 210) / float(h))
+    (l1, l2, l3), pal = render_adaptive_hook_layers(
+        lead_serif=lead_serif,
+        hero_title=hero_title,
+        subline=subline,
+        bg_source=canvas,
+        y_frac_range=(y_lo, y_hi),
+        lead_size=50,
+        hero_size=124,
+        sub_size=46,
+        max_w=940,
+    )
+    if pal["scrim_alpha"] > 5:
+        scrim = _build_local_hook_scrim(w, h, center_y=text_center_y, band_half_h=235, rgb=pal["scrim_rgb"], max_alpha=pal["scrim_alpha"])
+        canvas = Image.alpha_composite(canvas, scrim)
+
     canvas = _place_top_center_logo(canvas, diameter=168, y_top=322)
-
-    f_serif = _fit_font(FONT_SERIF_REG, lead_serif, 50, 940, 32)
-    f_hero = _fit_font(FONT_DEVA_BOLD, hero_title, 128, 940, 68)
-    f_sub = _fit_font(FONT_DEVA_BOLD, subline, 48, 940, 30)
-
-    l1 = _render_text_layer(lead_serif, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
-    l2 = _render_text_layer(hero_title, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
-    l3 = _render_text_layer(subline, f_sub, (249, 209, 66, 255), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
-
-    canvas.alpha_composite(l1, ((w - l1.width) // 2, 705 - l1.height // 2))
-    canvas.alpha_composite(l2, ((w - l2.width) // 2, 825 - l2.height // 2))
-    canvas.alpha_composite(l3, ((w - l3.width) // 2, 945 - l3.height // 2))
+    y1, y2, y3 = compute_zero_overlap_centers([l1, l2, l3], center_y=text_center_y, gaps=(26, 24))
+    canvas.alpha_composite(l1, ((w - l1.width) // 2, y1 - l1.height // 2))
+    canvas.alpha_composite(l2, ((w - l2.width) // 2, y2 - l2.height // 2))
+    canvas.alpha_composite(l3, ((w - l3.width) // 2, y3 - l3.height // 2))
 
     canvas = _draw_frosted_pill(canvas, pill_text, center_y=1510, font_size=30, latin_suffix="·  @culturegatha")
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -238,24 +263,35 @@ def render_story(
     hero_title: str,
     subline: str,
     cta_text: str = "नवीन रील आत्ताच पाहा",
+    text_center_y: int = 805,
 ) -> Path:
-    """Render 1080x1920 Story matching locked Top-Center 160px logo + LOOK 3 hook + PiP CTA pill."""
+    """Render 1080x1920 Story with Top-Center 160px logo + background-adaptive zero-overlap hook + PiP CTA pill."""
     w, h = 1080, 1920
     canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.52)
     canvas = _apply_cinema_scrim(canvas, top_frac=0.28, top_alpha=150, bot_frac=0.38, bot_alpha=225)
+
+    y_lo = max(0.05, (text_center_y - 210) / float(h))
+    y_hi = min(0.95, (text_center_y + 210) / float(h))
+    (l1, l2, l3), pal = render_adaptive_hook_layers(
+        lead_serif=lead_serif,
+        hero_title=hero_title,
+        subline=subline,
+        bg_source=canvas,
+        y_frac_range=(y_lo, y_hi),
+        lead_size=50,
+        hero_size=122,
+        sub_size=46,
+        max_w=940,
+    )
+    if pal["scrim_alpha"] > 5:
+        scrim = _build_local_hook_scrim(w, h, center_y=text_center_y, band_half_h=235, rgb=pal["scrim_rgb"], max_alpha=pal["scrim_alpha"])
+        canvas = Image.alpha_composite(canvas, scrim)
+
     canvas = _place_top_center_logo(canvas, diameter=160, y_top=140)
-
-    f_serif = _fit_font(FONT_SERIF_REG, lead_serif, 50, 940, 32)
-    f_hero = _fit_font(FONT_DEVA_BOLD, hero_title, 126, 940, 68)
-    f_sub = _fit_font(FONT_DEVA_BOLD, subline, 48, 940, 30)
-
-    l1 = _render_text_layer(lead_serif, f_serif, (250, 244, 232, 245), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
-    l2 = _render_text_layer(hero_title, f_hero, (255, 255, 255, 255), shadow_alpha=240, shadow_blur=14, shadow_offset=8)
-    l3 = _render_text_layer(subline, f_sub, (249, 209, 66, 255), shadow_alpha=225, shadow_blur=10, shadow_offset=5)
-
-    canvas.alpha_composite(l1, ((w - l1.width) // 2, 680 - l1.height // 2))
-    canvas.alpha_composite(l2, ((w - l2.width) // 2, 800 - l2.height // 2))
-    canvas.alpha_composite(l3, ((w - l3.width) // 2, 920 - l3.height // 2))
+    y1, y2, y3 = compute_zero_overlap_centers([l1, l2, l3], center_y=text_center_y, gaps=(26, 24))
+    canvas.alpha_composite(l1, ((w - l1.width) // 2, y1 - l1.height // 2))
+    canvas.alpha_composite(l2, ((w - l2.width) // 2, y2 - l2.height // 2))
+    canvas.alpha_composite(l3, ((w - l3.width) // 2, y3 - l3.height // 2))
 
     canvas = _draw_frosted_pill(canvas, cta_text, center_y=1520, font_size=32, latin_suffix="·  @culturegatha")
     out_png.parent.mkdir(parents=True, exist_ok=True)

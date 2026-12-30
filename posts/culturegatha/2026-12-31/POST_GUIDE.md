@@ -6,7 +6,7 @@ Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: 41012951211653
 |---|---|---|---|
 | 09:00 | `p1` | Static (`1080x1350`) | संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली — भक्ती आणि सत्याची अमर कथा |
 | 13:00 | `carousel` | 5-Slide Carousel (`1080x1350`) | संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली (5-Slide Carousel) |
-| 19:00 | `reel` | Marathi Reel (`38.2s`, `12.0 MB`, VO: **Patil**) | संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली — भक्ती आणि सत्याची अमर कथा |
+| 19:00 | `reel` | Marathi Reel (`38.2s`, `12.4 MB`, VO: **Patil**) | संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली — भक्ती आणि सत्याची अमर कथा |
 | 20:30 | `story` | Reel Promo Story (`1080x1920`) | तुकोबांची गाथा — इंद्रायणीतून कशी तरली? |
 
 ## Voiceover Script (Patil · `a5gXotWlqK9kvnjESTr2` · `eleven_v4` · `mr`)

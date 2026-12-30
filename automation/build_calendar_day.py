@@ -290,7 +290,9 @@ def build_calendar_day(
             if animated and animated.is_file() and animated.stat().st_size > 50_000:
                 clips.append(animated)
             else:
-                clips.append(_ken_burns_clip(frame, dst, duration_sec=5.0, motion_idx=idx - 1))
+                from automation.cinema_motion import render_cinema_motion_clip
+
+                clips.append(render_cinema_motion_clip(frame, dst, duration_sec=5.5, motion_idx=idx - 1))
 
     # --- 2. Resolve Static Post Background & Render p1.png (09:00 IST) ---
     p1_out = out_dir / "p1.png"
@@ -406,6 +408,8 @@ def build_calendar_day(
     )
     reel_out = out_dir / "reel.mp4"
     if force_rebuild or not (reel_out.is_file() and reel_out.stat().st_size > 100_000):
+        raw_scene_durs = reel_cfg.get("scene_durations")
+        scene_durs = [float(x) for x in raw_scene_durs] if isinstance(raw_scene_durs, list) else None
         render_signature_reel(
             clip_paths=clips,
             vo_path=vo_mp3,
@@ -418,6 +422,7 @@ def build_calendar_day(
             hook_subline=str(reel_cfg["hook_subline"]),
             end_question=str(reel_cfg["end_question"]),
             subtitle_style="pip_frosted_gold",
+            scene_durations=scene_durs,
         )
 
     reel_dur = probe_duration(reel_out)
