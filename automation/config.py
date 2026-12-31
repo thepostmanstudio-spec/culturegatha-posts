@@ -30,9 +30,13 @@ REPO_BRANCH = os.getenv("CULTUREGATHA_BRANCH", os.getenv("IMPACTSTORY_BRANCH", "
 # Hard page lock: strictly @culturegatha Instagram ONLY (NEVER target @theimpactstory from this project)
 LOCKED_IG_USER_ID = "41012951211653476"
 LOCKED_IG_USERNAME = "culturegatha"
+DEFAULT_IG_COMPOSIO_ACCOUNT = "culturegatha"
+DEPRECATED_IG_COMPOSIO_ACCOUNTS = frozenset({"instagram_honey-wince"})
+_raw_ig_composio_account = os.getenv("COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA", "").strip()
 LOCKED_IG_COMPOSIO_ACCOUNT = (
-    os.getenv("COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA", "instagram_honey-wince").strip()
-    or "instagram_honey-wince"
+    DEFAULT_IG_COMPOSIO_ACCOUNT
+    if (not _raw_ig_composio_account or _raw_ig_composio_account in DEPRECATED_IG_COMPOSIO_ACCOUNTS)
+    else _raw_ig_composio_account
 )
 LOCKED_FB_PAGE_ID = ""  # Instagram-only project — Facebook publishing disabled
 LOCKED_FB_PAGE_NAME = ""
@@ -40,7 +44,7 @@ LOCKED_FB_PAGE_NAME = ""
 # Explicit forbidden targets — raises immediately if anything attempts to target @theimpactstory
 FORBIDDEN_IG_USER_IDS = frozenset({"30356690913932651"})
 FORBIDDEN_IG_USERNAMES = frozenset({"theimpactstory", "impact"})
-FORBIDDEN_IG_COMPOSIO_ACCOUNTS = frozenset({"instagram_furred-loined"})
+FORBIDDEN_IG_COMPOSIO_ACCOUNTS = frozenset({"instagram_furred-loined", "theimpactstory"})
 FORBIDDEN_FB_PAGE_IDS = frozenset({"1537359822783407"})
 
 

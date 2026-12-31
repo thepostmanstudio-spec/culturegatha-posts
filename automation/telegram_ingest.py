@@ -86,7 +86,7 @@ _DEFAULT_CULTUREGATHA_BRAND: dict[str, Any] = {
     "handle": "@culturegatha",
     "alias": "gatha",
     "ig_user_id": "41012951211653476",
-    "composio_account_id": "instagram_honey-wince",
+    "composio_account_id": "culturegatha",
     "composio_account_alias": "culturegatha",
     "composio_account_id_env": "COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA",
     "language": "mr",

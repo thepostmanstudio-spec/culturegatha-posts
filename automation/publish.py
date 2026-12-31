@@ -5,7 +5,7 @@ Supports two publishing backends (auto-selected by environment):
 2. Direct Meta Graph API (META_ACCESS_TOKEN) — optional fallback.
 
 Hard project lock:
-- PAGE LOCK: ONLY publishes to IG user 41012951211653476 (@culturegatha, Composio instagram_honey-wince).
+- PAGE LOCK: ONLY publishes to IG user 41012951211653476 (@culturegatha, Composio culturegatha).
 - NEVER targets @theimpactstory or any Facebook Page from this project.
 - Verifies target IG username and ID before posting.
 - Runs dynamically against posts/culturegatha/<date>/publish.json slot times.
