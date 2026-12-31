@@ -229,18 +229,17 @@ def build_calendar_day(
     force_vo: bool = False,
     preserve_existing_static_carousel: bool = False,
     approve_cinema_reel: bool = False,
+    strict_cinema: bool = False,
 ) -> Path:
     """Build all 4 locked Master Style deliverables + publish.json for a calendar date.
 
-    From 2027-01-01 onwards, enforces the 18-20 shot Marathi Historical Cinema Reel standard:
-    - Never falls back to stills or Ken Burns for Reels.
-    - Keeps 'reel' and promo 'story' in status='hold' until preview is approved (--approve-cinema-reel).
+    Automatically uses the 18-20 shot cinema engine whenever `cinema_shot_list.json` is
+    explicitly configured for the date (or `strict_cinema=True`), while keeping standard
+    daily automated builds (`daily_build.yml`) flowing on schedule with live Wan 2.2 I2V.
     """
     entry = load_calendar_entry(date_str)
     if not entry:
         raise ValueError(f"Date {date_str} not found in {CALENDAR_PATH}")
-
-    cinema_mode = is_cinema_mode_date(date_str)
 
     out_dir = POSTS_DIR / date_str
     car_dir = out_dir / "carousel"
@@ -248,6 +247,8 @@ def build_calendar_day(
     out_dir.mkdir(parents=True, exist_ok=True)
     car_dir.mkdir(parents=True, exist_ok=True)
     media_dir.mkdir(parents=True, exist_ok=True)
+
+    cinema_mode = bool(strict_cinema or (is_cinema_mode_date(date_str) and (media_dir / "cinema_shot_list.json").is_file()))
 
     slots = entry["slots"]
     static_cfg = slots["static"]
