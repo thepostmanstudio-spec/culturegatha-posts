@@ -1,0 +1,397 @@
+{
+  "date": "2027-01-09",
+  "status": "awaiting_pure_live_ai_clips",
+  "style_reference": "https://www.instagram.com/reels/De6uSDuRFfr/",
+  "series": "संतांच्या गाथा",
+  "topic": "संत तुकाराम महाराजांची गाथा इंद्रायणीत तरली — भक्ती आणि सत्याची अमर कथा",
+  "voice": "patil",
+  "voice_id": "a5gXotWlqK9kvnjESTr2",
+  "color_grade": "teal_green_shadows_warm_orange_gold_highlights",
+  "ai_visuals_label": "AI दृश्यचित्रे",
+  "hook_lead": "१३ दिवसांनंतर...",
+  "hook_hero": "तुकोबांची गाथा",
+  "hook_subline": "इंद्रायणीतून कशी तरली?",
+  "end_question": "संत तुकाराम महाराजांचा तुमचा आवडता अभंग कोणता? कमेंटमध्ये नक्की सांगा!",
+  "end_card_sec": 2.95,
+  "vo_script": "विचार करा — एखाद्या कवीचे शब्द पाण्यात बुडवूनही टिकून राहिले तर? सतराव्या शतकात संत तुकाराम महाराजांनी सामान्य माणसासाठी सोप्या मराठीत हजारो अभंग रचले. पण तेव्हा त्यांना मोठा विरोध झाला आणि त्यांनी स्वतःची अभंगगाथा इंद्रायणी नदीत अर्पण केली. तेरा दिवस तुकोबा विठ्ठलाच्या नामस्मरणात लीन राहिले — आणि तेराव्या दिवशी ती गाथा पाण्यावर कोरडी तरंगत परत आली, अशी महाराष्ट्रात गाढ श्रद्धा आहे. आजही तुकोबांचे शब्द आपल्याला सत्याची वाट दाखवतात! तुमचा आवडता अभंग कोणता? कमेंटमध्ये नक्की सांगा!",
+  "accuracy": {
+    "verified_facts": [
+      "Sant Tukaram Maharaj (c. 1608–1650 CE) lived at Dehu on the banks of the Indrayani River near Pune.",
+      "Composed thousands of Marathi Abhangas (Tukaram Gatha) in simple spoken Marathi for ordinary people.",
+      "The 13-day floating dry Abhanga Gatha is framed respectfully as deep Maharashtra faith ('अशी महाराष्ट्रात गाढ श्रद्धा आहे').",
+      "Zero invented quotes and zero lip-sync on Sant Tukaram Maharaj; all visuals labeled 'AI दृश्यचित्रे'."
+    ],
+    "real_figure_lipsync": false,
+    "invented_quotes": false,
+    "ai_visuals_labeled": true
+  },
+  "references": {
+    "characters": [
+      {
+        "id": "char_tukaram_maharaj",
+        "name": "Sant Tukaram Maharaj (17th-century Dehu Warkari Saint)",
+        "lock_file": "media/culturegatha/2027-01-09/references/ref_tukaram_maharaj.jpg"
+      },
+      {
+        "id": "char_dehu_devotees",
+        "name": "17th-century Dehu Warkari Devotees",
+        "lock_file": "media/culturegatha/2027-01-09/references/ref_dehu_devotees.jpg"
+      }
+    ],
+    "locations": [
+      {
+        "id": "loc_indrayani_ghat_dehu",
+        "name": "Indrayani River Stone Ghat & Old Basalt Temple, Dehu",
+        "lock_file": "media/culturegatha/2027-01-09/references/ref_indrayani_ghat.jpg"
+      },
+      {
+        "id": "loc_abhanga_pothi",
+        "name": "Handwritten Marathi Abhanga Gatha Pothi (Saffron Cloth Bundle)",
+        "lock_file": "media/culturegatha/2027-01-09/references/ref_abhanga_pothi.jpg"
+      }
+    ]
+  },
+  "shots": [
+    {
+      "shot": 1,
+      "act": "hook",
+      "duration_sec": 1.6,
+      "angle": "top-down",
+      "transition": "hard_cut",
+      "sound_cue": "hero_hit",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_01.jpg",
+      "vfx_camera": "crane_down",
+      "vfx_elements": [
+        "water",
+        "mist",
+        "petals"
+      ],
+      "ai_priority": 1,
+      "subject_action": "Saffron-wrapped Abhanga Gatha floats dry atop golden Indrayani river currents",
+      "camera_move": "Fast dramatic downward crane push toward the floating manuscript",
+      "living_element": "Expanding shimmering water ripples, floating marigold petals, and drifting dawn mist"
+    },
+    {
+      "shot": 2,
+      "act": "hook",
+      "duration_sec": 1.6,
+      "angle": "extreme close-up",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_02.jpg",
+      "vfx_camera": "dolly_lr",
+      "vfx_elements": [
+        "water",
+        "sunbeams",
+        "petals"
+      ],
+      "ai_priority": 5,
+      "subject_action": "Sunrise glints across crisp dry handwritten Marathi ink strokes above shimmering water",
+      "camera_move": "Quick macro lateral sweep across the dry pages",
+      "living_element": "Water reflections dancing in orange-gold light and drifting golden dust"
+    },
+    {
+      "shot": 3,
+      "act": "hook",
+      "duration_sec": 1.8,
+      "angle": "drone",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_03.jpg",
+      "vfx_camera": "drone_glide",
+      "vfx_elements": [
+        "water",
+        "mist",
+        "sunbeams"
+      ],
+      "ai_priority": 4,
+      "subject_action": "17th-century Dehu basalt ghats and ancient peepal trees awaken beside the Indrayani",
+      "camera_move": "Sweeping forward drone glide over the river toward the temple",
+      "living_element": "Drifting teal morning river mist, moving water ripples, and birds in golden sunrise"
+    },
+    {
+      "shot": 4,
+      "act": "buildup",
+      "duration_sec": 2.0,
+      "angle": "wide",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "keyframe": "media/culturegatha/2027-01-09/references/ref_indrayani_ghat.jpg",
+      "vfx_camera": "dolly_rl",
+      "vfx_elements": [
+        "water",
+        "mist",
+        "flame"
+      ],
+      "ai_priority": 8,
+      "subject_action": "Devotees gather quietly at sunrise along the stepped black stone Indrayani ghat",
+      "camera_move": "Sweeping lateral dolly along the stepped stone embankment",
+      "living_element": "Flowing river ripples, flickering brass oil lamps, and gentle dawn mist"
+    },
+    {
+      "shot": 5,
+      "act": "buildup",
+      "duration_sec": 1.9,
+      "angle": "medium",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_04.jpg",
+      "vfx_camera": "push_in",
+      "vfx_elements": [
+        "flame",
+        "smoke"
+      ],
+      "ai_priority": 3,
+      "subject_action": "Sant Tukaram Maharaj sits in the carved stone verandah dipping a reed pen beside a brass diya",
+      "camera_move": "Smooth slow push-in past the carved dark wooden pillar",
+      "living_element": "Flickering warm oil-lamp flame, rising incense smoke, and sunlit dust"
+    },
+    {
+      "shot": 6,
+      "act": "buildup",
+      "duration_sec": 1.7,
+      "angle": "close-up",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_05.jpg",
+      "vfx_camera": "dolly_lr",
+      "vfx_elements": [
+        "flame",
+        "smoke"
+      ],
+      "ai_priority": 2,
+      "subject_action": "Sant Tukaram's hand writes flowing Marathi abhangas across handmade parchment with a reed pen",
+      "camera_move": "Subtle push-in angled closely over the writing hand",
+      "living_element": "Curling dhoop smoke wisps and flickering golden lamp light"
+    },
+    {
+      "shot": 7,
+      "act": "buildup",
+      "duration_sec": 1.8,
+      "angle": "over-the-shoulder",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_06.jpg",
+      "vfx_camera": "push_in",
+      "vfx_elements": [
+        "flame",
+        "smoke"
+      ],
+      "ai_priority": 7,
+      "subject_action": "Over Sant Tukaram's shoulder as humble Dehu villagers listen in serene temple courtyard devotion",
+      "camera_move": "Gentle slow push-in toward the attentive crowd",
+      "living_element": "Warm flickering earthen oil diyas and curling temple incense haze"
+    },
+    {
+      "shot": 8,
+      "act": "story",
+      "duration_sec": 2.2,
+      "angle": "low angle",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_07.jpg",
+      "vfx_camera": "tilt_up",
+      "vfx_elements": [
+        "wind_dust",
+        "mist"
+      ],
+      "ai_priority": 6,
+      "subject_action": "Under darkening teal storm clouds, Sant Tukaram stands firm cradling the heavy saffron Gatha bundle",
+      "camera_move": "Dramatic low-angle upward push-in tilting skyward",
+      "living_element": "Gusting storm wind, whipping cotton shawl, and blowing courtyard dust"
+    },
+    {
+      "shot": 9,
+      "act": "story",
+      "duration_sec": 2.1,
+      "angle": "tracking",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_08.jpg",
+      "vfx_camera": "handheld_track",
+      "vfx_elements": [
+        "water",
+        "wind_dust"
+      ],
+      "ai_priority": 1,
+      "subject_action": "Sant Tukaram walks barefoot down wet basalt steps of Dehu holding the Gatha toward the Indrayani",
+      "camera_move": "Steady handheld side-tracking descending the stone stairs",
+      "living_element": "Gusting river wind, drifting dry leaves, and rippling twilight water"
+    },
+    {
+      "shot": 10,
+      "act": "story",
+      "duration_sec": 2.1,
+      "angle": "wide",
+      "transition": "dissolve",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/frames/scene_1_indrayani_dawn.jpg",
+      "prebuilt_live_clip": "media/culturegatha/2027-01-09/clips/scene_1.mp4",
+      "vfx_camera": "pull_back",
+      "vfx_elements": [
+        "water",
+        "mist",
+        "flame"
+      ],
+      "ai_priority": 99,
+      "subject_action": "Sacred Indrayani waters flow swiftly past glowing earthen diyas on the Dehu stone ghat",
+      "camera_move": "Smooth live cinematic glide across the flowing river",
+      "living_element": "Live Wan 2.2 AI flowing river currents, shimmering reflections, and mist"
+    },
+    {
+      "shot": 11,
+      "act": "story",
+      "duration_sec": 1.9,
+      "angle": "medium",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "keyframe": "media/culturegatha/2027-01-09/frames/scene_3_bhakti_kirtan.jpg",
+      "vfx_camera": "orbit",
+      "vfx_elements": [
+        "water",
+        "flame",
+        "mist"
+      ],
+      "ai_priority": 9,
+      "subject_action": "Sant Tukaram sits steadfast on the Dehu stone steps absorbed in thirteen days of Vitthal bhakti",
+      "camera_move": "Slow reverent 2.5D orbit around the meditating saint",
+      "living_element": "Warm orange diya flicker, gentle river ripples, and cool evening mist"
+    },
+    {
+      "shot": 12,
+      "act": "story",
+      "duration_sec": 1.9,
+      "angle": "close-up",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "keyframe": "media/culturegatha/2027-01-09/references/ref_tukaram_maharaj.jpg",
+      "vfx_camera": "push_in",
+      "vfx_elements": [
+        "sunbeams",
+        "smoke"
+      ],
+      "ai_priority": 10,
+      "subject_action": "Serene portrait of Sant Tukaram Maharaj holding wooden chipli in quiet devotion (no lip-sync)",
+      "camera_move": "Intimate slow push-in catching warm sunrise rim light",
+      "living_element": "Breathing golden dawn rays and drifting incense dust motes"
+    },
+    {
+      "shot": 13,
+      "act": "story",
+      "duration_sec": 1.7,
+      "angle": "low angle",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/cinema_keyframes/shot_03.jpg",
+      "crop_box": [
+        0.0,
+        0.05,
+        0.72,
+        0.62
+      ],
+      "vfx_camera": "tilt_up",
+      "vfx_elements": [
+        "sunbeams",
+        "mist"
+      ],
+      "ai_priority": 12,
+      "subject_action": "Thirteenth sunrise breaks brilliantly above the stone Dehu temple shikhara and ancient peepal canopy",
+      "camera_move": "Steep upward tilt rising into golden dawn sky",
+      "living_element": "Sweeping sunrise sunbeams, drifting mist, and soaring morning birds"
+    },
+    {
+      "shot": 14,
+      "act": "story",
+      "duration_sec": 2.1,
+      "angle": "tracking",
+      "transition": "dissolve",
+      "sound_cue": "riser",
+      "keyframe": "media/culturegatha/2027-01-09/frames/scene_4_river_lotus.jpg",
+      "vfx_camera": "handheld_track",
+      "vfx_elements": [
+        "water",
+        "petals",
+        "sunbeams"
+      ],
+      "ai_priority": 3,
+      "subject_action": "The saffron-wrapped Abhanga Gatha glides dry atop golden Indrayani ripples beside lotus and marigolds",
+      "camera_move": "Low water-skimming tracking glide alongside the floating manuscript",
+      "living_element": "Sparkling animated water ripples, drifting marigold petals, and golden glow"
+    },
+    {
+      "shot": 15,
+      "act": "story",
+      "duration_sec": 1.8,
+      "angle": "extreme close-up",
+      "transition": "hard_cut",
+      "sound_cue": "whoosh",
+      "keyframe": "media/culturegatha/2027-01-09/references/ref_abhanga_pothi.jpg",
+      "vfx_camera": "tilt_down",
+      "vfx_elements": [
+        "flame",
+        "petals"
+      ],
+      "ai_priority": 11,
+      "subject_action": "Spotless dry Marathi manuscript folios rest illuminated beside a glowing brass oil lamp",
+      "camera_move": "Gentle macro tilt-down revealing crisp inked verses",
+      "living_element": "Warm flickering diya glow and floating golden motes"
+    },
+    {
+      "shot": 16,
+      "act": "story",
+      "duration_sec": 1.7,
+      "angle": "medium",
+      "transition": "hard_cut",
+      "sound_cue": "",
+      "keyframe": "media/culturegatha/2027-01-09/references/ref_dehu_devotees.jpg",
+      "vfx_camera": "dolly_lr",
+      "vfx_elements": [
+        "sunbeams",
+        "smoke",
+        "petals"
+      ],
+      "ai_priority": 13,
+      "subject_action": "Devoted Dehu Warkaris with brass taal and veena stand united in faith inside the basalt temple courtyard",
+      "camera_move": "Smooth lateral tracking across the joyful devotees",
+      "living_element": "Rising incense smoke, warm sunrise rays, and drifting marigold petals"
+    },
+    {
+      "shot": 17,
+      "act": "story",
+      "duration_sec": 1.8,
+      "angle": "close-up",
+      "transition": "hard_cut",
+      "sound_cue": "riser",
+      "keyframe": "media/culturegatha/2027-01-09/frames/scene_2_abhanga_pothi.jpg",
+      "vfx_camera": "push_in",
+      "vfx_elements": [
+        "flame",
+        "smoke"
+      ],
+      "ai_priority": 14,
+      "subject_action": "Sant Tukaram's immortal Marathi words glow softly in warm lamplight showing the path of truth",
+      "camera_move": "Intimate warm push-in toward the illuminated pothi",
+      "living_element": "Flickering warm oil lamps and drifting golden incense particles"
+    },
+    {
+      "shot": 18,
+      "act": "ending",
+      "duration_sec": 2.4,
+      "angle": "wide",
+      "transition": "hard_cut",
+      "sound_cue": "hero_hit",
+      "keyframe": "media/culturegatha/2027-01-09/frames/scene_1_indrayani_dawn.jpg",
+      "prebuilt_live_clip": "media/culturegatha/2027-01-09/clips/scene_1.mp4",
+      "vfx_camera": "pull_back",
+      "vfx_elements": [
+        "water",
+        "sunbeams",
+        "mist"
+      ],
+      "ai_priority": 99,
+      "subject_action": "Grand hero wide shot: Indrayani River glows radiant in golden sunrise beside diya-lit Dehu ghat",
+      "camera_move": "Grand live cinematic wide view of the river and temple skyline",
+      "living_element": "Live Wan 2.2 AI flowing river surface, glowing dawn mist, and golden sun"
+    }
+  ]
+}
