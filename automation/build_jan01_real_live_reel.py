@@ -28,14 +28,14 @@ REAL_DIR = MEDIA_DIR / DATE_STR / "real_photos"
 LIVE_DIR = MEDIA_DIR / DATE_STR / "real_live_clips"
 EXISTING_LIVE = MEDIA_DIR / DATE_STR / "clips"
 
-# Exact real archival photographs to animate via Wan 2.2 14B Lightning (no lip-sync, no face distortion)
+# Exact 9:16 real archival photographs to animate via Wan 2.2 14B Lightning (no lip-sync, no face distortion)
 REAL_PHOTO_SHOTS = [
     {
         "id": "real_01_obelisk",
-        "image": REAL_DIR / "real_vijaystambh_obelisk.jpg",
+        "image": REAL_DIR / "reel_9x16_vijaystambh_obelisk.jpg",
         "dur": 3,
         "prompt": (
-            "Documentary 35mm cinema shot of the real Koregaon Bhima Vijaystambh stone obelisk, "
+            "Documentary 35mm vertical 9:16 shot of the real Koregaon Bhima Vijaystambh stone obelisk, "
             "slow steady camera push-in, gentle breeze rustling surrounding green tree leaves, "
             "soft drifting clouds in sky, authentic natural daylight, smooth photorealistic motion, no distortion."
         ),
@@ -43,33 +43,33 @@ REAL_PHOTO_SHOTS = [
     },
     {
         "id": "real_02_inscription",
-        "image": REAL_DIR / "real_marathi_inscription_1822.jpg",
+        "image": REAL_DIR / "reel_9x16_marathi_inscription.jpg",
         "dur": 3,
         "prompt": (
-            "Slow dignified documentary camera pan gently gliding downward across the historic 1822 Marathi inscription tablet, "
-            "subtle warm natural light shift across archival paper texture, razor sharp letters, smooth motion."
+            "Slow dignified documentary camera gently gliding smoothly across the historic 1822 Marathi inscription tablet, "
+            "subtle warm natural light shift across archival stone paper texture, razor sharp letters, smooth 9:16 motion."
         ),
         "neg": "blurry, warped letters, jitter, flicker, morphing, watermark",
     },
     {
         "id": "real_03_ambedkar_1927",
-        "image": REAL_DIR / "real_ambedkar_1927_vijaystambh.jpg",
+        "image": REAL_DIR / "reel_9x16_ambedkar_1927.jpg",
         "dur": 3,
         "prompt": (
-            "Respectful historical documentary slow push-in toward Dr. Babasaheb Ambedkar and his companions "
-            "in this authentic 1927 archival black-and-white photograph at Bhima Koregaon Vijaystambh, "
-            "very subtle natural breathing and gentle atmospheric dust light, preserve every face identically, no lip-sync."
+            "Respectful historical documentary slow camera push-in on this authentic 1927 archival black-and-white photograph "
+            "of Dr. Babasaheb Ambedkar and his companions at Bhima Koregaon Vijaystambh, subtle gentle atmospheric dust motes "
+            "in soft light, keep every face and frame 100% intact and undistorted, zero lip-sync, smooth 9:16 motion."
         ),
         "neg": "morphed faces, distorted eyes, talking, lip-sync, modern color, extra limbs, jitter, blur",
     },
     {
         "id": "real_04_ambedkar_portrait",
-        "image": REAL_DIR / "real_ambedkar_portrait.jpg",
+        "image": REAL_DIR / "framed_ambedkar_reel_cover.jpg",
         "dur": 3,
         "prompt": (
-            "Dignified archival documentary slow subtle push-in on this real studio portrait of Dr. Babasaheb Ambedkar, "
-            "natural gentle eye blink and subtle soft studio light shift, face and glasses remain 100% identical, "
-            "mouth closed in composed silence, zero lip-sync, photorealistic monochrome cinema."
+            "Dignified archival documentary slow subtle push-in on this real monochrome studio portrait of Dr. Babasaheb Ambedkar, "
+            "subtle natural eye blink and soft warm rim light breathing gently across the studio backdrop, "
+            "face and round glasses remain 100% identical, mouth closed in composed silence, zero lip-sync, 9:16 vertical."
         ),
         "neg": "morphed face, warped glasses, smiling weirdly, talking, lip-sync, blur, jitter, distortion",
     },
@@ -99,6 +99,11 @@ REAL_PHOTO_SHOTS = [
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--clips-only", action="store_true", help="Only generate/verify the 6 real-photo live AI clips")
+    args = ap.parse_args()
+
     LIVE_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Animate all 6 real archival photos into 100% real Wan 2.2 AI video clips (zero 2.5D fallback!)
@@ -127,19 +132,24 @@ def main() -> None:
         generated_real[sh["id"]] = dst
         print(f"[jan01_live] OK {dst.name} ({dst.stat().st_size // 1024}KB)", flush=True)
 
-    # 2. Sequence 9 100% REAL AI VIDEO CLIPS synced to Rahul Patil's 42.3s VO (~39.5s story + 2.8s end card = 42.3s)
+    if args.clips_only:
+        print("ALL_6_REAL_LIVE_CLIPS_READY", flush=True)
+        return
+
+    # 2. Sequence 9 QA-VERIFIED 100% REAL LIVE WAN 2.2 AI CLIPS synced to Rahul Patil's 44.38s VO
+    # Format: (clip_path, start_trim_sec, target_dur_sec)
     timeline = [
-        (generated_real["real_05_jan1_garlands"], 4.2),   # 0.0-4.2s: Hook — 1 Jan Centenary Vijaystambh in garlands
-        (generated_real["real_01_obelisk"], 4.6),          # 4.2-8.8s: Pune / Bhima river / 1818 obelisk
-        (generated_real["real_02_inscription"], 4.2),      # 8.8-13.0s: Carved names of brave soldiers
-        (generated_real["real_04_ambedkar_portrait"], 4.8),# 13.0-17.8s: 1 Jan 1927 — Bharat Ratna Dr. Babasaheb Ambedkar
-        (EXISTING_LIVE / "scene_2.mp4", 4.8),              # 17.8-22.6s: Live Wan 2.2 Dr. Ambedkar walking toward Vijaystambh
-        (generated_real["real_03_ambedkar_1927"], 5.0),    # 22.6-27.6s: REAL 1927 historical photograph animated
-        (EXISTING_LIVE / "scene_3.mp4", 4.0),              # 27.6-31.6s: Live Wan 2.2 marigold tribute hands
-        (EXISTING_LIVE / "scene_4.mp4", 4.4),              # 31.6-36.0s: Live Wan 2.2 lakhs of 1 Jan visitors
-        (generated_real["real_06_flowers_hero"], 3.6),     # 36.0-39.6s: Hero wide real Vijaystambh draped in flowers
+        (generated_real["real_05_jan1_garlands"], 0.00, 4.80),    # 0.00-4.80s: Hook — 1 Jan 2027 Centenary (Real marigold Vijaystambh)
+        (generated_real["real_03_ambedkar_1927"], 0.00, 5.00),    # 4.80-9.80s: REAL 1 Jan 1927 archival photo at Vijaystambh
+        (generated_real["real_04_ambedkar_portrait"], 0.45, 3.70),# 9.80-13.50s: REAL iconic Dr. Ambedkar portrait on "भारतरत्न डॉ. बाबासाहेब आंबेडकर"
+        (generated_real["real_01_obelisk"], 0.00, 3.30),          # 13.50-16.80s: REAL Koregaon Bhima Vijaystambh obelisk
+        (generated_real["real_02_inscription"], 0.00, 4.70),      # 16.80-21.50s: REAL 1822 Marathi inscription tablet
+        (EXISTING_LIVE / "scene_2.mp4", 0.00, 3.80),              # 21.50-25.30s: Live Wan 2.2 Dr. Ambedkar solo walking toward Vijaystambh
+        (EXISTING_LIVE / "scene_3.mp4", 0.00, 4.20),              # 25.30-29.50s: Live Wan 2.2 marigold garland tribute hands
+        (EXISTING_LIVE / "scene_4.mp4", 0.00, 5.60),              # 29.50-35.10s: Live Wan 2.2 peaceful 1 Jan visitors
+        (generated_real["real_06_flowers_hero"], 0.00, 4.50),     # 35.10-39.60s: Hero wide REAL flower-draped Vijaystambh with floating petals
     ]
-    for cp, _ in timeline:
+    for cp, _, _ in timeline:
         if not (cp.is_file() and cp.stat().st_size > 50_000):
             raise SystemExit(f"Missing real live AI clip: {cp}")
 
@@ -147,17 +157,18 @@ def main() -> None:
     vo_mp3 = sorted(sample_dir.glob("vo_master_*.mp3"))[0]
     ts_json = sample_dir / "vo_word_timestamps.json"
     out_mp4 = POSTS_DIR / DATE_STR / "reel.mp4"
-    end_card_sec = 2.9
+    end_card_sec = 4.95  # Runs cleanly from 39.60s..44.55s while Rahul Patil asks the closing comment question
 
     with tempfile.TemporaryDirectory(prefix="cg_jan01_live_") as td:
         tmp = Path(td)
         norm_paths = []
-        for idx, (src, dur) in enumerate(timeline, start=1):
-            src_dur = probe_duration(src)
-            slow = max(1.0, min(1.55, dur / max(0.5, src_dur)))
+        for idx, (src, trim_start, dur) in enumerate(timeline, start=1):
+            src_dur = max(0.5, probe_duration(src) - trim_start)
+            # Smooth gentle cinema slow-motion so each live AI clip fills its exact VO beat without jumping or looping
+            slow = max(1.0, min(1.85, dur / src_dur))
             norm = tmp / f"n_{idx:02d}.mp4"
             vf = (
-                f"setpts={slow:.4f}*PTS,"
+                f"trim=start={trim_start:.2f},setpts={slow:.4f}*(PTS-STARTPTS),"
                 f"scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
                 f"crop=1080:1920,fps=30,settb=1/30000,setsar=1,format=yuv420p"
             )
