@@ -2,8 +2,9 @@ name: Culture Gatha Auto-Publisher (Every 30m 24x7, IST Slot-Gated)
 
 on:
   schedule:
-    # Check dynamically every 30 minutes (0,30 * * * *) against posts/culturegatha/<date>/publish.json.
-    - cron: "0,30 * * * *"
+    # Check dynamically every 30 minutes at off-peak UTC minutes (4,34 * * * * -> :04/:34 IST)
+    # against posts/culturegatha/<date>/publish.json. Staggered off :00/:30 UTC to avoid queue delays.
+    - cron: "4,34 * * * *"
   workflow_dispatch:
     inputs:
       date:

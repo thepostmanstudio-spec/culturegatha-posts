@@ -66,7 +66,8 @@ jobs:
 
       - name: Build @culturegatha daily kit or single-scene live I2V upgrade
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_KEY_FREE }}
+          GEMINI_API_KEY_FREE: ${{ secrets.GEMINI_API_KEY_FREE }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -105,8 +106,8 @@ jobs:
             exit 0
           fi
           IN_CAL=$(python3 -c "import json,sys; d=json.load(open('brands/content_calendar.json')); print('yes' if any(x['date']==sys.argv[1] for x in d.get('schedule',[])) else 'no')" "$TARGET_DATE" 2>/dev/null || echo "no")
-          if [ "$IN_CAL" != "yes" ] && [ -z "$GEMINI_API_KEY" ]; then
-            echo "::notice::[CULTUREGATHA] Non-calendar date ${TARGET_DATE} awaiting GEMINI_API_KEY secret."
+          if [ "$IN_CAL" != "yes" ] && [ -z "$GEMINI_API_KEY" ] && [ -z "$GEMINI_API_KEY_FREE" ]; then
+            echo "::notice::[CULTUREGATHA] Non-calendar date ${TARGET_DATE} awaiting GEMINI_API_KEY or GEMINI_API_KEY_FREE secret."
             if [ "${{ github.event_name }}" = "schedule" ]; then
               exit 0
             fi
