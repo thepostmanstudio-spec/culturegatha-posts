@@ -547,7 +547,16 @@ def render_signature_reel(
 
     total_dur = vo_dur + vo_delay_sec + 1.15
     end_card_dur = max(3.4, total_dur - end_card_start)
-    xfade_d = 0.35
+
+    # Check if ffmpeg supports xfade filter (added in ffmpeg 4.3+)
+    has_xfade = False
+    try:
+        filt_chk = subprocess.run(["ffmpeg", "-filters"], capture_output=True, text=True, check=True)
+        has_xfade = "xfade" in filt_chk.stdout
+    except Exception:
+        has_xfade = False
+
+    xfade_d = 0.35 if has_xfade else 0.0
     n_clips = len(clip_paths)
     raw_durs = [max(1.5, probe_duration(cp)) for cp in clip_paths]
     total_raw = sum(raw_durs)
@@ -601,19 +610,23 @@ def render_signature_reel(
         all_clips = prep_clips + [end_clip]
         all_slots = clip_slots + [end_card_dur + xfade_d]
 
-        # Chain smooth 0.35s cinema xfade dissolves across all shots + end card
+        # Chain smooth 0.35s cinema xfade dissolves across all shots + end card (or concat if xfade unavailable)
         inp_args: list[str] = []
         for p in all_clips:
             inp_args += ["-i", str(p)]
         f_chain: list[str] = []
-        prev_lbl = "[0:v]"
-        offset = all_slots[0] - xfade_d
-        for i in range(1, len(all_clips)):
-            next_lbl = f"[{i}:v]"
-            out_lbl = "[cinema]" if i == len(all_clips) - 1 else f"[xf{i}]"
-            f_chain.append(f"{prev_lbl}{next_lbl}xfade=transition=fade:duration={xfade_d:.2f}:offset={offset:.3f}{out_lbl}")
-            prev_lbl = out_lbl
-            offset += all_slots[i] - xfade_d
+        if has_xfade:
+            prev_lbl = "[0:v]"
+            offset = all_slots[0] - xfade_d
+            for i in range(1, len(all_clips)):
+                next_lbl = f"[{i}:v]"
+                out_lbl = "[cinema]" if i == len(all_clips) - 1 else f"[xf{i}]"
+                f_chain.append(f"{prev_lbl}{next_lbl}xfade=transition=fade:duration={xfade_d:.2f}:offset={offset:.3f}{out_lbl}")
+                prev_lbl = out_lbl
+                offset += all_slots[i] - xfade_d
+        else:
+            inputs_str = "".join(f"[{i}:v]" for i in range(len(all_clips)))
+            f_chain.append(f"{inputs_str}concat=n={len(all_clips)}:v=1:a=0[cinema]")
 
         # Build HUD, Kinetic Opening Hook Title, and Millisecond Word-by-Word Karaoke Track
         hud_png = td_p / "hud.png"

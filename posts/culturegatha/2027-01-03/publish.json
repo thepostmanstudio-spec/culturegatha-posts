@@ -1,0 +1,94 @@
+{
+  "date": "2027-01-03",
+  "timezone": "Asia/Kolkata",
+  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned'. 'hold' = do not post.",
+  "page_lock": {
+    "instagram_user_id": "41012951211653476",
+    "instagram_username": "culturegatha",
+    "composio_account": "culturegatha"
+  },
+  "items": [
+    {
+      "id": "p1",
+      "calendar_id": "CG-2027-01-03-static",
+      "slot": "09:00",
+      "publish_at": "09:00",
+      "category": "static_post",
+      "topic": "शिक्षिका सावित्रीबाईंची कवी म्हणून ओळख • ‘काव्यफुले’",
+      "type": "image",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/p1.png"
+      ],
+      "caption": "क्रांतीज्योती सावित्रीबाई फुले यांना आपण भारतातील पहिल्या शिक्षिका म्हणून ओळखतो — पण त्या आधुनिक मराठीतल्या पहिल्या कवयित्रींपैकी एक होत्या, हे तुम्हाला माहित आहे का? ✍️📖\n\n१८५४ मध्ये प्रकाशित झालेल्या त्यांच्या 'काव्यफुले' या काव्यसंग्रहातून त्यांनी शिक्षण, निसर्ग, समता आणि आत्मभान यांचे अत्यंत सोपे व प्रभावी विचार मांडले.\n\nसावित्रीबाईंच्या कोणत्या ओळी किंवा विचार तुम्हाला आजही प्रेरणा देतात? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #सावित्रीबाईफुले #काव्यफुले #SavitribaiPhule #मराठीसाहित्य #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "carousel",
+      "calendar_id": "CG-2027-01-03-carousel",
+      "slot": "13:00",
+      "publish_at": "13:00",
+      "category": "carousel_5_slide",
+      "topic": "वयाच्या चौदाव्या वर्षी मुक्ता साळवेंनी आपल्या निबंधात कोणते प्रश्न विचारले?",
+      "type": "carousel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/carousel/slide_5.png"
+      ],
+      "caption": "१८५५ मध्ये अवघ्या १४ वर्षांच्या एका शाळकरी मुलीने मराठी विचारांना नवी दिशा देणारा निबंध लिहिला! 📖✨\n\nसावित्रीबाई फुले यांच्या विद्यार्थिनी मुक्ता साळवे यांनी आपल्या निबंधातून कोणते प्रश्न उपस्थित केले, हे स्वाइप करून जाणून घ्या.\n\nया ऐतिहासिक निबंधाबद्दल तुम्हाला आधी माहिती होती का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #मुक्तासाळवे #सावित्रीबाईफुले #मराठीइतिहास #शिक्षणक्रांती #विसरलेलासुवर्णकाळ #मराठीसंस्कृती",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "reel",
+      "calendar_id": "CG-2027-01-03-reel",
+      "slot": "19:00",
+      "publish_at": "19:00",
+      "category": "marathi_reel",
+      "topic": "सावित्रीबाई फुले जयंती • नायगावच्या मुलीपासून भिडे वाड्यातील शिक्षिकेपर्यंत (Rahul Patil VO)",
+      "voice": "rahul_patil",
+      "voice_name": "Rahul Patil",
+      "voice_id": "jNh7ZaswMsnIxNBrjgva",
+      "type": "reel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/reel.mp4"
+      ],
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/reel_cover.png",
+      "cover_offset_ms": 1000,
+      "share_to_feed": true,
+      "caption": "आज ३ जानेवारी — क्रांतीज्योती सावित्रीबाई फुले जयंती! 🙏✨\n\nनायगावच्या मुलीपासून पुण्यातल्या भिडे वाड्यातील पहिल्या शिक्षिकेपर्यंतचा त्यांचा धैर्यशील प्रवास आजही प्रत्येक पिढीला प्रेरणा देतो.\n\nत्यांच्या जीवनातील कोणता प्रसंग तुम्हाला सर्वाधिक प्रेरणा देतो? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #सावित्रीबाईफुले #SavitribaiPhuleJayanti #भिडेवाडा #पुणे #विसरलेलासुवर्णकाळ #मराठीसंस्कृती #MarathiReels",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "story",
+      "calendar_id": "CG-2027-01-03-story",
+      "slot": "20:30",
+      "publish_at": "20:30",
+      "category": "reel_promo_story",
+      "topic": "NEW REEL — सावित्रीबाई फुले",
+      "type": "story",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-03/story.png"
+      ],
+      "caption": "",
+      "ai_generated": false,
+      "status": "planned"
+    }
+  ]
+}

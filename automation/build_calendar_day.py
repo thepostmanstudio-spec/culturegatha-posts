@@ -324,9 +324,7 @@ def build_calendar_day(
                 if animated and animated.is_file() and animated.stat().st_size > 50_000:
                     clips.append(animated)
                 else:
-                    from automation.cinema_motion import render_cinema_motion_clip
-
-                    clips.append(render_cinema_motion_clip(frame, dst, duration_sec=5.5, motion_idx=idx - 1))
+                    clips.append(_ken_burns_clip(frame, dst, duration_sec=5.5, motion_idx=idx - 1))
 
     # --- 2. Resolve Static Post Background & Render p1.png (09:00 IST) ---
     p1_out = out_dir / "p1.png"
