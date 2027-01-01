@@ -1,0 +1,94 @@
+{
+  "date": "2027-01-04",
+  "timezone": "Asia/Kolkata",
+  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned'. 'hold' = do not post.",
+  "page_lock": {
+    "instagram_user_id": "41012951211653476",
+    "instagram_username": "culturegatha",
+    "composio_account": "culturegatha"
+  },
+  "items": [
+    {
+      "id": "p1",
+      "calendar_id": "CG-2027-01-04-static",
+      "slot": "09:00",
+      "publish_at": "09:00",
+      "category": "static_post",
+      "topic": "घांगळी • वारली समाजाच्या तंतुवाद्याची ओळख",
+      "type": "image",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/p1.png"
+      ],
+      "caption": "वारली समाज म्हटलं की आपल्याला तारपा आठवतो — पण त्यांच्या लोकपरंपरेतलं 'घांगळी' हे अनोखं तंतुवाद्य तुम्हाला माहित आहे का? 🎶✨\n\nदोन सुक्या भोपळ्यांना बांबूच्या काठीने जोडून आणि तारा बसवून तयार होणारी घांगळी वारली लोककथा व गीतांना वेगळाच गोडवा देते.\n\nतुम्ही कधी महाराष्ट्रातील पारंपरिक आदिवासी वाद्य प्रत्यक्ष ऐकलं आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #घांगळी #वारली #WarliCulture #आदिवासीकला #लोकवाद्य #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "carousel",
+      "calendar_id": "CG-2027-01-04-carousel",
+      "slot": "13:00",
+      "publish_at": "13:00",
+      "category": "carousel_5_slide",
+      "topic": "वारली चित्र कसं वाचायचं? मातीची भिंत, पांढऱ्या रेषा आणि रोजचं जगणं",
+      "type": "carousel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/carousel/slide_5.png"
+      ],
+      "caption": "वारली चित्र आपण अनेकदा पाहतो — पण त्या पांढऱ्या रेषा कशा वाचायच्या हे माहित आहे का? 🎨✨\n\nवर्तुळ, त्रिकोण आणि चौरस या तीनच आकारांतून वारली कलाकार संपूर्ण निसर्ग आणि जीवनचक्र कसं मांडतात, ते स्वाइप करून पहा.\n\nतुम्हाला वारली कलेतील कोणतं दृश्य सर्वात जास्त आवडतं? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #वारलीचित्रकला #WarliArt #पालघर #ठाणे #लोककला #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "reel",
+      "calendar_id": "CG-2027-01-04-reel",
+      "slot": "19:00",
+      "publish_at": "19:00",
+      "category": "marathi_reel",
+      "topic": "वारली नृत्यात तारप्याच्या सुरांवर वर्तुळ कसं फिरतं? (Patil VO)",
+      "voice": "patil",
+      "voice_name": "Patil",
+      "voice_id": "a5gXotWlqK9kvnjESTr2",
+      "type": "reel",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/reel.mp4"
+      ],
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/reel_cover.png",
+      "cover_offset_ms": 1000,
+      "share_to_feed": true,
+      "caption": "तारप्याच्या एका सुरावर अख्खं गाव एका वर्तुळात कसं जोडलं जातं! 🎶⭕\n\nवारली नृत्यातलं वर्तुळ हे निसर्ग, जीवनचक्र आणि सामूहिक एकजुटीचं सुंदर प्रतीक आहे.\n\nतुम्ही कधी तारपा नृत्य प्रत्यक्ष पाहिलं आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #तारपा #वारलीनृत्य #WarliDance #पालघर #लोककला #मराठीसंस्कृती #MarathiReels",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "story",
+      "calendar_id": "CG-2027-01-04-story",
+      "slot": "20:30",
+      "publish_at": "20:30",
+      "category": "reel_promo_story",
+      "topic": "NEW REEL — तारपा नृत्य",
+      "type": "story",
+      "networks": [
+        "instagram"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/story.png"
+      ],
+      "caption": "",
+      "ai_generated": false,
+      "status": "planned"
+    }
+  ]
+}
