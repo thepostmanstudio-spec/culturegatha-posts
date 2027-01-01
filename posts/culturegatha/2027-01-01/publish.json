@@ -109,7 +109,14 @@
       ],
       "caption": "",
       "ai_generated": false,
-      "status": "planned"
+      "status": "published",
+      "post_ids": {
+        "instagram": "18118976189173816"
+      },
+      "permalinks": {
+        "instagram": "story (no permalink)"
+      },
+      "published_at": "2027-01-01T20:38:14+05:30"
     }
   ]
 }
