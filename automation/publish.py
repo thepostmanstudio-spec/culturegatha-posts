@@ -30,7 +30,11 @@ from automation.config import (
     POSTS_DIR,
     assert_culturegatha_target,
 )
-from automation.notify import send_failure_alert, send_notification, send_post_status_alert
+from automation.notify import (
+    send_failure_alert,
+    send_post_status_alert,
+    send_publish_run_summary,
+)
 from automation.telegram_alerts import extract_item_topic
 
 GRAPH_VERSION = os.getenv("META_GRAPH_VERSION", "v22.0")
@@ -514,8 +518,13 @@ def run_publisher(
     backend: str = "auto",
     min_slot: str | None = None,
     alert_if_missing: bool = False,
+    run_results: list[dict[str, Any]] | None = None,
 ) -> bool:
     now_ist = dt.datetime.now(IST)
+    owns_results = run_results is None
+    results_acc: list[dict[str, Any]] = run_results if run_results is not None else []
+    channel_name = f"@{LOCKED_IG_USERNAME}"
+
     pub_file = POSTS_DIR / target_date.isoformat() / "publish.json"
     rel_pub = f"posts/culturegatha/{target_date.isoformat()}/publish.json"
     if not pub_file.exists():
@@ -580,21 +589,15 @@ def run_publisher(
             publisher = create_publisher(backend)
             publisher.verify_page_lock()
         except Exception as exc:
-            due_desc = ", ".join(f"{it['id']} ({it.get('slot', '?')})" for it in due_items)
-            send_failure_alert(
-                f"Auth/lock ({due_desc})",
-                exc,
-                [
-                    f"Due item(s): {due_desc}",
-                    "Stage: connecting to publisher backend & verifying @culturegatha page lock",
-                ],
-            )
+            print(f"Auth/page-lock failed for {channel_name}: {exc}")
+            results_acc.append({"platform": "instagram", "ok": False, "link": "N/A"})
+            if owns_results and results_acc:
+                send_publish_run_summary(channel_name, results_acc)
             setattr(exc, "_telegram_alerted", True)
             raise
 
     changed = False
     had_errors = False
-    item_alerts: list[dict[str, Any]] = []
 
     for item in due_items:
         item_id = item["id"]
@@ -604,16 +607,15 @@ def run_publisher(
         if item.get("cover"):
             urls.append(item["cover"])
 
+        # Strictly Instagram @culturegatha only (never Facebook)
+        networks = [n for n in (item.get("networks") or ["instagram"]) if n == "instagram"]
+
         missing = check_media_urls(urls)
         if missing:
             print(f"SKIPPED {item_id} ({item['slot']}): missing media URLs: {', '.join(missing)}")
             had_errors = True
-            item_alerts.append({
-                "ok": False,
-                "post_type": item_type,
-                "topic": topic,
-                "error": "Unreachable media URL",
-            })
+            for net in networks:
+                results_acc.append({"platform": net, "ok": False, "link": "N/A"})
             continue
 
         if dry_run:
@@ -628,8 +630,6 @@ def run_publisher(
         permalinks: dict[str, str] = dict(item.get("permalinks") or {})
         errors: dict[str, str] = {}
 
-        # Strictly Instagram @culturegatha only (never Facebook)
-        networks = [n for n in (item.get("networks") or ["instagram"]) if n == "instagram"]
         for net in networks:
             if net in post_ids:
                 continue  # already published on an earlier retry
@@ -638,10 +638,12 @@ def run_publisher(
                 post_ids[net] = pid
                 permalinks[net] = link
                 changed = True
+                results_acc.append({"platform": net, "ok": True, "link": link})
                 print(f"Published {item_id} ({item['slot']} {item_type}) to @culturegatha ({net}): {link}")
             except Exception as exc:
                 errors[net] = str(exc)
                 had_errors = True
+                results_acc.append({"platform": net, "ok": False, "link": "N/A"})
                 print(f"FAILED {item_id} ({item['slot']} {item_type}) on @culturegatha ({net}): {exc}")
 
         item["post_ids"] = post_ids
@@ -649,39 +651,18 @@ def run_publisher(
         if errors:
             item["last_error"] = errors
             changed = True
-            err_summary = "; ".join(f"{net}: {err}" for net, err in errors.items())
-            item_alerts.append({
-                "ok": False,
-                "post_type": item_type,
-                "topic": topic,
-                "error": err_summary,
-            })
         else:
             item.pop("last_error", None)
             item["status"] = "published"
             item["published_at"] = dt.datetime.now(IST).isoformat(timespec="seconds")
             changed = True
-            ig_link = str(permalinks.get("instagram") or "Live")
-            item_alerts.append({
-                "ok": True,
-                "post_type": item_type,
-                "topic": topic,
-                "link": ig_link,
-            })
 
     if changed and not dry_run:
         pub_file.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # Send strictly ONE concise 1-line Telegram alert per published/failed post
-    if not dry_run:
-        for alert in item_alerts:
-            send_post_status_alert(
-                ok=bool(alert["ok"]),
-                post_type=str(alert["post_type"]),
-                topic=str(alert["topic"]),
-                link=str(alert.get("link") or ""),
-                error=str(alert.get("error") or ""),
-            )
+    # Send ONE consolidated Telegram summary for the channel run when invoked standalone
+    if owns_results and not dry_run and results_acc:
+        send_publish_run_summary(channel_name, results_acc)
 
     if had_errors and not dry_run:
         err = MetaGraphError(
@@ -702,6 +683,8 @@ def main() -> None:
     parser.add_argument("--ignore-clock", action="store_true", help="Publish all 'planned' items regardless of IST clock")
     args = parser.parse_args()
 
+    channel_name = f"@{LOCKED_IG_USERNAME}"
+    run_results: list[dict[str, Any]] = []
     try:
         if args.check_auth:
             pub = create_publisher(args.backend)
@@ -722,6 +705,7 @@ def main() -> None:
                 ignore_clock=args.ignore_clock,
                 backend=args.backend,
                 alert_if_missing=True,
+                run_results=run_results,
             )
             return
 
@@ -733,6 +717,7 @@ def main() -> None:
                 ignore_clock=args.ignore_clock,
                 backend=args.backend,
                 min_slot="19:00",
+                run_results=run_results,
             )
 
         run_publisher(
@@ -742,9 +727,10 @@ def main() -> None:
             ignore_clock=args.ignore_clock,
             backend=args.backend,
             alert_if_missing=bool(args.item),
+            run_results=run_results,
         )
     except Exception as exc:
-        if not getattr(exc, "_telegram_alerted", False) and not args.dry_run:
+        if not getattr(exc, "_telegram_alerted", False) and not args.dry_run and not run_results:
             now_ist = dt.datetime.now(IST)
             send_failure_alert(
                 f"@culturegatha publisher CRASHED ({now_ist.strftime('%Y-%m-%d %H:%M IST')})",
@@ -752,6 +738,9 @@ def main() -> None:
                 [f"Args: date={args.date or 'today'} item={args.item or 'due'} backend={args.backend}"],
             )
         raise
+    finally:
+        if not args.dry_run and run_results:
+            send_publish_run_summary(channel_name, run_results)
 
 
 if __name__ == "__main__":

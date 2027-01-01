@@ -100,10 +100,11 @@ def _send_single_telegram_chunk(
     tg_chat: str,
     reply_to_message_id: int | None = None,
     disable_web_page_preview: bool = False,
+    add_prefix: bool = True,
 ) -> int | None:
     payload: dict[str, object] = {
         "chat_id": tg_chat,
-        "text": prefix_telegram_text(text),
+        "text": prefix_telegram_text(text) if add_prefix else (text or "").strip(),
         "disable_web_page_preview": disable_web_page_preview,
     }
     thread_id = os.getenv("TELEGRAM_THREAD_ID", "").strip()
@@ -141,15 +142,20 @@ def send_telegram_message_returning_id(
     token: str | None = None,
     reply_to_message_id: int | None = None,
     disable_web_page_preview: bool = False,
+    add_prefix: bool = True,
 ) -> int | None:
-    """Send a Telegram message (prefixed with [CULTUREGATHA], splitting cleanly if >4096 chars) and return the first message_id."""
+    """Send a Telegram message (splitting cleanly if >4096 chars) and return the first message_id."""
     tg_token, tg_chat = _resolve_telegram_creds(chat_id=chat_id, token=token)
     if not tg_token or not tg_chat:
         return None
 
-    prefixed = prefix_telegram_text(text)
-    max_chunk = TELEGRAM_MAX_MESSAGE_LEN - len(TELEGRAM_ALERT_PREFIX) - 2
-    chunks = split_telegram_message(prefixed, max_chunk)
+    prepared = prefix_telegram_text(text) if add_prefix else (text or "").strip()
+    max_chunk = (
+        TELEGRAM_MAX_MESSAGE_LEN - len(TELEGRAM_ALERT_PREFIX) - 2
+        if add_prefix
+        else TELEGRAM_MAX_MESSAGE_LEN
+    )
+    chunks = split_telegram_message(prepared, max_chunk)
     if not chunks:
         return None
 
@@ -161,6 +167,7 @@ def send_telegram_message_returning_id(
             tg_chat=tg_chat,
             reply_to_message_id=reply_to_message_id if idx == 0 else None,
             disable_web_page_preview=disable_web_page_preview,
+            add_prefix=add_prefix,
         )
         if mid is None:
             return None
@@ -176,6 +183,7 @@ def send_telegram_message(
     token: str | None = None,
     reply_to_message_id: int | None = None,
     disable_web_page_preview: bool = False,
+    add_prefix: bool = True,
 ) -> bool:
     """Send a Telegram message via Bot API without truncation, splitting >4096 chars cleanly.
 
@@ -188,6 +196,7 @@ def send_telegram_message(
             token=token,
             reply_to_message_id=reply_to_message_id,
             disable_web_page_preview=disable_web_page_preview,
+            add_prefix=add_prefix,
         )
         is not None
     )
@@ -657,3 +666,78 @@ def send_failure_alert(
         topic=title,
         error=err_msg,
     )
+
+
+_PLATFORM_DISPLAY_NAMES = {
+    "instagram": "Instagram",
+    "ig": "Instagram",
+    "facebook": "Facebook",
+    "fb": "Facebook",
+    "youtube": "YouTube",
+    "yt": "YouTube",
+    "linkedin": "LinkedIn",
+    "li": "LinkedIn",
+    "x": "X",
+    "twitter": "X",
+    "website": "Website",
+    "web": "Website",
+}
+
+
+def normalize_platform_name(platform: str) -> str:
+    """Map an internal network key to a clean display platform name."""
+    raw = (platform or "").strip()
+    if not raw:
+        return "Unknown"
+    return _PLATFORM_DISPLAY_NAMES.get(raw.lower(), raw.capitalize())
+
+
+def format_publish_run_summary(
+    channel_name: str,
+    results: list[dict[str, object]],
+) -> str:
+    """Format ONE consolidated Telegram message per channel run matching the exact required structure."""
+    clean_channel = (channel_name or "").strip() or "@culturegatha"
+    blocks: list[str] = [f"📢 Channel: {clean_channel}"]
+
+    for idx, entry in enumerate(results, start=1):
+        platform_name = normalize_platform_name(str(entry.get("platform") or ""))
+        ok = bool(entry.get("ok"))
+        status_str = "SUCCESS" if ok else "FAIL"
+        raw_link = re.sub(r"\s+", " ", str(entry.get("link") or "").strip())
+        if ok and raw_link.startswith(("http://", "https://")):
+            link_str = raw_link
+        else:
+            link_str = "N/A"
+        blocks.append(f"{idx}. {platform_name}\nStatus: {status_str}\nLink: {link_str}")
+
+    return "\n\n".join(blocks)
+
+
+def send_publish_run_summary(
+    channel_name: str,
+    results: list[dict[str, object]],
+    *,
+    disable_web_page_preview: bool = True,
+) -> bool:
+    """Send ONE consolidated Telegram summary for a channel publish run (plus stdout + Step Summary)."""
+    if not results:
+        return False
+
+    message = format_publish_run_summary(channel_name, results)
+    print(message)
+
+    summary_path = os.getenv("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        try:
+            with Path(summary_path).open("a", encoding="utf-8") as fh:
+                fh.write(f"## Publish Run Summary ({channel_name})\n\n```\n{message}\n```\n\n")
+        except Exception:
+            pass
+
+    return send_telegram_message(
+        message,
+        disable_web_page_preview=disable_web_page_preview,
+        add_prefix=False,
+    )
+
