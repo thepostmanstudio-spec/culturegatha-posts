@@ -5,7 +5,10 @@
   "page_lock": {
     "instagram_user_id": "41012951211653476",
     "instagram_username": "culturegatha",
-    "composio_account": "culturegatha"
+    "composio_account": "culturegatha",
+    "facebook_page_id": "1532219553310911",
+    "facebook_page_name": "Culture Gatha",
+    "fb_composio_account": "facebook_fare-varied"
   },
   "items": [
     {
@@ -17,7 +20,8 @@
       "topic": "पाचोऱ्याजवळच्या दिघीच्या देवी मंदिरावरचं दगडी कोरीव काम",
       "type": "image",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/p1.png"
@@ -35,7 +39,8 @@
       "topic": "धुळ्याचं सोनगीर • तांबे-पितळेचे कारागीर, किल्ला आणि जुने जलसाठे",
       "type": "carousel",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/carousel/slide_1.png",
@@ -60,7 +65,8 @@
       "voice_id": "a5gXotWlqK9kvnjESTr2",
       "type": "reel",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/reel.mp4"
@@ -81,7 +87,8 @@
       "topic": "NEW REEL — मालेगाव भुईकोट",
       "type": "story",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-02/story.png"

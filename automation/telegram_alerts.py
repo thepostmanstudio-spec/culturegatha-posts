@@ -146,7 +146,13 @@ _ALLOWED_HANDLES = frozenset(
 
 def _find_page_lock_violation(doc: dict[str, Any], date_str: str) -> str:
     """Return a clear error string if publish.json targets any account other than @culturegatha."""
-    from automation.config import FORBIDDEN_FB_PAGE_IDS, FORBIDDEN_IG_USER_IDS, LOCKED_IG_USER_ID
+    from automation.config import (
+        FORBIDDEN_FB_PAGE_IDS,
+        FORBIDDEN_IG_USER_IDS,
+        LOCKED_FB_PAGE_ID,
+        LOCKED_FB_PAGE_NAME,
+        LOCKED_IG_USER_ID,
+    )
 
     lock = doc.get("page_lock") or {}
     ig_uid = str(lock.get("instagram_user_id") or "").strip()
@@ -156,10 +162,10 @@ def _find_page_lock_violation(doc: dict[str, Any], date_str: str) -> str:
             f"PAGE LOCK VIOLATION in posts/culturegatha/{date_str}/publish.json: "
             f"expected IG={LOCKED_IG_USER_ID} (@{LOCKED_IG_USERNAME}), got {lock}"
         )
-    if fb_pid and fb_pid in FORBIDDEN_FB_PAGE_IDS:
+    if fb_pid and (fb_pid in FORBIDDEN_FB_PAGE_IDS or fb_pid != LOCKED_FB_PAGE_ID):
         return (
             f"PAGE LOCK VIOLATION in posts/culturegatha/{date_str}/publish.json: "
-            f"Facebook publishing is disabled for @{LOCKED_IG_USERNAME} (got facebook_page_id={fb_pid!r})"
+            f"expected FB={LOCKED_FB_PAGE_ID} ({LOCKED_FB_PAGE_NAME}), got facebook_page_id={fb_pid!r}"
         )
     for key in ("handle", "account", "page_key", "brand", "ig_username"):
         val = str(doc.get(key) or "").strip()
@@ -246,8 +252,10 @@ def collect_upcoming_schedule(
                     "handle": f"@{LOCKED_IG_USERNAME}",
                     "topic": extract_item_topic(item),
                     "status": status,
+                    "networks": list(item.get("networks") or ["instagram"]),
                     "missing_files": missing_files,
                     "permalink": str((item.get("permalinks") or {}).get("instagram") or ""),
+                    "permalinks": dict(item.get("permalinks") or {}),
                     "last_error": item.get("last_error"),
                 }
             )
@@ -316,12 +324,18 @@ def build_daily_reminder_message(
                         f"{date_str} {it['slot']} IST ({it['id']}): {', '.join(it['missing_files'])}"
                     )
 
+            _net_codes = {"instagram": "IG", "facebook": "FB"}
+            nets = "/".join(_net_codes.get(str(n).lower(), str(n).upper()[:2]) for n in (it.get("networks") or ["instagram"]))
             line = (
-                f"  {icon} {it['slot']} IST | {it['handle']} | {it['id']} ({it['type']}) — "
+                f"  {icon} {it['slot']} IST | {it['handle']} ({nets}) | {it['id']} ({it['type']}) — "
                 f"{it['topic']} [{it['status']}] | {asset_note}"
             )
-            if it["status"] == "published" and it["permalink"]:
-                line += f"\n     🔗 {it['permalink']}"
+            if it["status"] == "published":
+                plinks = it.get("permalinks") or {}
+                if plinks.get("instagram"):
+                    line += f"\n     1. Instagram: {plinks['instagram']}"
+                if plinks.get("facebook"):
+                    line += f"\n     2. Facebook: {plinks['facebook']}"
             lines.append(line)
 
     if missing_asset_alerts:

@@ -22,6 +22,9 @@ from PIL import Image
 from automation.config import (
     BRANDS_DIR,
     IST,
+    LOCKED_FB_COMPOSIO_ACCOUNT,
+    LOCKED_FB_PAGE_ID,
+    LOCKED_FB_PAGE_NAME,
     LOCKED_IG_COMPOSIO_ACCOUNT,
     LOCKED_IG_USER_ID,
     LOCKED_IG_USERNAME,
@@ -533,7 +536,7 @@ def build_calendar_day(
         "voice_name": voice_name,
         "voice_id": voice_id,
         "type": "reel",
-        "networks": ["instagram"],
+        "networks": ["instagram", "facebook"],
         "media": [raw_github_url(f"posts/culturegatha/{date_str}/reel.mp4")],
         "cover": raw_github_url(f"posts/culturegatha/{date_str}/reel_cover.png"),
         "cover_offset_ms": 1000,
@@ -550,7 +553,7 @@ def build_calendar_day(
         "category": "reel_promo_story",
         "topic": f"NEW REEL — {reel_cfg['hook_hero']}",
         "type": "story",
-        "networks": ["instagram"],
+        "networks": ["instagram", "facebook"],
         "media": [raw_github_url(f"posts/culturegatha/{date_str}/story.png")],
         "caption": "",
         "ai_generated": False,
@@ -569,7 +572,7 @@ def build_calendar_day(
             "category": "static_post",
             "topic": str(static_cfg["concept"]),
             "type": "image",
-            "networks": ["instagram"],
+            "networks": ["instagram", "facebook"],
             "media": [raw_github_url(f"posts/culturegatha/{date_str}/p1.png")],
             "caption": clean_caption(str(static_cfg["caption"])),
             "ai_generated": False,
@@ -583,7 +586,7 @@ def build_calendar_day(
             "category": "carousel_5_slide",
             "topic": str(car_cfg["concept"]),
             "type": "carousel",
-            "networks": ["instagram"],
+            "networks": ["instagram", "facebook"],
             "media": [raw_github_url(f"posts/culturegatha/{date_str}/carousel/slide_{i}.png") for i in range(1, 6)],
             "caption": clean_caption(str(car_cfg["caption"])),
             "ai_generated": False,
@@ -606,12 +609,15 @@ def build_calendar_day(
         "timezone": "Asia/Kolkata",
         "rule": (
             "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, "
-            "19:00 Reel, 20:30 Story) and posts every item whose status is 'planned'. 'hold' = do not post."
+            "19:00 Reel, 20:30 Story) and posts every item whose status is 'planned' to Instagram + Facebook. 'hold' = do not post."
         ),
         "page_lock": {
             "instagram_user_id": LOCKED_IG_USER_ID,
             "instagram_username": LOCKED_IG_USERNAME,
             "composio_account": LOCKED_IG_COMPOSIO_ACCOUNT,
+            "facebook_page_id": LOCKED_FB_PAGE_ID,
+            "facebook_page_name": LOCKED_FB_PAGE_NAME,
+            "fb_composio_account": LOCKED_FB_COMPOSIO_ACCOUNT,
         },
         "items": final_items,
     }
@@ -622,7 +628,7 @@ def build_calendar_day(
     st_im = Image.open(story_out)
     guide = f"""# Culture Gatha Daily Kit — {date_str} ({entry.get('weekday', '')})
 
-Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USER_ID}`) · **Master Style:** Top-Center Logo + LOOK 3 WORD JUMP + PiP Frosted-Pill Gold Subtitles + Bold Heritage Gold CTA{' + Jan 1+ 18-20 Shot Cinema Standard (Approval-Gated)' if cinema_mode else ''}.
+Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USER_ID}`) + Facebook **`{LOCKED_FB_PAGE_NAME}`** (`fb_page_id: {LOCKED_FB_PAGE_ID}`) · **Master Style:** Top-Center Logo + LOOK 3 WORD JUMP + PiP Frosted-Pill Gold Subtitles + Bold Heritage Gold CTA{' + Jan 1+ 18-20 Shot Cinema Standard (Approval-Gated)' if cinema_mode else ''}.
 
 | Time (IST) | Slot | Format | Status | Topic |
 |---|---|---|---|---|

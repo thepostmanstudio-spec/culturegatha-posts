@@ -27,7 +27,8 @@ TELEGRAM_ALERT_PREFIX = "[CULTUREGATHA]"
 REPO_SLUG = os.getenv("GITHUB_REPOSITORY", "thepostmanstudio-spec/culturegatha-posts")
 REPO_BRANCH = os.getenv("CULTUREGATHA_BRANCH", os.getenv("IMPACTSTORY_BRANCH", "main"))
 
-# Hard page lock: strictly @culturegatha Instagram ONLY (NEVER target @theimpactstory from this project)
+# Hard page lock: strictly @culturegatha Instagram + Culture Gatha Facebook Page ONLY
+# (NEVER target @theimpactstory or The Impact Story FB Page 1537359822783407 from this project)
 LOCKED_IG_USER_ID = "41012951211653476"
 LOCKED_IG_USERNAME = "culturegatha"
 DEFAULT_IG_COMPOSIO_ACCOUNT = "culturegatha"
@@ -38,14 +39,18 @@ LOCKED_IG_COMPOSIO_ACCOUNT = (
     if (not _raw_ig_composio_account or _raw_ig_composio_account in DEPRECATED_IG_COMPOSIO_ACCOUNTS)
     else _raw_ig_composio_account
 )
-LOCKED_FB_PAGE_ID = ""  # Instagram-only project — Facebook publishing disabled
-LOCKED_FB_PAGE_NAME = ""
+LOCKED_FB_PAGE_ID = "1532219553310911"
+LOCKED_FB_PAGE_NAME = "Culture Gatha"
+DEFAULT_FB_COMPOSIO_ACCOUNT = "facebook_fare-varied"
+_raw_fb_composio_account = os.getenv("COMPOSIO_FB_ACCOUNT_ID_CULTUREGATHA", "").strip()
+LOCKED_FB_COMPOSIO_ACCOUNT = _raw_fb_composio_account or DEFAULT_FB_COMPOSIO_ACCOUNT
 
 # Explicit forbidden targets — raises immediately if anything attempts to target @theimpactstory
 FORBIDDEN_IG_USER_IDS = frozenset({"30356690913932651"})
 FORBIDDEN_IG_USERNAMES = frozenset({"theimpactstory", "impact"})
 FORBIDDEN_IG_COMPOSIO_ACCOUNTS = frozenset({"instagram_furred-loined", "theimpactstory"})
 FORBIDDEN_FB_PAGE_IDS = frozenset({"1537359822783407"})
+FORBIDDEN_FB_COMPOSIO_ACCOUNTS = frozenset({"facebook_seege-cork", "the impact story page"})
 
 
 def assert_culturegatha_target(
@@ -53,6 +58,8 @@ def assert_culturegatha_target(
     ig_user_id: str | None = None,
     ig_username: str | None = None,
     ig_account: str | None = None,
+    fb_page_id: str | None = None,
+    fb_account: str | None = None,
     brand_name: str | None = None,
 ) -> None:
     """Hard safety lock: fail closed if any caller tries to target @theimpactstory or any non-@culturegatha page."""
@@ -76,6 +83,20 @@ def assert_culturegatha_target(
             raise ValueError(
                 f"ACCOUNT LOCK VIOLATION: project is strictly locked to Composio account "
                 f"{LOCKED_IG_COMPOSIO_ACCOUNT!r} (@{LOCKED_IG_USERNAME}); refusing {acct!r}."
+            )
+    if fb_page_id is not None:
+        fpid = str(fb_page_id).strip()
+        if fpid in FORBIDDEN_FB_PAGE_IDS or (fpid and fpid != LOCKED_FB_PAGE_ID):
+            raise ValueError(
+                f"ACCOUNT LOCK VIOLATION: Facebook is strictly locked to {LOCKED_FB_PAGE_NAME} "
+                f"({LOCKED_FB_PAGE_ID}); refusing fb_page_id={fpid!r}."
+            )
+    if fb_account is not None:
+        facct = str(fb_account).strip()
+        if facct.lower() in FORBIDDEN_FB_COMPOSIO_ACCOUNTS:
+            raise ValueError(
+                f"ACCOUNT LOCK VIOLATION: refusing forbidden Facebook Composio account {facct!r} "
+                f"(locked to {LOCKED_FB_COMPOSIO_ACCOUNT!r} / {LOCKED_FB_PAGE_NAME} {LOCKED_FB_PAGE_ID})."
             )
     if brand_name is not None:
         b = str(brand_name).strip().lstrip("@").lower()

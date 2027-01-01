@@ -5,7 +5,10 @@
   "page_lock": {
     "instagram_user_id": "41012951211653476",
     "instagram_username": "culturegatha",
-    "composio_account": "culturegatha"
+    "composio_account": "culturegatha",
+    "facebook_page_id": "1532219553310911",
+    "facebook_page_name": "Culture Gatha",
+    "fb_composio_account": "facebook_fare-varied"
   },
   "items": [
     {
@@ -17,7 +20,8 @@
       "topic": "घांगळी • वारली समाजाच्या तंतुवाद्याची ओळख",
       "type": "image",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/p1.png"
@@ -35,7 +39,8 @@
       "topic": "वारली चित्र कसं वाचायचं? मातीची भिंत, पांढऱ्या रेषा आणि रोजचं जगणं",
       "type": "carousel",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/carousel/slide_1.png",
@@ -60,7 +65,8 @@
       "voice_id": "a5gXotWlqK9kvnjESTr2",
       "type": "reel",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/reel.mp4"
@@ -81,7 +87,8 @@
       "topic": "NEW REEL — तारपा नृत्य",
       "type": "story",
       "networks": [
-        "instagram"
+        "instagram",
+        "facebook"
       ],
       "media": [
         "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-04/story.png"

@@ -1,13 +1,14 @@
-"""Hourly auto-publisher strictly locked to @culturegatha (Instagram ONLY).
+"""Hourly auto-publisher strictly locked to @culturegatha (Instagram + Culture Gatha Facebook Page).
 
 Supports two publishing backends (auto-selected by environment):
-1. Composio Connect MCP (COMPOSIO_CONSUMER_KEY + COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA) — recommended.
-2. Direct Meta Graph API (META_ACCESS_TOKEN) — optional fallback.
+1. Composio Connect MCP (COMPOSIO_CONSUMER_KEY + COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA + COMPOSIO_FB_ACCOUNT_ID_CULTUREGATHA) — recommended.
+2. Direct Meta Graph API (META_ACCESS_TOKEN + META_PAGE_ACCESS_TOKEN) — optional fallback.
 
 Hard project lock:
-- PAGE LOCK: ONLY publishes to IG user 41012951211653476 (@culturegatha, Composio culturegatha).
-- NEVER targets @theimpactstory or any Facebook Page from this project.
-- Verifies target IG username and ID before posting.
+- IG LOCK: ONLY publishes to IG user 41012951211653476 (@culturegatha, Composio `culturegatha`).
+- FB LOCK: ONLY publishes to Facebook Page 1532219553310911 (Culture Gatha, Composio `facebook_fare-varied`).
+- NEVER targets @theimpactstory or The Impact Story Facebook Page (1537359822783407 / facebook_seege-cork).
+- Verifies target IG username/ID and FB Page ID/name before posting.
 - Runs dynamically against posts/culturegatha/<date>/publish.json slot times.
 """
 from __future__ import annotations
@@ -23,7 +24,11 @@ from typing import Any
 import requests
 
 from automation.config import (
+    FORBIDDEN_FB_PAGE_IDS,
     IST,
+    LOCKED_FB_COMPOSIO_ACCOUNT,
+    LOCKED_FB_PAGE_ID,
+    LOCKED_FB_PAGE_NAME,
     LOCKED_IG_COMPOSIO_ACCOUNT,
     LOCKED_IG_USER_ID,
     LOCKED_IG_USERNAME,
@@ -47,7 +52,7 @@ class MetaGraphError(RuntimeError):
 
 
 class ComposioPublisher:
-    """Publishes strictly to @culturegatha Instagram via Composio Connect MCP."""
+    """Publishes strictly to @culturegatha Instagram and Culture Gatha Facebook Page via Composio Connect MCP."""
 
     def __init__(
         self,
@@ -57,6 +62,8 @@ class ComposioPublisher:
         ig_user_id: str | None = None,
         ig_username: str | None = None,
         ig_account: str | None = None,
+        fb_page_id: str | None = None,
+        fb_account: str | None = None,
     ):
         if not consumer_key:
             raise MetaGraphError("Missing COMPOSIO_CONSUMER_KEY environment variable.")
@@ -65,13 +72,17 @@ class ComposioPublisher:
             LOCKED_IG_USERNAME if ig_username is None else ig_username.strip().lstrip("@")
         ).lower()
         resolved_account = (ig_account or "").strip() or LOCKED_IG_COMPOSIO_ACCOUNT
+        resolved_fb_page_id = LOCKED_FB_PAGE_ID if fb_page_id is None else fb_page_id.strip()
+        resolved_fb_account = (fb_account or "").strip() or LOCKED_FB_COMPOSIO_ACCOUNT
 
-        # Fail closed if anything attempts to target @theimpactstory or any non-@culturegatha account
+        # Fail closed if anything attempts to target @theimpactstory or any non-Culture Gatha account/page
         try:
             assert_culturegatha_target(
                 ig_user_id=resolved_uid or LOCKED_IG_USER_ID,
                 ig_username=resolved_uname or LOCKED_IG_USERNAME,
                 ig_account=resolved_account,
+                fb_page_id=resolved_fb_page_id or LOCKED_FB_PAGE_ID,
+                fb_account=resolved_fb_account,
             )
         except ValueError as exc:
             raise MetaGraphError(str(exc)) from exc
@@ -80,6 +91,9 @@ class ComposioPublisher:
         self.ig_user_id = LOCKED_IG_USER_ID
         self.ig_username = LOCKED_IG_USERNAME
         self.ig_account = LOCKED_IG_COMPOSIO_ACCOUNT
+        self.fb_page_id = LOCKED_FB_PAGE_ID
+        self.fb_page_name = LOCKED_FB_PAGE_NAME
+        self.fb_account = resolved_fb_account
         self.session = requests.Session()
         self.session.headers.update(
             {
@@ -156,11 +170,34 @@ class ComposioPublisher:
             return {"raw": joined}
 
     def _exec_tool(self, tool_slug: str, arguments: dict[str, Any], timeout_s: int = 180) -> dict[str, Any]:
-        if tool_slug.startswith("FACEBOOK_"):
-            raise MetaGraphError("Facebook publishing is disabled: this project is locked to Instagram @culturegatha only.")
         tool_entry: dict[str, Any] = {"tool_slug": tool_slug, "arguments": arguments}
-        if self.ig_account and tool_slug.startswith("INSTAGRAM_"):
-            tool_entry["account"] = self.ig_account
+        if tool_slug.startswith("INSTAGRAM_"):
+            try:
+                assert_culturegatha_target(ig_account=self.ig_account)
+            except ValueError as exc:
+                raise MetaGraphError(str(exc)) from exc
+            if self.ig_account:
+                tool_entry["account"] = self.ig_account
+        elif tool_slug.startswith("FACEBOOK_"):
+            try:
+                assert_culturegatha_target(fb_account=self.fb_account)
+            except ValueError as exc:
+                raise MetaGraphError(str(exc)) from exc
+            read_only_global = {"FACEBOOK_LIST_MANAGED_PAGES", "FACEBOOK_GET_CURRENT_USER"}
+            if "page_id" in arguments or tool_slug not in read_only_global:
+                target_pid = str(arguments.get("page_id") or "").strip()
+                if target_pid != LOCKED_FB_PAGE_ID:
+                    raise MetaGraphError(
+                        f"FACEBOOK PAGE LOCK VIOLATION on {tool_slug}: strictly locked to "
+                        f"{LOCKED_FB_PAGE_NAME} ({LOCKED_FB_PAGE_ID}); refusing page_id={target_pid!r}."
+                    )
+                try:
+                    assert_culturegatha_target(fb_page_id=target_pid)
+                except ValueError as exc:
+                    raise MetaGraphError(str(exc)) from exc
+            if self.fb_account:
+                tool_entry["account"] = self.fb_account
+
         payload = self._mcp_call(
             "COMPOSIO_MULTI_EXECUTE_TOOL",
             {
@@ -199,9 +236,37 @@ class ComposioPublisher:
         if username != LOCKED_IG_USERNAME:
             raise MetaGraphError(f"PAGE LOCK VIOLATION: expected IG @{LOCKED_IG_USERNAME}, got @{username}")
 
+    def verify_fb_page_lock(self) -> None:
+        """Hard safety check: confirm Composio Facebook connection manages Culture Gatha (1532219553310911)."""
+        assert_culturegatha_target(
+            fb_page_id=self.fb_page_id,
+            fb_account=self.fb_account,
+        )
+        page_details = self._exec_tool(
+            "FACEBOOK_GET_PAGE_DETAILS",
+            {"page_id": LOCKED_FB_PAGE_ID},
+        )
+        resolved_pid = str(page_details.get("id") or "").strip()
+        resolved_name = str(page_details.get("name") or "").strip()
+        if resolved_pid != LOCKED_FB_PAGE_ID or "culture gatha" not in resolved_name.lower():
+            raise MetaGraphError(
+                f"FB PAGE LOCK VIOLATION: expected {LOCKED_FB_PAGE_NAME} ({LOCKED_FB_PAGE_ID}), "
+                f"got id={resolved_pid!r}, name={resolved_name!r}"
+            )
+
+        pages_resp = self._exec_tool("FACEBOOK_LIST_MANAGED_PAGES", {"limit": 100})
+        pages = pages_resp.get("data") or []
+        matched = [p for p in pages if str(p.get("id") or "").strip() == LOCKED_FB_PAGE_ID]
+        if not matched:
+            found = [(p.get("id"), p.get("name")) for p in pages]
+            raise MetaGraphError(
+                f"FB PAGE LOCK VIOLATION: {LOCKED_FB_PAGE_NAME} ({LOCKED_FB_PAGE_ID}) not found in managed pages: {found}"
+            )
+
     def verify_page_lock(self) -> None:
-        """Hard safety check: confirm connection resolves strictly to @culturegatha Instagram."""
+        """Hard safety check: confirm connections resolve strictly to @culturegatha IG + Culture Gatha FB Page."""
         self.verify_ig_page_lock()
+        self.verify_fb_page_lock()
 
     def _fetch_ig_permalink(self, media_id: str, fallback: str = "") -> str:
         try:
@@ -307,12 +372,76 @@ class ComposioPublisher:
                 },
             )
             mid = self._ig_publish_container(c["id"], max_wait_s=90)
-            return mid, "story (no permalink)"
+            return mid, f"https://www.instagram.com/stories/{LOCKED_IG_USERNAME}/"
 
         raise MetaGraphError(f"Unsupported Instagram item type: {itype}")
 
     def publish_facebook(self, item: dict[str, Any]) -> tuple[str, str]:
-        raise MetaGraphError("Facebook publishing is disabled: this project is locked to Instagram @culturegatha only.")
+        assert_culturegatha_target(fb_page_id=self.fb_page_id, fb_account=self.fb_account)
+        itype = item["type"]
+        media: list[str] = item["media"]
+        caption: str = item.get("caption", "")
+
+        if itype == "image":
+            res = self._exec_tool(
+                "FACEBOOK_CREATE_PHOTO_POST",
+                {
+                    "page_id": LOCKED_FB_PAGE_ID,
+                    "url": media[0],
+                    "message": caption,
+                    "published": True,
+                },
+            )
+            pid = str(res.get("post_id") or res.get("id") or "").strip()
+            if not pid:
+                raise MetaGraphError(f"FB photo post did not return a post id: {res}")
+            return pid, f"https://www.facebook.com/{pid}"
+
+        if itype == "carousel":
+            res = self._exec_tool(
+                "FACEBOOK_CREATE_MULTI_PHOTO_POST",
+                {
+                    "page_id": LOCKED_FB_PAGE_ID,
+                    "photo_urls": media,
+                    "message": caption,
+                },
+                timeout_s=180,
+            )
+            pid = str(res.get("post_id") or res.get("id") or "").strip()
+            if not pid:
+                raise MetaGraphError(f"FB multi-photo post did not return a post id: {res}")
+            return pid, f"https://www.facebook.com/{pid}"
+
+        if itype == "reel":
+            res = self._exec_tool(
+                "FACEBOOK_PUBLISH_PAGE_REEL",
+                {
+                    "page_id": LOCKED_FB_PAGE_ID,
+                    "file_url": media[0],
+                    "description": caption,
+                    "video_state": "PUBLISHED",
+                    "is_ai_generated": False,
+                },
+                timeout_s=240,
+            )
+            vid = str(res.get("video_id") or res.get("id") or res.get("post_id") or "").strip()
+            if not vid:
+                raise MetaGraphError(f"FB reel publish did not return a video id: {res}")
+            return vid, f"https://www.facebook.com/reel/{vid}/"
+
+        if itype == "story":
+            up = self._exec_tool(
+                "FACEBOOK_CREATE_PHOTO_POST",
+                {"page_id": LOCKED_FB_PAGE_ID, "url": media[0], "published": False},
+            )
+            st = self._exec_tool(
+                "FACEBOOK_PUBLISH_PAGE_PHOTO_STORY",
+                {"page_id": LOCKED_FB_PAGE_ID, "photo_id": str(up["id"])},
+            )
+            sid = str(st.get("post_id") or st.get("id") or up["id"])
+            return sid, f"https://www.facebook.com/stories/{LOCKED_FB_PAGE_ID}/"
+
+        raise MetaGraphError(f"Unsupported Facebook item type: {itype}")
 
 
 class MetaPublisher:
@@ -354,9 +483,19 @@ class MetaPublisher:
         if username and username != LOCKED_IG_USERNAME:
             raise MetaGraphError(f"PAGE LOCK VIOLATION: expected IG @{LOCKED_IG_USERNAME}, got @{username}")
 
+    def verify_fb_page_lock(self) -> None:
+        """Hard safety check: confirm page token resolves strictly to Culture Gatha (1532219553310911)."""
+        fb_info = self._request("GET", LOCKED_FB_PAGE_ID, self.fb_token, params={"fields": "id,name"})
+        if str(fb_info.get("id")) != LOCKED_FB_PAGE_ID:
+            raise MetaGraphError(f"FB PAGE LOCK VIOLATION: expected FB id {LOCKED_FB_PAGE_ID}, got {fb_info}")
+        name = str(fb_info.get("name", "")).strip()
+        if name and "culture gatha" not in name.lower():
+            raise MetaGraphError(f"FB PAGE LOCK VIOLATION: expected {LOCKED_FB_PAGE_NAME}, got {name!r}")
+
     def verify_page_lock(self) -> None:
-        """Hard safety check: confirm token resolves strictly to @culturegatha Instagram."""
+        """Hard safety check: confirm tokens resolve strictly to @culturegatha IG + Culture Gatha FB Page."""
         self.verify_ig_page_lock()
+        self.verify_fb_page_lock()
 
     def _wait_ig_container(self, creation_id: str, timeout_s: int = 180) -> None:
         deadline = time.time() + timeout_s
@@ -439,12 +578,60 @@ class MetaPublisher:
             cid = c["id"]
             self._wait_ig_container(cid, timeout_s=90)
             pub = self._request("POST", f"{LOCKED_IG_USER_ID}/media_publish", self.ig_token, data={"creation_id": cid})
-            return pub["id"], "story (no permalink)"
+            return pub["id"], f"https://www.instagram.com/stories/{LOCKED_IG_USERNAME}/"
 
         raise MetaGraphError(f"Unsupported Instagram item type: {itype}")
 
     def publish_facebook(self, item: dict[str, Any]) -> tuple[str, str]:
-        raise MetaGraphError("Facebook publishing is disabled: this project is locked to Instagram @culturegatha only.")
+        assert_culturegatha_target(fb_page_id=LOCKED_FB_PAGE_ID)
+        itype = item["type"]
+        media: list[str] = item["media"]
+        caption: str = item.get("caption", "")
+
+        if itype == "image":
+            res = self._request(
+                "POST", f"{LOCKED_FB_PAGE_ID}/photos", self.fb_token,
+                data={"url": media[0], "caption": caption, "published": "true"},
+            )
+            pid = str(res.get("post_id") or res.get("id"))
+            return pid, f"https://www.facebook.com/{pid}"
+
+        if itype == "carousel":
+            fbids: list[str] = []
+            for url in media:
+                up = self._request(
+                    "POST", f"{LOCKED_FB_PAGE_ID}/photos", self.fb_token,
+                    data={"url": url, "published": "false"},
+                )
+                fbids.append(str(up["id"]))
+            feed_data: dict[str, Any] = {"message": caption}
+            for i, fbid in enumerate(fbids):
+                feed_data[f"attached_media[{i}]"] = json.dumps({"media_fbid": fbid})
+            res = self._request("POST", f"{LOCKED_FB_PAGE_ID}/feed", self.fb_token, data=feed_data)
+            pid = str(res["id"])
+            return pid, f"https://www.facebook.com/{pid}"
+
+        if itype == "reel":
+            res = self._request(
+                "POST", f"{LOCKED_FB_PAGE_ID}/videos", self.fb_token,
+                data={"file_url": media[0], "description": caption, "published": "true"},
+            )
+            vid = str(res["id"])
+            return vid, f"https://www.facebook.com/{LOCKED_FB_PAGE_ID}/videos/{vid}/"
+
+        if itype == "story":
+            up = self._request(
+                "POST", f"{LOCKED_FB_PAGE_ID}/photos", self.fb_token,
+                data={"url": media[0], "published": "false"},
+            )
+            st = self._request(
+                "POST", f"{LOCKED_FB_PAGE_ID}/photo_stories", self.fb_token,
+                data={"photo_id": str(up["id"])},
+            )
+            sid = str(st.get("post_id") or st.get("id") or up["id"])
+            return sid, f"https://www.facebook.com/stories/{LOCKED_FB_PAGE_ID}/"
+
+        raise MetaGraphError(f"Unsupported Facebook item type: {itype}")
 
 
 def check_media_urls(urls: list[str], retries: int = 4) -> list[str]:
@@ -551,14 +738,23 @@ def run_publisher(
         setattr(err, "_telegram_alerted", True)
         raise err from exc
 
-    # Strict @culturegatha-only page lock validation on publish.json itself
+    # Strict @culturegatha IG + Culture Gatha FB page lock validation on publish.json itself
     lock = doc.get("page_lock") or {}
     lock_ig_id = str(lock.get("instagram_user_id") or "").strip()
     lock_ig_user = str(lock.get("instagram_username") or LOCKED_IG_USERNAME).strip().lstrip("@").lower()
-    if lock_ig_id != LOCKED_IG_USER_ID or lock_ig_user != LOCKED_IG_USERNAME:
+    lock_fb_id = str(lock.get("facebook_page_id") or "").strip()
+    lock_fb_acct = str(lock.get("fb_composio_account") or "").strip()
+    fb_lock_invalid = bool(lock_fb_id and (lock_fb_id != LOCKED_FB_PAGE_ID or lock_fb_id in FORBIDDEN_FB_PAGE_IDS))
+    try:
+        if lock_fb_acct:
+            assert_culturegatha_target(fb_account=lock_fb_acct)
+    except ValueError:
+        fb_lock_invalid = True
+
+    if lock_ig_id != LOCKED_IG_USER_ID or lock_ig_user != LOCKED_IG_USERNAME or fb_lock_invalid:
         err = MetaGraphError(
             f"PAGE LOCK MISMATCH in {pub_file}: project is strictly locked to @{LOCKED_IG_USERNAME} "
-            f"(IG={LOCKED_IG_USER_ID}), got {lock}"
+            f"(IG={LOCKED_IG_USER_ID}) + {LOCKED_FB_PAGE_NAME} (FB={LOCKED_FB_PAGE_ID}), got {lock}"
         )
         send_failure_alert(
             f"Page lock ({target_date.isoformat()})",
@@ -590,7 +786,13 @@ def run_publisher(
             publisher.verify_page_lock()
         except Exception as exc:
             print(f"Auth/page-lock failed for {channel_name}: {exc}")
-            results_acc.append({"platform": "instagram", "ok": False, "link": "N/A"})
+            due_nets: list[str] = []
+            for it in due_items:
+                for n in (it.get("networks") or ["instagram", "facebook"]):
+                    if n in ("instagram", "facebook") and n not in due_nets:
+                        due_nets.append(n)
+            for net in (due_nets or ["instagram", "facebook"]):
+                results_acc.append({"platform": net, "ok": False, "link": "N/A"})
             if owns_results and results_acc:
                 send_publish_run_summary(channel_name, results_acc)
             setattr(exc, "_telegram_alerted", True)
@@ -607,8 +809,13 @@ def run_publisher(
         if item.get("cover"):
             urls.append(item["cover"])
 
-        # Strictly Instagram @culturegatha only (never Facebook)
-        networks = [n for n in (item.get("networks") or ["instagram"]) if n == "instagram"]
+        # Strictly @culturegatha Instagram + Culture Gatha Facebook Page (1532219553310911)
+        networks = [
+            n for n in (item.get("networks") or ["instagram", "facebook"])
+            if n in ("instagram", "facebook")
+        ]
+        if not networks:
+            networks = ["instagram", "facebook"]
 
         missing = check_media_urls(urls)
         if missing:
@@ -619,9 +826,13 @@ def run_publisher(
             continue
 
         if dry_run:
+            net_labels = ", ".join(
+                f"Instagram @{LOCKED_IG_USERNAME}" if n == "instagram" else f"Facebook {LOCKED_FB_PAGE_NAME} ({LOCKED_FB_PAGE_ID})"
+                for n in networks
+            )
             print(
                 f"[DRY-RUN] Would publish {item_id} ({item['slot']} {item_type} — {topic}) "
-                f"to @culturegatha Instagram using {len(urls)} reachable media URL(s)."
+                f"to [{net_labels}] using {len(urls)} reachable media URL(s)."
             )
             continue
 
@@ -632,9 +843,16 @@ def run_publisher(
 
         for net in networks:
             if net in post_ids:
-                continue  # already published on an earlier retry
+                # Already published on an earlier retry — preserve in consolidated summary with its live link
+                results_acc.append({"platform": net, "ok": True, "link": str(permalinks.get(net) or "N/A")})
+                continue
             try:
-                pid, link = publisher.publish_instagram(item)
+                if net == "instagram":
+                    pid, link = publisher.publish_instagram(item)
+                elif net == "facebook":
+                    pid, link = publisher.publish_facebook(item)
+                else:
+                    continue
                 post_ids[net] = pid
                 permalinks[net] = link
                 changed = True
@@ -677,7 +895,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Auto-publish due @culturegatha items from publish.json")
     parser.add_argument("--date", help="Date YYYY-MM-DD (default: today IST)")
     parser.add_argument("--dry-run", action="store_true", help="Check schedule, page_lock, and media URLs without posting")
-    parser.add_argument("--check-auth", action="store_true", help="Verify live @culturegatha IG page lock via configured backend and exit")
+    parser.add_argument("--check-auth", action="store_true", help="Verify live @culturegatha IG + FB page lock via configured backend and exit")
     parser.add_argument("--backend", choices=["auto", "composio", "meta"], default="auto", help="Publishing backend")
     parser.add_argument("--item", help="Force-publish a single item id (e.g. p1, reel, story)")
     parser.add_argument("--ignore-clock", action="store_true", help="Publish all 'planned' items regardless of IST clock")
@@ -691,7 +909,8 @@ def main() -> None:
             pub.verify_page_lock()
             print(
                 f"OK ({type(pub).__name__}): verified IG @{LOCKED_IG_USERNAME} ({LOCKED_IG_USER_ID}, "
-                f"account={LOCKED_IG_COMPOSIO_ACCOUNT})."
+                f"account={LOCKED_IG_COMPOSIO_ACCOUNT}) + FB {LOCKED_FB_PAGE_NAME} ({LOCKED_FB_PAGE_ID}, "
+                f"account={LOCKED_FB_COMPOSIO_ACCOUNT})."
             )
             return
 

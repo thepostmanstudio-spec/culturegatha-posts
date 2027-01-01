@@ -108,6 +108,7 @@ jobs:
           LUMA_API_KEY: ${{ secrets.LUMA_API_KEY }}
           COMPOSIO_CONSUMER_KEY: ${{ secrets.COMPOSIO_CONSUMER_KEY }}
           COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA: ${{ secrets.COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA || 'culturegatha' }}
+          COMPOSIO_FB_ACCOUNT_ID_CULTUREGATHA: ${{ secrets.COMPOSIO_FB_ACCOUNT_ID_CULTUREGATHA || 'facebook_fare-varied' }}
           INPUT_MESSAGE: ${{ inputs.message }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           VOICE_FILE_ID: ${{ inputs.voice_file_id }}

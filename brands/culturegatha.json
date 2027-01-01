@@ -9,12 +9,16 @@
   "telegram_alert_prefix": "[CULTUREGATHA]",
   "publish_config": {
     "locked_account_only": true,
-    "networks": ["instagram"],
+    "networks": ["instagram", "facebook"],
     "instagram_user_id": "41012951211653476",
     "instagram_username": "culturegatha",
     "composio_account_id_env": "COMPOSIO_IG_ACCOUNT_ID_CULTUREGATHA",
     "composio_account_id": "culturegatha",
-    "facebook_enabled": false
+    "facebook_enabled": true,
+    "facebook_page_id": "1532219553310911",
+    "facebook_page_name": "Culture Gatha",
+    "composio_fb_account_id_env": "COMPOSIO_FB_ACCOUNT_ID_CULTUREGATHA",
+    "composio_fb_account_id": "facebook_fare-varied"
   },
   "brand_assets": {
     "dir": "assets/culturegatha",
