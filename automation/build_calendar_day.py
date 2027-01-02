@@ -628,7 +628,7 @@ def build_calendar_day(
     st_im = Image.open(story_out)
     guide = f"""# Culture Gatha Daily Kit — {date_str} ({entry.get('weekday', '')})
 
-Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USER_ID}`) + Facebook **`{LOCKED_FB_PAGE_NAME}`** (`fb_page_id: {LOCKED_FB_PAGE_ID}`) · **Master Style:** Top-Center Logo + LOOK 3 WORD JUMP + PiP Frosted-Pill Gold Subtitles + Bold Heritage Gold CTA{' + Jan 1+ 18-20 Shot Cinema Standard (Approval-Gated)' if cinema_mode else ''}.
+Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: {LOCKED_IG_USER_ID}`) + Facebook **`{LOCKED_FB_PAGE_NAME}`** (`fb_page_id: {LOCKED_FB_PAGE_ID}`) · **Master Style:** Royal Heritage v2 (Velvet Maroon + Glowing Medallion + Embossed Metallic Gold `Mukta-ExtraBold` + Painted Heritage Art + Fort CTA End Card) + PiP Frosted-Pill Gold Reel Subtitles{' + Jan 1+ 18-20 Shot Cinema Standard (Approval-Gated)' if cinema_mode else ''}.
 
 | Time (IST) | Slot | Format | Status | Topic |
 |---|---|---|---|---|

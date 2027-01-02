@@ -1,7 +1,7 @@
 {
   "date": "2027-01-03",
   "timezone": "Asia/Kolkata",
-  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned'. 'hold' = do not post.",
+  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned' to Instagram + Facebook. 'hold' = do not post.",
   "page_lock": {
     "instagram_user_id": "41012951211653476",
     "instagram_username": "culturegatha",

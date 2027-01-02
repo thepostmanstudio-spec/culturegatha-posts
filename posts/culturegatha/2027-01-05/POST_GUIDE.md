@@ -1,6 +1,6 @@
 # Culture Gatha Daily Kit — 2027-01-05 (Tuesday)
 
-Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: 41012951211653476`) + Facebook **`Culture Gatha`** (`fb_page_id: 1532219553310911`) · **Master Style:** Top-Center Logo + LOOK 3 WORD JUMP + PiP Frosted-Pill Gold Subtitles + Bold Heritage Gold CTA.
+Locked exclusively to Instagram **`@culturegatha`** (`ig_user_id: 41012951211653476`) + Facebook **`Culture Gatha`** (`fb_page_id: 1532219553310911`) · **Master Style:** Royal Heritage v2 (Velvet Maroon + Glowing Medallion + Embossed Metallic Gold `Mukta-ExtraBold` + Painted Heritage Art + Fort CTA End Card) + PiP Frosted-Pill Gold Reel Subtitles.
 
 | Time (IST) | Slot | Format | Status | Topic |
 |---|---|---|---|---|

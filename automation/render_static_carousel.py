@@ -1,161 +1,263 @@
-"""Unified '@culturegatha' Static Post, Reel Cover, Story & Carousel Renderer.
+"""Unified '@culturegatha' Royal Heritage v2 Renderer (Static Post, 5-Slide Carousel, Reel Cover & Story).
 
-Matches the locked '@culturegatha' Reel Master Style 1-to-1:
-- Official locked Culture Gatha circular logo centered prominently at the top (Top-Center)
-- LOOK 3 (WORD JUMP) typographic hierarchy: Noto Serif lead-in + massive bold white Sans hero + Marigold Gold accent
-- Sleek translucent smoky-charcoal frosted PiP pills (exact match to Reel subtitles)
-- Bold Heritage CTA End Slide (centered warm-halo official logo + large gold-accented question + ornamental divider + Follow pill)
+Locked Culture Gatha Royal Heritage Design System (v2):
+- Deep velvet royal maroon header (#28040A -> warm crimson radial halo #6A111E + subtle micro-grain)
+  melting seamlessly into rich painted cinematic Maharashtra heritage artwork below
+- Official locked Culture Gatha circular medallion (`assets/culturegatha/culturegatha_logo.png`) centered
+  at top with warm amber-gold halo + crisp antique-gold metallic double rim
+- Delicate antique-gold corner filigree brackets + tapered gold series/step eyebrow
+- Massive embossed 3-stop metallic gold Devanagari display typography (`Mukta-ExtraBold`, HarfBuzz/raqm)
+  with crisp dark-espresso outline and soft 3D drop shadow
+- Razor-sharp warm-white `Mukta-Bold` subtitles & story copy (zero overlap, dynamic curtain melt)
+- Slide 5 Royal CTA End Card: glowing medallion + metallic gold question + ornate gold filigree divider
+  + crisp white CTA + gold Like/Comment/Share/Save icons + painted Maratha fort rampart footer
+- Clean whisper-subtle bottom editorial signature (`संस्कृतीचा अभिमान, परंपरेचा सन्मान ! • @culturegatha`)
 
 Produces:
 - Static Feed Post (`1080x1350`, 4:5) -> `p1.png`
-- Reel Cover (`1080x1920`, 9:16 with 1080x1350 grid-safe composition) -> `reel_cover.png`
-- Story (`1080x1920`, 9:16) -> `story.png`
 - Multi-Slide Carousel (`1080x1350` x 5 slides) -> `carousel/slide_1.png` .. `slide_5.png`
+- Reel Cover (`1080x1920`, 9:16 with 1080x1350 grid-safe center) -> `reel_cover.png`
+- Story (`1080x1920`, 9:16) -> `story.png`
 """
 from __future__ import annotations
 
 import argparse
+import math
+import re
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-from automation.config import MEDIA_DIR, POSTS_DIR, REPO_ROOT
-from automation.hook_titles import (
-    _build_local_hook_scrim,
-    _render_text_layer,
-    compute_zero_overlap_centers,
-    render_adaptive_hook_layers,
-)
-from automation.render_signature_reel import (
-    FONT_DEVA_BOLD,
-    FONT_DEVA_REG,
-    FONT_LATIN_BOLD,
-    _load_circular_logo,
-)
+from automation.config import FONTS_DIR, LOGOS_DIR, MEDIA_DIR, POSTS_DIR, REPO_ROOT
 
-FONT_SERIF_REG = "/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Regular.ttf"
+# Primary locked Devanagari display fonts bundled in engine/fonts/ (fallback to system Noto Bold)
+_SYS_DEVA_BOLD = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+_SYS_DEVA_REG = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 
 
-def _cover_crop(img: Image.Image, target_w: int, target_h: int, focus_y: float = 0.5) -> Image.Image:
-    im = img.convert("RGB")
-    src_ratio = im.width / im.height
-    dst_ratio = target_w / target_h
-    if src_ratio > dst_ratio:
-        new_h = target_h
-        new_w = int(round(new_h * src_ratio))
-    else:
-        new_w = target_w
-        new_h = int(round(new_w / src_ratio))
-    resized = im.resize((new_w, new_h), Image.Resampling.LANCZOS)
-    x0 = (new_w - target_w) // 2
-    y0 = int(round((new_h - target_h) * max(0.0, min(1.0, focus_y))))
-    y0 = max(0, min(new_h - target_h, y0))
-    return resized.crop((x0, y0, x0 + target_w, y0 + target_h)).convert("RGBA")
+def _pick_font(preferred: Path, fallback: str) -> str:
+    return str(preferred) if preferred.is_file() else fallback
 
 
-def _apply_cinema_scrim(
-    canvas: Image.Image,
-    *,
-    top_frac: float = 0.28,
-    top_alpha: int = 135,
-    bot_frac: float = 0.44,
-    bot_alpha: int = 215,
-) -> Image.Image:
+FONT_HERO = _pick_font(FONTS_DIR / "Mukta-ExtraBold.ttf", _SYS_DEVA_BOLD)
+FONT_SUB = _pick_font(FONTS_DIR / "Mukta-Bold.ttf", _SYS_DEVA_BOLD)
+FONT_EYEBROW = _pick_font(FONTS_DIR / "Mukta-SemiBold.ttf", _SYS_DEVA_REG)
+FONT_LATIN_MED = _pick_font(FONTS_DIR / "Poppins-Medium.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+FONT_LATIN_BOLD = _pick_font(FONTS_DIR / "Poppins-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+
+LOGO_PATH = LOGOS_DIR / "culturegatha_logo.png"
+FORT_FOOTER_PATH = LOGOS_DIR / "heritage_fort_footer.jpg"
+
+BRAND_TAGLINE = "संस्कृतीचा अभिमान, परंपरेचा सन्मान !"
+BRAND_HANDLE = "@culturegatha"
+
+_DEVANAGARI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
+
+
+# ---------------------------------------------------------------------------
+# Core Visual Primitives
+# ---------------------------------------------------------------------------
+
+def _load_royal_medallion_logo(diameter: int) -> Image.Image:
+    """Load official locked Culture Gatha circular logo with crisp antique-gold metallic double rim."""
+    src = Image.open(LOGO_PATH).convert("RGBA")
+    alpha = np.array(src.split()[-1])
+    ys, xs = np.where(alpha > 15)
+    if len(xs) > 0 and len(ys) > 0:
+        src = src.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+
+    ss = diameter * 2
+    logo_ss = src.resize((ss, ss), Image.Resampling.LANCZOS)
+
+    mask = Image.new("L", (ss, ss), 0)
+    ImageDraw.Draw(mask).ellipse((6, 6, ss - 7, ss - 7), fill=255)
+    clipped = Image.new("RGBA", (ss, ss), (0, 0, 0, 0))
+    clipped.paste(logo_ss, (0, 0), mask)
+
+    dr = ImageDraw.Draw(clipped)
+    dr.ellipse((4, 4, ss - 5, ss - 5), outline=(245, 202, 92, 242), width=6)
+    dr.ellipse((11, 11, ss - 12, ss - 12), outline=(120, 26, 20, 145), width=2)
+    return clipped.resize((diameter, diameter), Image.Resampling.LANCZOS)
+
+
+def _place_royal_medallion(canvas: Image.Image, *, diameter: int, y_top: int) -> Image.Image:
+    """Place glowing official Culture Gatha circular medallion centered at y_top."""
     w, h = canvas.size
-    arr = np.zeros((h, w, 4), dtype=np.uint8)
-    arr[:, :, 0] = 10
-    arr[:, :, 1] = 6
-    arr[:, :, 2] = 6
-
-    top_h = int(h * top_frac)
-    if top_h > 0:
-        yt = np.linspace(1.0, 0.0, top_h)[:, None]
-        arr[:top_h, :, 3] = np.maximum(arr[:top_h, :, 3], (np.power(yt, 1.6) * top_alpha).astype(np.uint8))
-
-    bot_start = int(h * (1.0 - bot_frac))
-    if bot_start < h:
-        yb = np.linspace(0.0, 1.0, h - bot_start)[:, None]
-        arr[bot_start:, :, 3] = np.maximum(arr[bot_start:, :, 3], (np.power(yb, 1.45) * bot_alpha).astype(np.uint8))
-
-    return Image.alpha_composite(canvas, Image.fromarray(arr, mode="RGBA"))
-
-
-def _place_top_center_logo(canvas: Image.Image, diameter: int, y_top: int) -> Image.Image:
-    w, h = canvas.size
-    logo = _load_circular_logo(diameter)
     lx = (w - diameter) // 2
+
+    halo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(halo).ellipse(
+        (lx - 28, y_top - 28, lx + diameter + 28, y_top + diameter + 28),
+        fill=(246, 184, 54, 96),
+    )
+    halo = halo.filter(ImageFilter.GaussianBlur(radius=36))
+    out = Image.alpha_composite(canvas, halo)
+
     sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).ellipse((lx + 2, y_top + 6, lx + diameter + 2, y_top + diameter + 6), fill=(0, 0, 0, 160))
-    sh = sh.filter(ImageFilter.GaussianBlur(radius=12))
-    out = Image.alpha_composite(canvas, sh)
-    out.alpha_composite(logo, (lx, y_top))
+    ImageDraw.Draw(sh).ellipse(
+        (lx + 2, y_top + 8, lx + diameter + 2, y_top + diameter + 8),
+        fill=(0, 0, 0, 165),
+    )
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=14))
+    out = Image.alpha_composite(out, sh)
+
+    out.alpha_composite(_load_royal_medallion_logo(diameter), (lx, y_top))
     return out
 
 
-def _draw_frosted_pill(
-    canvas: Image.Image,
-    text: str,
-    center_y: int,
-    *,
-    font_size: int = 30,
-    text_fill: tuple[int, int, int, int] = (249, 209, 66, 255),
-    latin_suffix: str = "",
-) -> Image.Image:
+def _draw_royal_corner_brackets(canvas: Image.Image, *, inset: int = 28, top_arm: int = 54, bot_arm: int = 36) -> Image.Image:
+    """Overlay delicate antique-gold royal filigree corner brackets."""
     w, h = canvas.size
-    f_deva = ImageFont.truetype(FONT_DEVA_BOLD, font_size)
-    f_lat = ImageFont.truetype(FONT_LATIN_BOLD, font_size - 2)
-    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-    b1 = dummy.textbbox((0, 0), text, font=f_deva)
-    w1, h1 = b1[2] - b1[0], b1[3] - b1[1]
-    gap = 14 if latin_suffix else 0
-    if latin_suffix:
-        b2 = dummy.textbbox((0, 0), latin_suffix, font=f_lat)
-        w2, h2 = b2[2] - b2[0], b2[3] - b2[1]
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(layer)
+    gold_line = (242, 198, 92, 120)
+    gold_inner = (242, 198, 92, 65)
+    gold_dot = (249, 209, 98, 185)
+
+    # Top-left
+    dr.line([(inset, inset + top_arm), (inset, inset), (inset + top_arm, inset)], fill=gold_line, width=2)
+    dr.line([(inset + 8, inset + top_arm - 14), (inset + 8, inset + 8), (inset + top_arm - 14, inset + 8)], fill=gold_inner, width=1)
+    dr.ellipse((inset + 5, inset + 5, inset + 11, inset + 11), fill=gold_dot)
+
+    # Top-right
+    dr.line([(w - inset - top_arm, inset), (w - inset, inset), (w - inset, inset + top_arm)], fill=gold_line, width=2)
+    dr.line([(w - inset - top_arm + 14, inset + 8), (w - inset - 8, inset + 8), (w - inset - 8, inset + top_arm - 14)], fill=gold_inner, width=1)
+    dr.ellipse((w - inset - 11, inset + 5, w - inset - 5, inset + 11), fill=gold_dot)
+
+    # Bottom-left & bottom-right
+    dr.line([(inset, h - inset - bot_arm), (inset, h - inset), (inset + bot_arm, h - inset)], fill=(242, 198, 92, 95), width=2)
+    dr.line([(w - inset - bot_arm, h - inset), (w - inset, h - inset), (w - inset, h - inset - bot_arm)], fill=(242, 198, 92, 95), width=2)
+
+    return Image.alpha_composite(canvas, layer)
+
+
+def _place_artwork_lower_stage(
+    bg_image: Path,
+    w: int,
+    h: int,
+    *,
+    crop_bias: float = 0.68,
+    min_top_y: int = 0,
+) -> Image.Image:
+    """Scale artwork cleanly to canvas width with rich warm color polish for seamless maroon blend."""
+    art = Image.open(bg_image).convert("RGB")
+    art = ImageEnhance.Color(art).enhance(1.07)
+    art = ImageEnhance.Contrast(art).enhance(1.05)
+
+    avail_h = h - min_top_y
+    scale = max(w / art.width, avail_h / art.height)
+    # If portrait artwork already spans >=80% of canvas height at width=w, prefer full-width framing to avoid cropping subjects
+    if art.height * (w / art.width) >= avail_h * 0.78:
+        new_w = w
+        new_h = int(round(art.height * (w / art.width)))
     else:
-        b2 = (0, 0, 0, 0)
-        w2, h2 = 0, 0
+        new_w = int(round(art.width * scale))
+        new_h = int(round(art.height * scale))
 
-    pad_x, pad_y = 32, 16
-    pw = w1 + gap + w2 + pad_x * 2
-    ph = max(h1, h2) + pad_y * 2
-    px0, py0 = (w - pw) // 2, center_y - ph // 2
-    px1, py1 = px0 + pw, py0 + ph
+    resized = art.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    x0 = max(0, (new_w - w) // 2)
 
-    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((px0, py0 + 4, px1, py1 + 4), radius=20, fill=(0, 0, 0, 110))
-    sh = sh.filter(ImageFilter.GaussianBlur(radius=10))
-    out = Image.alpha_composite(canvas, sh)
-    dr = ImageDraw.Draw(out)
-    dr.rounded_rectangle((px0, py0, px1, py1), radius=20, fill=(36, 36, 38, 192), outline=(255, 255, 255, 34), width=1)
+    base = Image.new("RGBA", (w, h), (42, 4, 10, 255))
+    if new_h <= avail_h:
+        # Anchor artwork cleanly to bottom of canvas
+        y_paste = h - new_h
+        base.paste(resized.crop((x0, 0, x0 + w, new_h)).convert("RGBA"), (0, y_paste))
+    else:
+        overflow = new_h - avail_h
+        crop_y = int(round(overflow * max(0.0, min(1.0, crop_bias))))
+        crop_y = max(0, min(overflow, crop_y))
+        base.paste(resized.crop((x0, crop_y, x0 + w, crop_y + avail_h)).convert("RGBA"), (0, min_top_y))
+    return base
 
-    tx = px0 + pad_x
-    ty1 = py0 + (ph - h1) // 2 - b1[1]
-    dr.text((tx - b1[0], ty1 + 2), text, font=f_deva, fill=(0, 0, 0, 120))
-    dr.text((tx - b1[0], ty1), text, font=f_deva, fill=text_fill)
-    if latin_suffix:
-        ty2 = py0 + (ph - h2) // 2 - b2[1]
-        dr.text((tx + w1 + gap - b2[0], ty2 + 2), latin_suffix, font=f_lat, fill=(0, 0, 0, 120))
-        dr.text((tx + w1 + gap - b2[0], ty2), latin_suffix, font=f_lat, fill=(255, 255, 255, 245))
-    return out
 
+def _build_royal_maroon_curtain(
+    w: int,
+    h: int,
+    *,
+    y_solid: float,
+    y_clear: float,
+    glow_cy: float = 295.0,
+    glow_ry: float = 370.0,
+    bot_fade_start: float | None = None,
+    bot_max_alpha: float = 205.0,
+    full_solid: bool = False,
+) -> Image.Image:
+    """Create velvet deep royal maroon top curtain with crimson radial aura, subtle grain, and silky cosine melt."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+
+    dx = (xx - w * 0.5) / (w * 0.58)
+    dy = (yy - glow_cy) / glow_ry
+    rad = np.clip(1.0 - np.sqrt(dx * dx + dy * dy), 0.0, 1.0) ** 1.65
+
+    r_ch = 40.0 + rad * 66.0
+    g_ch = 4.0 + rad * 13.0
+    b_ch = 10.0 + rad * 18.0
+
+    rng = np.random.default_rng(42)
+    grain = rng.normal(0.0, 1.6, size=(h, w)).astype(np.float32)
+    r_ch = np.clip(r_ch + grain, 0, 255)
+    g_ch = np.clip(g_ch + grain * 0.5, 0, 255)
+    b_ch = np.clip(b_ch + grain * 0.5, 0, 255)
+
+    curtain = np.zeros((h, w, 4), dtype=np.uint8)
+    curtain[:, :, 0] = r_ch.astype(np.uint8)
+    curtain[:, :, 1] = g_ch.astype(np.uint8)
+    curtain[:, :, 2] = b_ch.astype(np.uint8)
+
+    if full_solid:
+        curtain[:, :, 3] = 255
+        return Image.fromarray(curtain, mode="RGBA")
+
+    t_fade = np.clip((yy - y_solid) / max(1.0, (y_clear - y_solid)), 0.0, 1.0)
+    alpha_top = np.power(0.5 * (1.0 + np.cos(np.pi * t_fade)), 1.15) * 255.0
+
+    if bot_fade_start is not None and bot_max_alpha > 0:
+        t_bot = np.clip((yy - bot_fade_start) / max(1.0, (h - bot_fade_start)), 0.0, 1.0)
+        alpha_bot = (t_bot ** 1.65) * bot_max_alpha
+        alpha = np.maximum(alpha_top, alpha_bot)
+    else:
+        alpha = alpha_top
+
+    curtain[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
+    return Image.fromarray(curtain, mode="RGBA")
+
+
+# ---------------------------------------------------------------------------
+# Typography Helpers (HarfBuzz / raqm Marathi-safe)
+# ---------------------------------------------------------------------------
 
 def _wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
-    lines, cur = [], ""
-    for wd in text.split():
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    cur = ""
+    for wd in words:
         cand = f"{cur} {wd}".strip()
-        if draw.textlength(cand, font=font) <= max_w or not cur:
+        bb = draw.textbbox((0, 0), cand, font=font)
+        if (bb[2] - bb[0]) <= max_w or not cur:
             cur = cand
         else:
             lines.append(cur)
             cur = wd
     if cur:
         lines.append(cur)
+
+    # Avoid awkward single-word orphan on the last line when rebalancing keeps lines <= max_w
+    if len(lines) >= 2 and len(lines[-1].split()) == 1:
+        prev_words = lines[-2].split()
+        if len(prev_words) >= 3:
+            cand_last = f"{prev_words[-1]} {lines[-1]}"
+            bb_last = draw.textbbox((0, 0), cand_last, font=font)
+            if (bb_last[2] - bb_last[0]) <= max_w:
+                lines[-2] = " ".join(prev_words[:-1])
+                lines[-1] = cand_last
     return lines
 
 
-def _fit_font(font_path: str, text: str, start_sz: int, max_w: int, min_sz: int = 30) -> ImageFont.FreeTypeFont:
+def _fit_single_line(font_path: str, text: str, start_sz: int, max_w: int, min_sz: int = 28) -> ImageFont.FreeTypeFont:
     dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
     sz = start_sz
     while sz > min_sz:
@@ -163,9 +265,394 @@ def _fit_font(font_path: str, text: str, start_sz: int, max_w: int, min_sz: int 
         bb = dummy.textbbox((0, 0), text, font=f)
         if (bb[2] - bb[0]) <= max_w:
             return f
-        sz -= 4
+        sz -= 2
     return ImageFont.truetype(font_path, min_sz)
 
+
+def _fit_wrapped_lines(
+    font_path: str,
+    text: str,
+    *,
+    start_sz: int,
+    min_sz: int,
+    max_w: int,
+    max_lines: int = 2,
+) -> tuple[ImageFont.FreeTypeFont, list[str]]:
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    sz = start_sz
+    while sz >= min_sz:
+        f = ImageFont.truetype(font_path, sz)
+        lines = _wrap_lines(dummy, text, f, max_w)
+        widest = max((dummy.textbbox((0, 0), ln, font=f)[2] - dummy.textbbox((0, 0), ln, font=f)[0]) for ln in lines) if lines else 0
+        if len(lines) <= max_lines and widest <= max_w:
+            return f, lines
+        sz -= 2
+    f = ImageFont.truetype(font_path, min_sz)
+    return f, _wrap_lines(dummy, text, f, max_w)
+
+
+def _render_gold_embossed_line(
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    *,
+    stroke_width: int = 6,
+    stroke_color: tuple[int, int, int, int] = (24, 5, 4, 255),
+    grad_top: tuple[int, int, int] = (255, 242, 144),
+    grad_mid: tuple[int, int, int] = (249, 193, 36),
+    grad_bot: tuple[int, int, int] = (224, 138, 12),
+    shadow_offset: tuple[int, int] = (0, 8),
+    shadow_blur: int = 12,
+    shadow_alpha: int = 190,
+) -> tuple[Image.Image, int]:
+    """Render a single Devanagari line with vertical metallic gold gradient, crisp dark stroke, and 3D drop shadow.
+
+    Returns `(rgba_image, content_height_px)` so callers can stack multiple lines cleanly without padding drift.
+    """
+    pad = max(34, stroke_width * 4 + shadow_blur * 2)
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    bb = dummy.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
+    content_h = bb[3] - bb[1]
+    tw = (bb[2] - bb[0]) + pad * 2
+    th = content_h + pad * 2
+    ox = pad - bb[0]
+    oy = pad - bb[1]
+
+    sh = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text(
+        (ox + shadow_offset[0], oy + shadow_offset[1]),
+        text,
+        font=font,
+        fill=(0, 0, 0, shadow_alpha),
+        stroke_width=stroke_width,
+        stroke_fill=(0, 0, 0, shadow_alpha),
+    )
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=shadow_blur))
+
+    outline = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    ImageDraw.Draw(outline).text(
+        (ox, oy),
+        text,
+        font=font,
+        fill=stroke_color,
+        stroke_width=stroke_width,
+        stroke_fill=stroke_color,
+    )
+
+    fill_mask = Image.new("L", (tw, th), 0)
+    ImageDraw.Draw(fill_mask).text((ox, oy), text, font=font, fill=255)
+
+    m_arr = np.array(fill_mask)
+    ys = np.where(m_arr > 20)[0]
+    y0, y1 = (int(ys.min()), int(ys.max())) if len(ys) > 0 else (0, th - 1)
+    span = max(1, y1 - y0)
+
+    yy = np.clip((np.arange(th, dtype=np.float32) - y0) / span, 0.0, 1.0)
+    rgb = np.zeros((th, tw, 3), dtype=np.uint8)
+    top_arr = np.array(grad_top, dtype=np.float32)
+    mid_arr = np.array(grad_mid, dtype=np.float32)
+    bot_arr = np.array(grad_bot, dtype=np.float32)
+
+    low_mask = yy <= 0.48
+    t1 = np.clip(yy / 0.48, 0.0, 1.0)[:, None]
+    t2 = np.clip((yy - 0.48) / 0.52, 0.0, 1.0)[:, None]
+    col_1d = np.where(
+        low_mask[:, None],
+        top_arr * (1.0 - t1) + mid_arr * t1,
+        mid_arr * (1.0 - t2) + bot_arr * t2,
+    )
+    rgb[:, :, :] = np.clip(col_1d[:, None, :], 0, 255).astype(np.uint8)
+
+    grad_img = Image.fromarray(rgb, mode="RGB").convert("RGBA")
+    grad_img.putalpha(fill_mask)
+
+    out = Image.alpha_composite(sh, outline)
+    out = Image.alpha_composite(out, grad_img)
+    return out, content_h
+
+
+def _render_crisp_text_line(
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    *,
+    fill: tuple[int, int, int, int] = (255, 252, 245, 255),
+    shadow_offset: tuple[int, int] = (0, 4),
+    shadow_blur: int = 7,
+    shadow_alpha: int = 195,
+) -> tuple[Image.Image, int]:
+    pad = 26
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    bb = dummy.textbbox((0, 0), text, font=font)
+    content_h = bb[3] - bb[1]
+    tw = (bb[2] - bb[0]) + pad * 2
+    th = content_h + pad * 2
+    ox = pad - bb[0]
+    oy = pad - bb[1]
+
+    sh = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((ox + shadow_offset[0], oy + shadow_offset[1]), text, font=font, fill=(0, 0, 0, shadow_alpha))
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=shadow_blur))
+
+    fg = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    ImageDraw.Draw(fg).text((ox, oy), text, font=font, fill=fill)
+    return Image.alpha_composite(sh, fg), content_h
+
+
+def _draw_tapered_eyebrow(canvas: Image.Image, text: str, center_y: int, *, font_size: int = 25, max_w: int = 760) -> Image.Image:
+    """Draw antique-gold series/step eyebrow flanked by tapered gold hairlines and diamond stops."""
+    clean = (text or "").strip()
+    if not clean:
+        return canvas
+    w, _ = canvas.size
+    f_eye = _fit_single_line(FONT_EYEBROW, clean, start_sz=font_size, max_w=max_w, min_sz=19)
+    dr = ImageDraw.Draw(canvas)
+    ebb = dr.textbbox((0, 0), clean, font=f_eye)
+    ew = ebb[2] - ebb[0]
+    ex = (w - ew) // 2
+    line_len = min(88, max(32, (w - ew - 160) // 2))
+    gap = 20
+    mid_y = center_y + 2
+
+    if line_len >= 28:
+        for i in range(line_len):
+            a = int(185 * (i / line_len))
+            dr.line([(ex - gap - line_len + i, mid_y), (ex - gap - line_len + i + 1, mid_y)], fill=(244, 202, 102, a), width=2)
+        for i in range(line_len):
+            a = int(185 * (1.0 - i / line_len))
+            dr.line([(ex + ew + gap + i, mid_y), (ex + ew + gap + i + 1, mid_y)], fill=(244, 202, 102, a), width=2)
+        for dx_c in (ex - gap - 4, ex + ew + gap + 4):
+            dr.polygon([(dx_c, mid_y - 4), (dx_c + 4, mid_y), (dx_c, mid_y + 4), (dx_c - 4, mid_y)], fill=(249, 209, 98, 225))
+
+    eye_img, _ = _render_crisp_text_line(
+        clean,
+        f_eye,
+        fill=(246, 214, 134, 245),
+        shadow_offset=(0, 2),
+        shadow_blur=4,
+        shadow_alpha=155,
+    )
+    canvas.alpha_composite(eye_img, ((w - eye_img.width) // 2, center_y - eye_img.height // 2))
+    return canvas
+
+
+def _draw_footer_signature(
+    canvas: Image.Image,
+    *,
+    left_text: str = BRAND_TAGLINE,
+    right_handle: str = BRAND_HANDLE,
+    center_y: int | None = None,
+) -> Image.Image:
+    """Draw whisper-clean editorial bottom signature (Devanagari tagline + Poppins handle, zero bulky pill)."""
+    w, h = canvas.size
+    fy = (h - 50) if center_y is None else center_y
+    f_deva = ImageFont.truetype(FONT_EYEBROW, 23)
+    f_lat = ImageFont.truetype(FONT_LATIN_MED, 20)
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+
+    part1 = (left_text or "").strip()
+    sep = "   •   " if (part1 and right_handle) else ""
+    part2 = (right_handle or "").strip()
+
+    b1 = dummy.textbbox((0, 0), part1, font=f_deva) if part1 else (0, 0, 0, 0)
+    bs = dummy.textbbox((0, 0), sep, font=f_deva) if sep else (0, 0, 0, 0)
+    b2 = dummy.textbbox((0, 0), part2, font=f_lat) if part2 else (0, 0, 0, 0)
+
+    w1, h1 = b1[2] - b1[0], b1[3] - b1[1]
+    ws = bs[2] - bs[0]
+    w2, h2 = b2[2] - b2[0], b2[3] - b2[1]
+    tot_w = w1 + ws + w2
+    fx = (w - tot_w) // 2
+
+    y1 = fy - h1 // 2 - b1[1]
+    y2 = fy - h2 // 2 - b2[1] - 1
+
+    sh_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    fsh = ImageDraw.Draw(sh_layer)
+    if part1:
+        fsh.text((fx - b1[0], y1 + 2), part1, font=f_deva, fill=(0, 0, 0, 225))
+    if sep:
+        fsh.text((fx + w1 - bs[0], y1 + 2), sep, font=f_deva, fill=(0, 0, 0, 225))
+    if part2:
+        fsh.text((fx + w1 + ws - b2[0], y2 + 2), part2, font=f_lat, fill=(0, 0, 0, 225))
+    sh_layer = sh_layer.filter(ImageFilter.GaussianBlur(radius=4))
+    out = Image.alpha_composite(canvas, sh_layer)
+
+    dr = ImageDraw.Draw(out)
+    if part1:
+        dr.text((fx - b1[0], y1), part1, font=f_deva, fill=(250, 228, 174, 242))
+    if sep:
+        dr.text((fx + w1 - bs[0], y1), sep, font=f_deva, fill=(246, 198, 92, 220))
+    if part2:
+        dr.text((fx + w1 + ws - b2[0], y2), part2, font=f_lat, fill=(255, 250, 240, 238))
+    return out
+
+
+def _draw_ornate_gold_divider(canvas: Image.Image, center_y: int, half_w: int = 290) -> Image.Image:
+    """Draw symmetric antique-gold ornamental filigree divider (for Slide 5 CTA end card)."""
+    w, h = canvas.size
+    cx = w // 2
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(layer)
+
+    # Tapered horizontal wings
+    wing_gap = 64
+    wing_len = half_w - wing_gap
+    for i in range(wing_len):
+        t = i / max(1, wing_len)
+        a = int(225 * (t ** 1.15))
+        dr.line([(cx - half_w + i, center_y), (cx - half_w + i + 1, center_y)], fill=(238, 193, 94, a), width=3)
+        dr.line([(cx + half_w - i, center_y), (cx + half_w - i - 1, center_y)], fill=(238, 193, 94, a), width=3)
+
+    # Twin dots flanking central motif
+    for dx in (-52, 52):
+        dr.ellipse((cx + dx - 4, center_y - 4, cx + dx + 4, center_y + 4), fill=(246, 206, 108, 240))
+
+    # Central lotus-diamond royal filigree motif
+    dr.polygon(
+        [(cx, center_y - 16), (cx + 12, center_y), (cx, center_y + 16), (cx - 12, center_y)],
+        fill=(238, 190, 84, 245),
+        outline=(255, 236, 162, 255),
+    )
+    dr.polygon(
+        [(cx, center_y - 7), (cx + 6, center_y), (cx, center_y + 7), (cx - 6, center_y)],
+        fill=(72, 12, 18, 255),
+    )
+    # Graceful curved side petals
+    for sgn in (-1, 1):
+        pts_top = [(cx + sgn * 14, center_y - 2), (cx + sgn * 28, center_y - 12), (cx + sgn * 40, center_y - 3)]
+        pts_bot = [(cx + sgn * 14, center_y + 2), (cx + sgn * 28, center_y + 12), (cx + sgn * 40, center_y + 3)]
+        dr.line(pts_top, fill=(244, 202, 102, 230), width=3, joint="curve")
+        dr.line(pts_bot, fill=(244, 202, 102, 230), width=3, joint="curve")
+        dr.ellipse((cx + sgn * 32 - 3, center_y - 3, cx + sgn * 32 + 3, center_y + 3), fill=(249, 214, 122, 235))
+
+    return Image.alpha_composite(canvas, layer)
+
+
+def _draw_gold_social_icons_row(canvas: Image.Image, center_y: int) -> Image.Image:
+    """Draw supersampled antique-gold Instagram action icons (Heart, Comment, Share, Save) like Reference #7."""
+    w, h = canvas.size
+    ss = 3
+    row_w, row_h = 340, 76
+    img = Image.new("RGBA", (row_w * ss, row_h * ss), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    gold = (224, 182, 92, 245)
+
+    cy = (row_h * ss) // 2
+    xs = [46 * ss, 126 * ss, 208 * ss, 290 * ss]
+
+    # 1. Heart icon
+    hx = xs[0]
+    r = 12 * ss
+    dr.ellipse((hx - 2 * r + 2 * ss, cy - r - 4 * ss, hx + 2 * ss, cy + r - 4 * ss), fill=gold)
+    dr.ellipse((hx - 2 * ss, cy - r - 4 * ss, hx + 2 * r - 2 * ss, cy + r - 4 * ss), fill=gold)
+    dr.polygon([(hx - 2 * r + 3 * ss, cy - 1 * ss), (hx + 2 * r - 3 * ss, cy - 1 * ss), (hx, cy + 20 * ss)], fill=gold)
+
+    # 2. Comment speech bubble
+    cx2 = xs[1]
+    br = 20 * ss
+    dr.ellipse((cx2 - br, cy - br, cx2 + br, cy + br), fill=gold)
+    dr.polygon([(cx2 + 6 * ss, cy + 12 * ss), (cx2 + 21 * ss, cy + 22 * ss), (cx2 + 17 * ss, cy + 4 * ss)], fill=gold)
+
+    # 3. Paper-plane Share icon
+    sx = xs[2]
+    dr.polygon(
+        [(sx - 21 * ss, cy - 14 * ss), (sx + 22 * ss, cy - 14 * ss), (sx + 2 * ss, cy + 22 * ss), (sx - 4 * ss, cy + 2 * ss)],
+        fill=gold,
+    )
+    dr.line([(sx - 4 * ss, cy + 2 * ss), (sx + 18 * ss, cy - 12 * ss)], fill=(48, 6, 12, 255), width=4 * ss)
+
+    # 4. Bookmark Save icon
+    bx = xs[3]
+    dr.polygon(
+        [
+            (bx - 16 * ss, cy - 20 * ss),
+            (bx + 16 * ss, cy - 20 * ss),
+            (bx + 16 * ss, cy + 21 * ss),
+            (bx, cy + 8 * ss),
+            (bx - 16 * ss, cy + 21 * ss),
+        ],
+        fill=gold,
+    )
+
+    icons = img.resize((row_w, row_h), Image.Resampling.LANCZOS)
+    canvas.alpha_composite(icons, ((w - row_w) // 2, center_y - row_h // 2))
+    return canvas
+
+
+def _compose_hero_and_sub_block(
+    canvas: Image.Image,
+    *,
+    hero_title: str,
+    subtitle: str,
+    start_y: int,
+    hero_start_sz: int = 96,
+    hero_min_sz: int = 60,
+    hero_max_lines: int = 2,
+    sub_start_sz: int = 41,
+    sub_min_sz: int = 28,
+    sub_max_lines: int = 2,
+    max_w: int = 950,
+    hero_gap: int = 12,
+    sub_gap: int = 10,
+    block_gap: int = 24,
+) -> tuple[Image.Image, int]:
+    """Stack embossed metallic-gold hero line(s) + crisp warm-white subtitle line(s), returning `(canvas, bottom_y)`."""
+    w, _ = canvas.size
+
+    # Prefer 1 commanding line if hero fits at >=72px; otherwise wrap cleanly into 2 balanced lines
+    f_hero_1 = _fit_single_line(FONT_HERO, hero_title, start_sz=hero_start_sz, max_w=max_w, min_sz=70)
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    bb1 = dummy.textbbox((0, 0), hero_title, font=f_hero_1)
+    if (bb1[2] - bb1[0]) <= max_w:
+        f_hero, hero_lines = f_hero_1, [hero_title]
+    else:
+        f_hero, hero_lines = _fit_wrapped_lines(
+            FONT_HERO,
+            hero_title,
+            start_sz=min(hero_start_sz - 6, 86),
+            min_sz=hero_min_sz,
+            max_w=max_w,
+            max_lines=hero_max_lines,
+        )
+
+    cur_y = start_y
+    for ln in hero_lines:
+        img_ln, ch = _render_gold_embossed_line(ln, f_hero, stroke_width=6)
+        cy = cur_y + ch // 2
+        canvas.alpha_composite(img_ln, ((w - img_ln.width) // 2, cy - img_ln.height // 2))
+        cur_y += ch + hero_gap
+
+    cur_y = cur_y - hero_gap + block_gap
+
+    clean_sub = (subtitle or "").strip()
+    if clean_sub:
+        f_sub, sub_lines = _fit_wrapped_lines(
+            FONT_SUB,
+            clean_sub,
+            start_sz=sub_start_sz,
+            min_sz=sub_min_sz,
+            max_w=max_w - 20,
+            max_lines=sub_max_lines,
+        )
+        for ln in sub_lines:
+            img_ln, ch = _render_crisp_text_line(
+                ln,
+                f_sub,
+                fill=(255, 252, 245, 255),
+                shadow_offset=(0, 4),
+                shadow_blur=8,
+                shadow_alpha=215,
+            )
+            cy = cur_y + ch // 2
+            canvas.alpha_composite(img_ln, ((w - img_ln.width) // 2, cy - img_ln.height // 2))
+            cur_y += ch + sub_gap
+        cur_y -= sub_gap
+
+    return canvas, cur_y
+
+
+# ---------------------------------------------------------------------------
+# Public Renderers (Locked Royal Heritage v2)
+# ---------------------------------------------------------------------------
 
 def render_static_post(
     *,
@@ -174,126 +661,52 @@ def render_static_post(
     lead_serif: str,
     hero_title: str,
     subline: str,
-    pill_text: str = "सणामागची गोष्ट",
+    pill_text: str = "विसरलेला सुवर्णकाळ",
     text_center_y: int = 415,
 ) -> Path:
-    """Render 1080x1350 (4:5) Static Feed Post with Top-Center logo + background-adaptive zero-overlap LOOK 3 hook."""
+    """Render 1080x1350 (4:5) Static Feed Post or Carousel Cover in the locked Royal Heritage v2 style."""
     w, h = 1080, 1350
-    canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.58)
-    canvas = _apply_cinema_scrim(canvas, top_frac=0.28, top_alpha=150, bot_frac=0.46, bot_alpha=230)
 
-    y_lo = max(0.05, (text_center_y - 180) / float(h))
-    y_hi = min(0.95, (text_center_y + 180) / float(h))
-    (l1, l2, l3), pal = render_adaptive_hook_layers(
-        lead_serif=lead_serif,
-        hero_title=hero_title,
-        subline=subline,
-        bg_source=canvas,
-        y_frac_range=(y_lo, y_hi),
-        lead_size=44,
-        hero_size=112,
-        sub_size=44,
-        max_w=920,
+    is_carousel_cover = "स्वाइप" in (pill_text or "")
+    eyebrow = (lead_serif.rstrip(".… ").strip() if is_carousel_cover and lead_serif else pill_text) or lead_serif or "महाराष्ट्राची गाथा"
+    footer_left = "पुढे स्वाइप करा" if is_carousel_cover else BRAND_TAGLINE
+
+    # Pre-measure hero + subline height to place the maroon curtain melt dynamically right below text
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    f_try = _fit_single_line(FONT_HERO, hero_title, start_sz=96, max_w=950, min_sz=70)
+    is_two_line_hero = (dummy.textbbox((0, 0), hero_title, font=f_try)[2] - dummy.textbbox((0, 0), hero_title, font=f_try)[0]) > 950
+    y_solid = 536.0 if is_two_line_hero else 476.0
+    y_clear = y_solid + 235.0
+
+    canvas = _place_artwork_lower_stage(bg_image, w, h, crop_bias=0.68)
+    curtain = _build_royal_maroon_curtain(
+        w,
+        h,
+        y_solid=y_solid,
+        y_clear=y_clear,
+        glow_cy=295.0,
+        glow_ry=370.0,
+        bot_fade_start=1175.0,
+        bot_max_alpha=205.0,
     )
-    if pal["scrim_alpha"] > 5:
-        scrim = _build_local_hook_scrim(w, h, center_y=text_center_y, band_half_h=205, rgb=pal["scrim_rgb"], max_alpha=pal["scrim_alpha"])
-        canvas = Image.alpha_composite(canvas, scrim)
+    canvas = Image.alpha_composite(canvas, curtain)
+    canvas = _draw_royal_corner_brackets(canvas)
+    canvas = _place_royal_medallion(canvas, diameter=198, y_top=40)
+    canvas = _draw_tapered_eyebrow(canvas, eyebrow, center_y=266, font_size=25)
 
-    canvas = _place_top_center_logo(canvas, diameter=152, y_top=48)
-    y1, y2, y3 = compute_zero_overlap_centers([l1, l2, l3], center_y=text_center_y, gaps=(22, 22))
-    canvas.alpha_composite(l1, ((w - l1.width) // 2, y1 - l1.height // 2))
-    canvas.alpha_composite(l2, ((w - l2.width) // 2, y2 - l2.height // 2))
-    canvas.alpha_composite(l3, ((w - l3.width) // 2, y3 - l3.height // 2))
-
-    canvas = _draw_frosted_pill(canvas, pill_text, center_y=1246, font_size=28, latin_suffix="·  @culturegatha")
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    canvas.convert("RGB").save(out_png, "PNG", optimize=True)
-    return out_png
-
-
-def render_reel_cover(
-    *,
-    bg_image: Path,
-    out_png: Path,
-    lead_serif: str,
-    hero_title: str,
-    subline: str,
-    pill_text: str = "सणामागची गोष्ट",
-    text_center_y: int = 830,
-) -> Path:
-    """Render 1080x1920 Reel Cover (background-adaptive, zero-overlap, inside 1080x1350 center safe-zone)."""
-    w, h = 1080, 1920
-    canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.52)
-    canvas = _apply_cinema_scrim(canvas, top_frac=0.32, top_alpha=150, bot_frac=0.38, bot_alpha=215)
-
-    y_lo = max(0.05, (text_center_y - 210) / float(h))
-    y_hi = min(0.95, (text_center_y + 210) / float(h))
-    (l1, l2, l3), pal = render_adaptive_hook_layers(
-        lead_serif=lead_serif,
+    canvas, _ = _compose_hero_and_sub_block(
+        canvas,
         hero_title=hero_title,
-        subline=subline,
-        bg_source=canvas,
-        y_frac_range=(y_lo, y_hi),
-        lead_size=50,
-        hero_size=124,
-        sub_size=46,
-        max_w=940,
+        subtitle=subline,
+        start_y=308,
+        hero_start_sz=96,
+        hero_min_sz=62,
+        sub_start_sz=41,
+        sub_min_sz=28,
+        block_gap=26,
     )
-    if pal["scrim_alpha"] > 5:
-        scrim = _build_local_hook_scrim(w, h, center_y=text_center_y, band_half_h=235, rgb=pal["scrim_rgb"], max_alpha=pal["scrim_alpha"])
-        canvas = Image.alpha_composite(canvas, scrim)
 
-    canvas = _place_top_center_logo(canvas, diameter=168, y_top=322)
-    y1, y2, y3 = compute_zero_overlap_centers([l1, l2, l3], center_y=text_center_y, gaps=(26, 24))
-    canvas.alpha_composite(l1, ((w - l1.width) // 2, y1 - l1.height // 2))
-    canvas.alpha_composite(l2, ((w - l2.width) // 2, y2 - l2.height // 2))
-    canvas.alpha_composite(l3, ((w - l3.width) // 2, y3 - l3.height // 2))
-
-    canvas = _draw_frosted_pill(canvas, pill_text, center_y=1510, font_size=30, latin_suffix="·  @culturegatha")
-    out_png.parent.mkdir(parents=True, exist_ok=True)
-    canvas.convert("RGB").save(out_png, "PNG", optimize=True)
-    return out_png
-
-
-def render_story(
-    *,
-    bg_image: Path,
-    out_png: Path,
-    lead_serif: str,
-    hero_title: str,
-    subline: str,
-    cta_text: str = "नवीन रील आत्ताच पाहा",
-    text_center_y: int = 805,
-) -> Path:
-    """Render 1080x1920 Story with Top-Center 160px logo + background-adaptive zero-overlap hook + PiP CTA pill."""
-    w, h = 1080, 1920
-    canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.52)
-    canvas = _apply_cinema_scrim(canvas, top_frac=0.28, top_alpha=150, bot_frac=0.38, bot_alpha=225)
-
-    y_lo = max(0.05, (text_center_y - 210) / float(h))
-    y_hi = min(0.95, (text_center_y + 210) / float(h))
-    (l1, l2, l3), pal = render_adaptive_hook_layers(
-        lead_serif=lead_serif,
-        hero_title=hero_title,
-        subline=subline,
-        bg_source=canvas,
-        y_frac_range=(y_lo, y_hi),
-        lead_size=50,
-        hero_size=122,
-        sub_size=46,
-        max_w=940,
-    )
-    if pal["scrim_alpha"] > 5:
-        scrim = _build_local_hook_scrim(w, h, center_y=text_center_y, band_half_h=235, rgb=pal["scrim_rgb"], max_alpha=pal["scrim_alpha"])
-        canvas = Image.alpha_composite(canvas, scrim)
-
-    canvas = _place_top_center_logo(canvas, diameter=160, y_top=140)
-    y1, y2, y3 = compute_zero_overlap_centers([l1, l2, l3], center_y=text_center_y, gaps=(26, 24))
-    canvas.alpha_composite(l1, ((w - l1.width) // 2, y1 - l1.height // 2))
-    canvas.alpha_composite(l2, ((w - l2.width) // 2, y2 - l2.height // 2))
-    canvas.alpha_composite(l3, ((w - l3.width) // 2, y3 - l3.height // 2))
-
-    canvas = _draw_frosted_pill(canvas, cta_text, center_y=1520, font_size=32, latin_suffix="·  @culturegatha")
+    canvas = _draw_footer_signature(canvas, left_text=footer_left, right_handle=BRAND_HANDLE)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(out_png, "PNG", optimize=True)
     return out_png
@@ -309,239 +722,318 @@ def render_carousel_content_slide(
     slide_num: int,
     total_slides: int,
 ) -> Path:
-    """Render a 1080x1350 (4:5) Carousel content slide with Top-Center logo + sleek frosted lower-third story card."""
+    """Render a 1080x1350 (4:5) Carousel content slide in the locked Royal Heritage v2 style.
+
+    Top royal maroon velvet zone holds the glowing Culture Gatha medallion, tapered gold step eyebrow,
+    numbered metallic-gold headline (`१. ...`, `२. ...`, `३. ...`), and crisp warm-white story copy,
+    melting seamlessly into the painted heritage scene below + clean gold pagination dots.
+    """
     w, h = 1080, 1350
-    canvas = _cover_crop(Image.open(bg_image), w, h, focus_y=0.45)
-    canvas = _apply_cinema_scrim(canvas, top_frac=0.25, top_alpha=140, bot_frac=0.52, bot_alpha=235)
-    canvas = _place_top_center_logo(canvas, diameter=136, y_top=44)
 
-    # Frosted dark-charcoal editorial card in lower third (matches PiP subtitle glass aesthetic)
-    dr_tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
-    f_step = ImageFont.truetype(FONT_DEVA_BOLD, 28)
-    f_head = ImageFont.truetype(FONT_DEVA_BOLD, 48)
-    f_body = ImageFont.truetype(FONT_DEVA_REG, 34)
+    # Prefix headline cleanly with Marathi point number (१., २., ३.) matching reference slides #5, #6, #8
+    point_num = max(1, slide_num - 1)
+    marathi_num = str(point_num).translate(_DEVANAGARI_DIGITS)
+    clean_head = (headline or "").strip()
+    if clean_head and not re.match(r"^[०-९0-9]+[.)\s]", clean_head):
+        display_head = f"{marathi_num}. {clean_head}"
+    else:
+        display_head = clean_head
 
-    h_lines = _wrap_lines(dr_tmp, headline, f_head, 840)
-    b_lines = _wrap_lines(dr_tmp, body, f_body, 840)
+    # Measure text stack first so the royal maroon melt sits strictly below the last body line (zero text-over-clutter!)
+    f_head, head_lines = _fit_wrapped_lines(
+        FONT_HERO,
+        display_head,
+        start_sz=76,
+        min_sz=54,
+        max_w=950,
+        max_lines=2,
+    )
+    f_body, body_lines = _fit_wrapped_lines(
+        FONT_SUB,
+        (body or "").strip(),
+        start_sz=35,
+        min_sz=26,
+        max_w=920,
+        max_lines=3,
+    )
 
-    sb = dr_tmp.textbbox((0, 0), step_label, font=f_step)
-    step_h = sb[3] - sb[1]
-    head_hs = [dr_tmp.textbbox((0, 0), ln, font=f_head)[3] - dr_tmp.textbbox((0, 0), ln, font=f_head)[1] for ln in h_lines]
-    body_hs = [dr_tmp.textbbox((0, 0), ln, font=f_body)[3] - dr_tmp.textbbox((0, 0), ln, font=f_body)[1] for ln in b_lines]
+    dummy = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    head_hs = [dummy.textbbox((0, 0), ln, font=f_head, stroke_width=5)[3] - dummy.textbbox((0, 0), ln, font=f_head, stroke_width=5)[1] for ln in head_lines]
+    body_hs = [dummy.textbbox((0, 0), ln, font=f_body)[3] - dummy.textbbox((0, 0), ln, font=f_body)[1] for ln in body_lines]
 
-    content_h = step_h + 22 + sum(head_hs) + max(0, len(h_lines) - 1) * 14 + 24 + sum(body_hs) + max(0, len(b_lines) - 1) * 14
-    pad_y = 42
-    card_h = content_h + pad_y * 2
-    card_x0, card_x1 = 68, w - 68
-    card_y1 = 1236
-    card_y0 = card_y1 - card_h
+    start_y = 282
+    est_h = (
+        sum(head_hs) + max(0, len(head_hs) - 1) * 10
+        + 20
+        + sum(body_hs) + max(0, len(body_hs) - 1) * 10
+    )
+    text_bottom = start_y + est_h
+    y_solid = min(645.0, float(text_bottom + 26))
+    y_clear = min(890.0, y_solid + 225.0)
 
-    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((card_x0, card_y0 + 6, card_x1, card_y1 + 6), radius=30, fill=(0, 0, 0, 130))
-    sh = sh.filter(ImageFilter.GaussianBlur(radius=14))
-    canvas = Image.alpha_composite(canvas, sh)
+    canvas = _place_artwork_lower_stage(bg_image, w, h, crop_bias=0.72)
+    curtain = _build_royal_maroon_curtain(
+        w,
+        h,
+        y_solid=y_solid,
+        y_clear=y_clear,
+        glow_cy=310.0,
+        glow_ry=410.0,
+        bot_fade_start=1165.0,
+        bot_max_alpha=210.0,
+    )
+    canvas = Image.alpha_composite(canvas, curtain)
+    canvas = _draw_royal_corner_brackets(canvas)
+    canvas = _place_royal_medallion(canvas, diameter=172, y_top=36)
+
+    # Tapered antique-gold step eyebrow
+    clean_step = (step_label or "").strip()
+    canvas = _draw_tapered_eyebrow(canvas, clean_step, center_y=240, font_size=24)
+
+    # Stack metallic-gold numbered headline + crisp warm-white body copy
+    cur_y = start_y
+    for ln in head_lines:
+        img_ln, ch = _render_gold_embossed_line(ln, f_head, stroke_width=5, shadow_offset=(0, 7), shadow_blur=10)
+        cy = cur_y + ch // 2
+        canvas.alpha_composite(img_ln, ((w - img_ln.width) // 2, cy - img_ln.height // 2))
+        cur_y += ch + 10
+
+    cur_y += 12
+    for ln in body_lines:
+        img_ln, ch = _render_crisp_text_line(
+            ln,
+            f_body,
+            fill=(255, 251, 242, 252),
+            shadow_offset=(0, 3),
+            shadow_blur=7,
+            shadow_alpha=210,
+        )
+        cy = cur_y + ch // 2
+        canvas.alpha_composite(img_ln, ((w - img_ln.width) // 2, cy - img_ln.height // 2))
+        cur_y += ch + 10
+
+    # Clean gold pagination dots above minimal handle
     dr = ImageDraw.Draw(canvas)
-    dr.rounded_rectangle((card_x0, card_y0, card_x1, card_y1), radius=30, fill=(28, 26, 26, 206), outline=(249, 209, 66, 95), width=2)
-
-    cur_y = card_y0 + pad_y
-    sw = sb[2] - sb[0]
-    dr.text(((w - sw) // 2 - sb[0], cur_y - sb[1]), step_label, font=f_step, fill=(249, 209, 66, 255))
-    cur_y += step_h + 22
-
-    for ln, lh in zip(h_lines, head_hs):
-        bb = dr.textbbox((0, 0), ln, font=f_head)
-        lw = bb[2] - bb[0]
-        dr.text(((w - lw) // 2 - bb[0], cur_y - bb[1]), ln, font=f_head, fill=(255, 255, 255, 255))
-        cur_y += lh + 14
-    cur_y += 10
-
-    for ln, lh in zip(b_lines, body_hs):
-        bb = dr.textbbox((0, 0), ln, font=f_body)
-        lw = bb[2] - bb[0]
-        dr.text(((w - lw) // 2 - bb[0], cur_y - bb[1]), ln, font=f_body, fill=(242, 232, 214, 242))
-        cur_y += lh + 14
-
     dot_r = 6
-    dot_gap = 24
-    tot_dots_w = total_slides * (dot_r * 2) + (total_slides - 1) * (dot_gap - dot_r * 2)
+    dot_step = 26
+    tot_dots_w = (total_slides - 1) * dot_step
     dx0 = (w - tot_dots_w) // 2
+    dot_y = h - 86
     for i in range(total_slides):
-        cx = dx0 + i * dot_gap + dot_r
-        cy = 1286
-        fill = (249, 209, 66, 255) if (i + 1) == slide_num else (255, 255, 255, 95)
-        r = 8 if (i + 1) == slide_num else dot_r
-        dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill)
+        cx = dx0 + i * dot_step
+        is_active = (i + 1) == slide_num
+        r = 8 if is_active else dot_r
+        fill = (249, 206, 86, 255) if is_active else (255, 244, 218, 110)
+        dr.ellipse((cx - r, dot_y - r, cx + r, dot_y + r), fill=fill)
 
+    canvas = _draw_footer_signature(canvas, left_text="", right_handle=BRAND_HANDLE, center_y=h - 44)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     canvas.convert("RGB").save(out_png, "PNG", optimize=True)
     return out_png
 
 
 def render_carousel_end_slide(*, out_png: Path, question_text: str) -> Path:
-    """Render 1080x1350 (4:5) Bold Heritage CTA End Slide matching the locked Reel End Card."""
+    """Render 1080x1350 (4:5) Royal Heritage CTA End Slide (matching Reference #7).
+
+    Deep royal maroon velvet + glowing Culture Gatha circular medallion + embossed metallic-gold question
+    + ornate gold filigree divider + crisp warm-white save/share CTA + antique-gold Instagram action icons
+    + painted Maratha fort ramparts rising seamlessly along the bottom edge.
+    """
     w, h = 1080, 1350
-    yy, xx = np.mgrid[0:h, 0:w]
-    dist = np.sqrt(((xx - w / 2) / (w * 0.62)) ** 2 + ((yy - h * 0.42) / (h * 0.52)) ** 2)
-    glow = np.clip(1.0 - dist, 0.0, 1.0) ** 1.85
-    arr = np.zeros((h, w, 4), dtype=np.uint8)
-    arr[:, :, 0] = (24 + glow * 58).astype(np.uint8)
-    arr[:, :, 1] = (10 + glow * 20).astype(np.uint8)
-    arr[:, :, 2] = (8 + glow * 10).astype(np.uint8)
-    arr[:, :, 3] = 255
-    bg = Image.fromarray(arr, mode="RGBA")
-    draw = ImageDraw.Draw(bg)
 
-    draw.rounded_rectangle((40, 40, w - 40, h - 40), radius=30, outline=(245, 228, 198, 85), width=2)
-    draw.rounded_rectangle((52, 52, w - 52, h - 52), radius=24, outline=(249, 209, 66, 65), width=1)
+    # 1. Full velvet deep royal maroon canvas with radial crimson glow
+    bg = _build_royal_maroon_curtain(w, h, y_solid=h, y_clear=h, glow_cy=420.0, glow_ry=520.0, full_solid=True)
 
-    logo_d = 236
-    lx, ly = (w - logo_d) // 2, 190
-    halo = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).ellipse((lx - 24, ly - 24, lx + logo_d + 24, ly + logo_d + 24), fill=(249, 209, 66, 45))
-    halo = halo.filter(ImageFilter.GaussianBlur(radius=30))
-    bg = Image.alpha_composite(bg, halo)
-    bg.alpha_composite(_load_circular_logo(logo_d), (lx, ly))
-    draw = ImageDraw.Draw(bg)
+    # 2. Blend painted Maratha fort ramparts along lower ~32% (seamless upward dissolve into maroon)
+    if FORT_FOOTER_PATH.is_file():
+        fort = Image.open(FORT_FOOTER_PATH).convert("RGB")
+        fort = ImageEnhance.Color(fort).enhance(1.04)
+        fw = w
+        fh = int(round(fort.height * (w / fort.width)))
+        fort_res = fort.resize((fw, fh), Image.Resampling.LANCZOS).convert("RGBA")
 
-    f_q = ImageFont.truetype(FONT_DEVA_BOLD, 50)
-    lines = _wrap_lines(draw, question_text, f_q, 860)
-    gold_words = {"कमेंटमध्ये", "नक्की", "सांगा!", "लिहा!", "खास", "कोणता?", "कोणती?", "कोणतं?"}
-    cur_y = 505
-    sp_w = draw.textlength(" ", font=f_q)
-    for ln in lines:
-        wds = ln.split()
-        ws = [draw.textlength(wd, font=f_q) for wd in wds]
-        tot_w = sum(ws) + sp_w * max(0, len(wds) - 1)
-        x = (w - tot_w) / 2.0
-        bb_ln = draw.textbbox((0, 0), ln, font=f_q)
-        ln_h = bb_ln[3] - bb_ln[1]
-        for wd, wd_w in zip(wds, ws):
-            clean = wd.strip(".,!?-—")
-            is_gold = (wd in gold_words or clean in gold_words or wd.endswith("?"))
-            fill = (249, 209, 66, 255) if is_gold else (255, 252, 244, 255)
-            draw.text((x, cur_y - bb_ln[1] + 4), wd, font=f_q, fill=(0, 0, 0, 175))
-            draw.text((x, cur_y - bb_ln[1]), wd, font=f_q, fill=fill)
-            x += wd_w + sp_w
-        cur_y += ln_h + 22
+        # Vertical alpha mask: fully transparent at top of fort strip -> solid toward bottom ramparts
+        f_arr = np.array(fort_res)
+        fy = np.linspace(0.0, 1.0, fh, dtype=np.float32)[:, None]
+        # Fade gently from y=18% to y=68% of the strip so the sky dissolves invisibly into the maroon bg
+        mask_1d = np.clip((fy - 0.14) / 0.50, 0.0, 1.0)
+        f_arr[:, :, 3] = (np.power(mask_1d, 1.25) * 235.0).astype(np.uint8)
+        fort_masked = Image.fromarray(f_arr, mode="RGBA")
 
-    div_y = cur_y + 34
-    draw.line((w // 2 - 220, div_y, w // 2 - 24, div_y), fill=(249, 209, 66, 190), width=3)
-    draw.line((w // 2 + 24, div_y, w // 2 + 220, div_y), fill=(249, 209, 66, 190), width=3)
-    draw.polygon(
-        [(w // 2, div_y - 10), (w // 2 + 10, div_y), (w // 2, div_y + 10), (w // 2 - 10, div_y)],
-        fill=(236, 77, 37, 255),
-        outline=(249, 209, 66, 255),
+        paste_y = h - fh + 18
+        fort_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        fort_layer.paste(fort_masked, (0, paste_y))
+        bg = Image.alpha_composite(bg, fort_layer)
+
+        # Gentle bottom edge shadow so footer tagline stays readable over fort stone
+        bot_curtain = _build_royal_maroon_curtain(
+            w, h, y_solid=-10.0, y_clear=0.0, bot_fade_start=1205.0, bot_max_alpha=185.0
+        )
+        bg = Image.alpha_composite(bg, bot_curtain)
+
+    bg = _draw_royal_corner_brackets(bg)
+    bg = _place_royal_medallion(bg, diameter=228, y_top=76)
+
+    # 3. Split question_text cleanly at '?' so the hero question pops in metallic gold, and CTA sits below divider
+    raw_q = (question_text or "").strip()
+    if "?" in raw_q:
+        q_main, q_tail = raw_q.split("?", 1)
+        q_main = (q_main.strip() + "?").strip()
+        q_tail = q_tail.strip()
+    else:
+        q_main = raw_q or "ही गोष्ट तुम्हाला कशी वाटली?"
+        q_tail = ""
+
+    f_q, q_lines = _fit_wrapped_lines(
+        FONT_HERO,
+        q_main,
+        start_sz=68,
+        min_sz=46,
+        max_w=920,
+        max_lines=3,
     )
+    cur_y = 376 if len(q_lines) <= 2 else 348
+    for ln in q_lines:
+        img_ln, ch = _render_gold_embossed_line(ln, f_q, stroke_width=5, shadow_offset=(0, 7), shadow_blur=10)
+        cy = cur_y + ch // 2
+        bg.alpha_composite(img_ln, ((w - img_ln.width) // 2, cy - img_ln.height // 2))
+        cur_y += ch + 14
 
-    f_tag = ImageFont.truetype(FONT_DEVA_BOLD, 44)
-    tag = "संस्कृतीचा अभिमान, परंपरेचा सन्मान !"
-    tb = draw.textbbox((0, 0), tag, font=f_tag)
-    tw, th = tb[2] - tb[0], tb[3] - tb[1]
-    tag_y = div_y + 46
-    draw.text(((w - tw) // 2 - tb[0], tag_y - tb[1] + 4), tag, font=f_tag, fill=(0, 0, 0, 185))
-    draw.text(((w - tw) // 2 - tb[0], tag_y - tb[1]), tag, font=f_tag, fill=(249, 209, 66, 255))
+    # 4. Ornate royal antique-gold filigree divider
+    div_y = cur_y + 26
+    bg = _draw_ornate_gold_divider(bg, center_y=div_y, half_w=300)
 
-    f_h = ImageFont.truetype(FONT_LATIN_BOLD, 36)
-    handle = "Follow  @culturegatha"
-    hb = draw.textbbox((0, 0), handle, font=f_h)
-    hw, hh = hb[2] - hb[0], hb[3] - hb[1]
-    pw, ph = hw + 80, hh + 34
-    px, py = (w - pw) // 2, tag_y + th + 54
-    ps = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(ps).rounded_rectangle((px, py + 6, px + pw, py + ph + 6), radius=ph // 2, fill=(0, 0, 0, 165))
-    ps = ps.filter(ImageFilter.GaussianBlur(radius=12))
-    bg = Image.alpha_composite(bg, ps)
-    draw = ImageDraw.Draw(bg)
-    draw.rounded_rectangle((px, py, px + pw, py + ph), radius=ph // 2, fill=(236, 77, 37, 255), outline=(249, 209, 66, 230), width=3)
-    draw.text((px + 40 - hb[0], py + 17 - hb[1]), handle, font=f_h, fill=(255, 255, 255, 255))
+    # 5. Crisp warm-white engagement CTA lines
+    cta_line1 = q_tail if q_tail else "कमेंटमध्ये तुमचा अनुभव नक्की सांगा!"
+    cta_line2 = "हा इतिहास सेव्ह आणि शेअर करा."
+    f_cta = _fit_single_line(FONT_SUB, cta_line1, start_sz=38, max_w=900, min_sz=28)
+
+    cta_y = div_y + 44
+    for cta_ln in (cta_line1, cta_line2):
+        img_ln, ch = _render_crisp_text_line(
+            cta_ln,
+            f_cta,
+            fill=(255, 252, 245, 255),
+            shadow_offset=(0, 4),
+            shadow_blur=8,
+            shadow_alpha=200,
+        )
+        cy = cta_y + ch // 2
+        bg.alpha_composite(img_ln, ((w - img_ln.width) // 2, cy - img_ln.height // 2))
+        cta_y += ch + 14
+
+    # 6. Antique-gold Instagram action icons row (Heart, Comment, Share, Save)
+    icons_y = min(920, cta_y + 42)
+    bg = _draw_gold_social_icons_row(bg, center_y=icons_y)
+
+    # 7. Clean bottom editorial signature
+    bg = _draw_footer_signature(bg, left_text=BRAND_TAGLINE, right_handle=BRAND_HANDLE, center_y=h - 46)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     bg.convert("RGB").save(out_png, "PNG", optimize=True)
     return out_png
 
 
-def build_2026_12_29_static_and_carousel() -> dict[str, Any]:
-    """Generate the complete locked Static Post, Reel Cover, Story & 5-Slide Carousel for 2026-12-29."""
-    frames = MEDIA_DIR / "2026-12-29" / "frames"
-    out_dir = POSTS_DIR / "2026-12-29"
-    car_dir = out_dir / "carousel"
-    car_dir.mkdir(parents=True, exist_ok=True)
+def render_reel_cover(
+    *,
+    bg_image: Path,
+    out_png: Path,
+    lead_serif: str,
+    hero_title: str,
+    subline: str,
+    pill_text: str = "महाराष्ट्राची गूढकथा",
+    text_center_y: int = 830,
+) -> Path:
+    """Render 1080x1920 Reel Cover (9:16 with 1080x1350 center grid-safe composition) in Royal Heritage v2 style."""
+    w, h = 1080, 1920
+    # Grid-safe 4:5 window inside 9:16 is y = 285 .. 1635
+    canvas = _place_artwork_lower_stage(bg_image, w, h, crop_bias=0.62)
+    curtain = _build_royal_maroon_curtain(
+        w,
+        h,
+        y_solid=790.0,
+        y_clear=1070.0,
+        glow_cy=560.0,
+        glow_ry=430.0,
+        bot_fade_start=1520.0,
+        bot_max_alpha=215.0,
+    )
+    canvas = Image.alpha_composite(canvas, curtain)
+    canvas = _draw_royal_corner_brackets(canvas, inset=32, top_arm=56, bot_arm=40)
+    canvas = _place_royal_medallion(canvas, diameter=204, y_top=318)
+    canvas = _draw_tapered_eyebrow(canvas, pill_text or lead_serif, center_y=552, font_size=26)
 
-    p1 = render_static_post(
-        bg_image=frames / "scene_1_tilgul_thali.jpg",
-        out_png=out_dir / "p1.png",
-        lead_serif="मकर संक्रांतीला...",
-        hero_title="तिळगूळ",
-        subline="का देतात?",
-        pill_text="सणामागची गोष्ट",
-    )
-    cover = render_reel_cover(
-        bg_image=frames / "scene_1_tilgul_thali.jpg",
-        out_png=out_dir / "reel_cover.png",
-        lead_serif="मकर संक्रांतीला...",
-        hero_title="तिळगूळ",
-        subline="का देतात?",
-        pill_text="सणामागची गोष्ट",
-    )
-    story = render_story(
-        bg_image=frames / "scene_4_kadhai_tilgul.jpg",
-        out_png=out_dir / "story.png",
-        lead_serif="मकर संक्रांतीला...",
-        hero_title="तिळगूळ",
-        subline="का देतात?",
-        cta_text="नवीन रील आत्ताच पाहा",
+    canvas, _ = _compose_hero_and_sub_block(
+        canvas,
+        hero_title=hero_title,
+        subtitle=subline,
+        start_y=596,
+        hero_start_sz=100,
+        hero_min_sz=64,
+        sub_start_sz=42,
+        sub_min_sz=30,
+        block_gap=26,
     )
 
-    # 5-Slide Carousel (Slide 1 Cover + Slides 2-4 Story + Slide 5 Bold Heritage CTA)
-    s1 = render_static_post(
-        bg_image=frames / "scene_1_tilgul_thali.jpg",
-        out_png=car_dir / "slide_1.png",
-        lead_serif="मकर संक्रांतीला...",
-        hero_title="तिळगूळ",
-        subline="का देतात?",
-        pill_text="पुढे स्वाइप करा",
+    canvas = _draw_footer_signature(canvas, left_text=BRAND_TAGLINE, right_handle=BRAND_HANDLE, center_y=1585)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    canvas.convert("RGB").save(out_png, "PNG", optimize=True)
+    return out_png
+
+
+def render_story(
+    *,
+    bg_image: Path,
+    out_png: Path,
+    lead_serif: str,
+    hero_title: str,
+    subline: str,
+    cta_text: str = "नवीन रील आत्ताच पाहा",
+    text_center_y: int = 805,
+) -> Path:
+    """Render 1080x1920 Story in the locked Royal Heritage v2 style (matches References #1 and #9)."""
+    w, h = 1080, 1920
+    canvas = _place_artwork_lower_stage(bg_image, w, h, crop_bias=0.65)
+    curtain = _build_royal_maroon_curtain(
+        w,
+        h,
+        y_solid=705.0,
+        y_clear=1010.0,
+        glow_cy=430.0,
+        glow_ry=420.0,
+        bot_fade_start=1680.0,
+        bot_max_alpha=215.0,
     )
-    s2 = render_carousel_content_slide(
-        bg_image=frames / "scene_2_uttarayan_wada.jpg",
-        out_png=car_dir / "slide_2.png",
-        step_label="०१  —  उत्तरायण आणि थंडी",
-        headline="सूर्य उत्तरायणात प्रवेश करतो",
-        body="जानेवारीत थंडी अगदी शिगेला असते. या बदलाच्या काळात शरीराला आतून उब आणि शक्तीची सर्वाधिक गरज असते.",
-        slide_num=2,
-        total_slides=5,
+    canvas = Image.alpha_composite(canvas, curtain)
+    canvas = _draw_royal_corner_brackets(canvas, inset=32, top_arm=56, bot_arm=40)
+    canvas = _place_royal_medallion(canvas, diameter=204, y_top=140)
+    canvas = _draw_tapered_eyebrow(canvas, (lead_serif or "").rstrip(".… ") or "नवीन रील", center_y=382, font_size=26)
+
+    canvas, _ = _compose_hero_and_sub_block(
+        canvas,
+        hero_title=hero_title,
+        subtitle=subline,
+        start_y=432,
+        hero_start_sz=100,
+        hero_min_sz=64,
+        sub_start_sz=43,
+        sub_min_sz=30,
+        block_gap=28,
     )
-    s3 = render_carousel_content_slide(
-        bg_image=frames / "scene_4_kadhai_tilgul.jpg",
-        out_png=car_dir / "slide_3.png",
-        step_label="०२  —  आयुर्वेदिक विज्ञान",
-        headline="तीळ आणि गुळाची नैसर्गिक उब",
-        body="तीळ हे उष्ण प्रकृतीचे असतात, तर गूळ शरीराला झटपट ऊर्जा आणि रोगप्रतिकारक शक्ती देतो.",
-        slide_num=3,
-        total_slides=5,
-    )
-    s4 = render_carousel_content_slide(
-        bg_image=frames / "scene_3_family_tilgul.jpg",
-        out_png=car_dir / "slide_4.png",
-        step_label="०३  —  नात्यातला गोडवा",
-        headline="तिळगूळ घ्या, गोड गोड बोला!",
-        body="सगळे रुसवे-फुगवे विसरून नात्यांमध्ये पुन्हा गोडवा जपण्याची ही आपली समृद्ध मराठी परंपरा आहे.",
-        slide_num=4,
-        total_slides=5,
-    )
-    s5 = render_carousel_end_slide(
-        out_png=car_dir / "slide_5.png",
-        question_text="तुमच्या घरी संक्रांतीला काय खास बनतं? कमेंटमध्ये नक्की सांगा!",
-    )
-    return {"p1": p1, "reel_cover": cover, "story": story, "carousel": [s1, s2, s3, s4, s5]}
+
+    canvas = _draw_footer_signature(canvas, left_text=cta_text or "नवीन रील आत्ताच पाहा", right_handle=BRAND_HANDLE, center_y=1760)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    canvas.convert("RGB").save(out_png, "PNG", optimize=True)
+    return out_png
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Render unified @culturegatha Static Post, Cover, Story & Carousel.")
-    parser.add_argument("--date", default="2026-12-29")
+    parser = argparse.ArgumentParser(description="Re-render locked Royal Heritage v2 Static & Carousel for a date.")
+    parser.add_argument("--date", required=True, help="Target date YYYY-MM-DD in brands/content_calendar.json")
     args = parser.parse_args()
-    if args.date == "2026-12-29":
-        res = build_2026_12_29_static_and_carousel()
-        print("STATIC_CAROUSEL_OK", {k: (len(v) if isinstance(v, list) else str(v)) for k, v in res.items()})
+    from automation.build_calendar_day import build_calendar_day
+
+    build_calendar_day(args.date, animate_ai=False, force_rebuild=False, preserve_existing_static_carousel=False)
 
 
 if __name__ == "__main__":
