@@ -122,7 +122,16 @@
       ],
       "caption": "",
       "ai_generated": false,
-      "status": "planned"
+      "status": "published",
+      "post_ids": {
+        "instagram": "18041981951854052",
+        "facebook": "1752360233180014"
+      },
+      "permalinks": {
+        "instagram": "https://www.instagram.com/stories/culturegatha/",
+        "facebook": "https://www.facebook.com/stories/1532219553310911/"
+      },
+      "published_at": "2027-01-03T00:35:00+05:30"
     }
   ]
 }
