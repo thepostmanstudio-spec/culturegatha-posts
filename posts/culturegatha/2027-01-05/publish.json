@@ -1,0 +1,101 @@
+{
+  "date": "2027-01-05",
+  "timezone": "Asia/Kolkata",
+  "rule": "Publisher checks dynamically against IST slot times (09:00 Static, 13:00 Carousel, 19:00 Reel, 20:30 Story) and posts every item whose status is 'planned' to Instagram + Facebook. 'hold' = do not post.",
+  "page_lock": {
+    "instagram_user_id": "41012951211653476",
+    "instagram_username": "culturegatha",
+    "composio_account": "culturegatha",
+    "facebook_page_id": "1532219553310911",
+    "facebook_page_name": "Culture Gatha",
+    "fb_composio_account": "facebook_fare-varied"
+  },
+  "items": [
+    {
+      "id": "p1",
+      "calendar_id": "CG-2027-01-05-static",
+      "slot": "09:00",
+      "publish_at": "09:00",
+      "category": "static_post",
+      "topic": "भायखळ्याच्या मॅगेन डेव्हिड सिनेगॉगची ओळख",
+      "type": "image",
+      "networks": [
+        "instagram",
+        "facebook"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/p1.png"
+      ],
+      "caption": "मुंबईच्या भायखळा भागात १८६४ मध्ये उभारलेलं 'मॅगेन डेव्हिड सिनेगॉग' आपल्या निळ्या रंगाच्या व्हिक्टोरियन स्थापत्यामुळे लगेच लक्ष वेधून घेतं! 🏛️💙\n\nबगदादी ज्यू समाजाने उभारलेलं हे प्रार्थनास्थळ आणि त्याचं घड्याळाचा मनोरा मुंबईच्या बहुसांस्कृतिक इतिहासाची शांत साक्ष देतो.\n\nतुम्ही कधी दक्षिण मुंबईतील या ऐतिहासिक वास्तूंना भेट दिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #मुंबईवारसा #MagenDavidSynagogue #भायखळा #MumbaiHeritage #मराठीसंस्कृती #महाराष्ट्र",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "carousel",
+      "calendar_id": "CG-2027-01-05-carousel",
+      "slot": "13:00",
+      "publish_at": "13:00",
+      "category": "carousel_5_slide",
+      "topic": "ओव्हल मैदानाच्या दोन बाजू • गॉथिक कमानी आणि आर्ट डेको बाल्कन्या",
+      "type": "carousel",
+      "networks": [
+        "instagram",
+        "facebook"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/carousel/slide_1.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/carousel/slide_2.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/carousel/slide_3.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/carousel/slide_4.png",
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/carousel/slide_5.png"
+      ],
+      "caption": "एकाच मैदानावर उभं राहून दोन वेगळ्या शतकांचं स्थापत्य पाहायचं असेल, तर मुंबईचं ओव्हल मैदान अद्वितीय आहे! 🏛️✨\n\nएका बाजूला व्हिक्टोरियन गॉथिक कमानी आणि दुसऱ्या बाजूला आर्ट डेको बाल्कन्या — स्वाइप करून पहा.\n\nतुम्हाला कोणती बाजू जास्त आवडते? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #ओव्हलमैदान #MumbaiArtDeco #VictorianGothic #UNESCO #मुंबई #मराठीसंस्कृती",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "reel",
+      "calendar_id": "CG-2027-01-05-reel",
+      "slot": "19:00",
+      "publish_at": "19:00",
+      "category": "marathi_reel",
+      "topic": "मलबार हिलच्या गजबजाटात लपलेलं बाणगंगा तलावाचं जग (Patil VO)",
+      "voice": "patil",
+      "voice_name": "Patil",
+      "voice_id": "a5gXotWlqK9kvnjESTr2",
+      "type": "reel",
+      "networks": [
+        "instagram",
+        "facebook"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/reel.mp4"
+      ],
+      "cover": "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/reel_cover.png",
+      "cover_offset_ms": 1000,
+      "share_to_feed": true,
+      "caption": "उंच इमारतींच्या जंगलात लपलेला बाराव्या शतकातला गोड्या पाण्याचा तलाव — वाळकेश्वरची बाणगंगा! 🪔🌊\n\nअरबी समुद्राच्या अगदी शेजारी असूनही या तलावाचं पाणी गोड असणं आजही मुंबईकरांना थक्क करतं.\n\nतुम्ही कधी बाणगंगा तलावाला भेट दिली आहे का? कमेंटमध्ये नक्की सांगा! 👇\n\nसंस्कृतीचा अभिमान, परंपरेचा सन्मान !\n\n#CultureGatha #बाणगंगा #BangangaTank #मलबारहिल #मुंबईवारसा #महाराष्ट्राचीगूढकथा #मराठीसंस्कृती #MarathiReels",
+      "ai_generated": false,
+      "status": "planned"
+    },
+    {
+      "id": "story",
+      "calendar_id": "CG-2027-01-05-story",
+      "slot": "20:30",
+      "publish_at": "20:30",
+      "category": "reel_promo_story",
+      "topic": "NEW REEL — बाणगंगा तलाव",
+      "type": "story",
+      "networks": [
+        "instagram",
+        "facebook"
+      ],
+      "media": [
+        "https://raw.githubusercontent.com/thepostmanstudio-spec/culturegatha-posts/main/posts/culturegatha/2027-01-05/story.png"
+      ],
+      "caption": "",
+      "ai_generated": false,
+      "status": "planned"
+    }
+  ]
+}
